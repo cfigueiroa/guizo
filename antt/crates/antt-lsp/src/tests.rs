@@ -1700,6 +1700,12 @@ fn what_a_glob_brings_has_a_key_of_its_own() {
 #[test]
 fn uris_and_paths() {
     use crate::server::{path_to_uri, uri_to_path};
+    for escape in ["%+1", "%G0", "%0", "%"] {
+        assert_eq!(
+            uri_to_path(&format!("file:///a{escape}")),
+            format!("/a{escape}")
+        );
+    }
     assert_eq!(uri_to_path("file:///a/b%20c.antt"), "/a/b c.antt");
     assert_eq!(uri_to_path("file:/a/b%20c.antt"), "/a/b c.antt");
     assert_eq!(uri_to_path("file://localhost/a/b%20c.antt"), "/a/b c.antt");
