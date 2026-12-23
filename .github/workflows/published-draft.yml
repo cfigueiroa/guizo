@@ -1,0 +1,73 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# Asks of the published toolchain what its page says, as a stranger would. (A draft, for the first release: it takes
+# the installer from the release, because the site does not have it yet.)
+name: published-draft
+
+on:
+  push:
+    branches: [guizo/published-draft]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: "debian:12", ready: "apt-get update -qq && apt-get install -y -qq curl patch zstd" }
+          - { system: "ubuntu:24.04", ready: "apt-get update -qq && apt-get install -y -qq curl patch" }
+          - { system: "fedora:43", ready: "dnf install -y -q patch zstd" }
+    name: install on ${{ matrix.system }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: v0.1.0-alpha.1
+          sparse-checkout: guizo/toolchain
+      - name: Install it, and ask it what its page says that it does
+        env:
+          SYSTEM: ${{ matrix.system }}
+          READY: ${{ matrix.ready }}
+        run: |
+          mkdir out
+          began=$(date +%s)
+          docker run --rm -v "$PWD/guizo/toolchain:/tools:ro" -v "$PWD/out:/out" "$SYSTEM" \
+            sh -euc "$READY && date +%s > /out/ready && curl -fsSL https://github.com/cfigueiroa/guizo/releases/download/v0.1.0-alpha.1/install.sh | sh && date +%s > /out/installed && du -sk ~/.guizo | tee /out/kib && /tools/try.sh ~/.guizo /out"
+          echo "began $began, ready $(cat out/ready), installed $(cat out/installed): $(($(cat out/installed) - $(cat out/ready))) seconds to install" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What the run showed
+        if: always()
+        run: |
+          { echo '```'; cat out/tried.tsv out/kib out/system.txt out/failures.txt 2> /dev/null || true; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: published-${{ strategy.job-index }}
+          path: out/
+          retention-days: 30
+
+  files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: The published files, their checksums and where they came from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir files && cd files
+          gh release download v0.1.0-alpha.1 --repo cfigueiroa/guizo
+          ls -l
+          sha256sum --check SHA256SUMS
+          cat BUILD-INFO SHA256SUMS
+          for it in *.tar.*; do
+            gh attestation verify "$it" --repo cfigueiroa/guizo --format json > "../$it.json"
+            jq -r '.[0].verificationResult.statement.predicate.buildDefinition | [.externalParameters.workflow.path, .externalParameters.workflow.ref, .resolvedDependencies[0].digest.gitCommit] | join(" ")' "../$it.json"
+          done
+          curl -fsSL https://github.com/cfigueiroa/guizo/releases/download/v0.1.0-alpha.1/install.sh | sha256sum
+          sha256sum install.sh
+          grep -n 'SHA256\|VERSION=' install.sh
