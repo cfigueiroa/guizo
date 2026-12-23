@@ -37,7 +37,7 @@ jobs:
       fail-fast: false
       matrix:
         item: [pull-21]
-        half: [control, without, with]
+        half: [with]
     # The runner is chosen by a repository variable, so that it can move without a code change.
     runs-on: ${{ vars.CI_RUNNER_LARGE || vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 355
