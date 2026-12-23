@@ -11,7 +11,7 @@ name: corrections
 
 on:
   push:
-    branches: [main]
+    branches: [guizo/corrections-draft]
     paths:
       - "antt/**"
       - "guizo/registry/corrections.toml"
