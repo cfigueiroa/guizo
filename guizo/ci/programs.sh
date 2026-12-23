@@ -137,6 +137,30 @@ if ! step prove bazel build --keep_going --disk_cache="$cache" --profile="$out/p
     step "$name" bazel run --disk_cache="$cache" "$target" || true
     told "$out/$name.out"
   done < "$work/open"
+
+  # Only in the draft. Each folder of programs-tries has files that stand in for those of the
+  # programs, and the target to run with them. The first that passes stays for the steps after it.
+  tries=$(realpath "$here/../programs-tries")
+  for stage in lib bin; do
+    kept=""
+    for try in "$tries/$stage"-*/; do
+      name=$(basename "$try")
+      rm -rf "${work:?}/before"
+      cp -a "$programs" "$work/before"
+      cp -a "$try/files/." "$programs/"
+      if step "try-$name" bazel run --disk_cache="$cache" "$(cat "$try/TARGET")"; then kept=${kept:-$try}; fi
+      told "$out/try-$name.out"
+      rm -rf "${programs:?}"
+      cp -a "$work/before" "$programs"
+    done
+    if [ -n "$kept" ]; then
+      fact "kept_$stage" "$(basename "$kept")"
+      cp -a "$kept/files/." "$programs/"
+    fi
+    step "build-$stage" bazel build --keep_going --disk_cache="$cache" //... || true
+  done
+  step check_windows_paths.dev bazel run --disk_cache="$cache" //check_windows_paths:check_windows_paths.dev || true
+  told "$out/check_windows_paths.dev.out"
 fi
 fact cache_after_mib "$(du -sm "$cache" | cut -f 1)"
 

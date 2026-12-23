@@ -4,9 +4,9 @@
 -- Which paths Windows can't check out, by the spelling of each path alone. A path is a list of
 -- bytes, and its parts are what stands between its slashes.
 
-from Prim.Native.Nat use ℕ, ◌-◌
+from Prim.Native.Nat use ℕ
 from Rattle.alloc.specs.Lists use concat
-from Rattle.core.specs.Sequences.Search use starts_with
+from Rattle.core.specs.Sequences.Search use ends_with, starts_with
 from Rattle.core.specs.Text.Char use is_ascii_digit, to_ascii_lowercase
 from Rattle.core.specs.Traits.Cmp use list_eq
 from Rattle.windows_paths.types use Character, Device, Ending, Reason
@@ -50,10 +50,8 @@ abbrev pub has_refused_byte : List ℕ → Bool
 has_refused_byte [] = false
 has_refused_byte (byte ∷ rest) = is_refused_byte byte || has_refused_byte rest
 
--- An empty part has no last byte, and 0 is neither a dot nor a space.
 abbrev pub ends_badly : List ℕ → Bool
-ends_badly part =
-    eqb (get_or part (length part - 1) 0) 46 || eqb (get_or part (length part - 1) 0) 32
+ends_badly part = ends_with eqb part (bytes ".") || ends_with eqb part (bytes " ")
 
 abbrev pub why_refused : List ℕ → Option Reason
 why_refused part =

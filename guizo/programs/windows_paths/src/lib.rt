@@ -71,15 +71,10 @@ fn has_refused_byte(part: &[u8]) -> bool
     false
 }
 
-/// Whether its last byte is a dot or a space.
 fn ends_badly(part: &[u8]) -> bool
     ensures { result ≡ rules.ends_badly part.now }
 {
-    if part.is_empty() {
-        return false;
-    }
-    let last = part[part.len() - 1];
-    last == b'.' || last == b' '
+    part.ends_with(b".") || part.ends_with(b" ")
 }
 
 fn why_refused(part: &[u8]) -> Option<Reason>
@@ -114,6 +109,17 @@ pub fn why_path_refused(path: &[u8]) -> Option<Reason>
     why_refused(&part)
 }
 
+/// What a line says about a reason.
+fn words(reason: Reason) -> &'static [u8]
+    ensures { result.now ≡ rules.words reason }
+{
+    match reason {
+        Reason::Device => b"reserved device name",
+        Reason::Character => b"character Windows refuses",
+        Reason::Ending => b"ends in a dot or a space",
+    }
+}
+
 /// Adds the line about one path, if Windows refuses it.
 fn tell(out: &mut Vec<u8>, path: &[u8])
     ensures { out.new ≡ out.old ++ rules.line path.now }
@@ -123,11 +129,7 @@ fn tell(out: &mut Vec<u8>, path: &[u8])
     };
     out.extend_from_slice(path);
     out.extend_from_slice(b": ");
-    match reason {
-        Reason::Device => out.extend_from_slice(b"reserved device name"),
-        Reason::Character => out.extend_from_slice(b"character Windows refuses"),
-        Reason::Ending => out.extend_from_slice(b"ends in a dot or a space"),
-    }
+    out.extend_from_slice(words(reason));
     out.extend_from_slice(b": Windows cannot check this path out\n");
 }
 
