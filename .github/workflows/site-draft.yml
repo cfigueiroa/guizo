@@ -1,0 +1,67 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# A draft: the pages with the checkers that an earlier run built.
+name: site-draft
+
+on:
+  push:
+    branches: [guizo/site-draft]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: site-draft-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: site-*
+          run-id: 51283540211
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/earlier
+      - name: Put the checkers together
+        run: |
+          cd "$RUNNER_TEMP"
+          ls -R earlier | head -60
+          for name in base guizo; do
+            mkdir -p "checkers/$name"
+            cp -r "earlier/site-module-$name/." "checkers/$name/"
+            cp "earlier/site-comparison-$name/comparison.json" "checkers/$name/"
+          done
+      - name: Tool tests
+        run: python3 -W error -m unittest discover -s guizo/tools/tests -p test_site.py -v
+      - name: Ask both checkers about the statement of the first page
+        run: node guizo/site/demo/ask.mjs "$RUNNER_TEMP/checkers" "$RUNNER_TEMP/answers.json" "$GITHUB_RUN_ID"
+      - name: Build the pages
+        run: |
+          python3 guizo/site/build.py "$RUNNER_TEMP/site" --checkers "$RUNNER_TEMP/checkers" \
+            --answers "$RUNNER_TEMP/answers.json" --commit "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --date "$(date -u +%F)"
+          cp "$RUNNER_TEMP/answers.json" "$RUNNER_TEMP/site-answers.json"
+      - name: Read them and use them in a browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/pictures"
+          node guizo/site/test/e2e.mjs "$RUNNER_TEMP/site" "$RUNNER_TEMP/pictures" 2>&1 | tee "$RUNNER_TEMP/pictures/e2e.log"
+          exit "${PIPESTATUS[0]}"
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-pictures
+          path: |
+            ${{ runner.temp }}/pictures
+            ${{ runner.temp }}/site-answers.json
+          retention-days: 14
