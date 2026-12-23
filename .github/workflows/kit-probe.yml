@@ -1,0 +1,61 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# A draft: asks the archive of an earlier run what the changed page says, before the page is published.
+name: kit-probe
+
+on:
+  push:
+    branches: [guizo/kit-probe]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  probe:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: toolchain
+          run-id: 51398194569
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/given
+      - name: Install
+        run: |
+          ls -l "$RUNNER_TEMP/given"
+          GUIZO_ARCHIVE=$(ls "$RUNNER_TEMP"/given/*linux.tar.zst) sh "$RUNNER_TEMP/given/install.sh"
+      - name: What the page said before
+        run: |
+          mkdir "$RUNNER_TEMP/before"
+          cd "$RUNNER_TEMP/before"
+          export PATH="$HOME/.guizo/bin:$PATH"
+          cp -r ~/.guizo/examples/installments mistaken
+          patch -p1 -d mistaken < mistaken/mistake.diff
+          status=0
+          guizo prove mistaken > out.txt 2> log.txt || status=$?
+          echo "exit status $status"
+          grep -n '^error' log.txt | head
+          head -c 3000 log.txt
+      - name: What the page says now
+        run: |
+          cp guizo/toolchain/README.md ~/.guizo/README.md
+          guizo/toolchain/try.sh ~/.guizo "$RUNNER_TEMP/tried"
+          cat "$RUNNER_TEMP/tried/tried.tsv"
+      - name: What the installer prints
+        run: |
+          sed "s/@VERSION@/v0.0.0-alpha.1/; s/@SHA256_ZST@/$(sha256sum "$RUNNER_TEMP"/given/*linux.tar.zst | cut -d ' ' -f 1)/" guizo/toolchain/install.sh > "$RUNNER_TEMP/install.sh"
+          GUIZO_ARCHIVE=$(ls "$RUNNER_TEMP"/given/*linux.tar.zst) sh "$RUNNER_TEMP/install.sh" | tee "$RUNNER_TEMP/said.txt"
+          sed -n 's/^  //p' "$RUNNER_TEMP/said.txt" > "$RUNNER_TEMP/printed.sh"
+          mkdir "$RUNNER_TEMP/printed"
+          cd "$RUNNER_TEMP/printed"
+          status=0
+          env -i HOME="$HOME" PATH=/usr/bin:/bin bash -e "$RUNNER_TEMP/printed.sh" 2> log.txt || status=$?
+          echo "exit status $status"
+          grep -n '^error' log.txt | head
+          grep -n 'nothing_is_lost' log.txt | head -3 | cut -c1-200
