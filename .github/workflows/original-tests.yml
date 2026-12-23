@@ -43,7 +43,7 @@ jobs:
         id: parts
         shell: bash
         env:
-          NAMES: ${{ inputs.parts }}
+          NAMES: ${{ inputs.parts || 'verdicts verdicts-bootstrap verdicts-rattle verdicts-verified' }}
         run: |
           read -r -a names <<< "$NAMES"
           parts=$(guizo/ci/original-tests.sh parts "${names[@]}")
