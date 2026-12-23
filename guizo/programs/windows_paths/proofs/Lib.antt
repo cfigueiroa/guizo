@@ -7,7 +7,7 @@ from Rattle.core.specs.Lemmas.Auto use auto
 from Rattle.core.specs.Lemmas.Traits.Clone use equal_appends
 from Rattle.windows_paths.crate.needs use tell-returns-goal
 from std.List use append-nil, append_assoc
-from std.Path use refl, sym, ◌∙◌
+from std.Path use sym, ◌∙◌
 from text.TextBytes use bytes
 
 -- It answers every goal that has no proof of its own here.
@@ -22,6 +22,5 @@ tell-returns known =
         equal_appends {originals = bytes ": "} known.extend_from_slice-2.ensures.value,
         equal_appends {originals = known.args.path.now} known.extend_from_slice.ensures.value,
         known.words.ensures.value,
-        sym known.why_path_refused-reason.ensures.value ∙ known.in-Some.is,
-        append_assoc, append_assoc, append_assoc)
-      refl
+        sym known.why_path_refused-reason.ensures.value ∙ known.in-Some.is)
+      (grind append_assoc)

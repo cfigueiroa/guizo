@@ -128,8 +128,59 @@ install -D -m 755 "$compiler" "$rattle/build/rattle"
 fact compiler_sha256 "$found"
 fact cache_before_mib "$(du -sm "$cache" | cut -f 1)"
 
+# first_error LOG: prints the first error of the compiler in what Bazel printed.
+first_error() {
+  awk '/^error/ { count++ } count && /^(ERROR|INFO|WARNING|Target|Use )/ { exit } count == 1' "$1"
+}
+
+# refused MISTAKE: puts the mistake in the program, asks for a proof of it, and takes the mistake
+# out again. The build has to end as a refusal does, and its first error has to say what the file of
+# the mistake says after "Refused with", or something else was refused.
+refused() {
+  local folder name reason status=0
+  folder=$(dirname "$(dirname "$1")")
+  name=mistake-$(basename "$1" .diff)
+  reason=$(sed -n 's/^Refused with: //p' "$1")
+  if [ -z "$reason" ]; then
+    fail "$name does not say what it is refused with"
+    return
+  fi
+  if ! patch --fuzz=0 --no-backup-if-mismatch -s -p1 -d "$folder" < "$1"; then
+    fail "$name does not fit the program"
+    return
+  fi
+  step "$name" bazel build --disk_cache="$cache" //... || status=$?
+  patch --fuzz=0 --no-backup-if-mismatch -s -R -p1 -d "$folder" < "$1"
+  first_error "$out/$name.log" > "$out/$name.first-error.txt"
+  if [ "$status" -ne 1 ]; then
+    fail "a refusal ends the build with the exit status 1, and with $name it ended with $status"
+  elif ! grep -qF -- "$reason" "$out/$name.first-error.txt"; then
+    fail "the first error with $name does not say: $reason"
+  else
+    refusals=$((refusals + 1))
+  fi
+}
+
+# after_the_proof: what the proved program does, and what the proof is worth.
+after_the_proof() {
+  local mistake
+  install -D -m 755 "$programs/bazel-bin/check_windows_paths/check_windows_paths" "$out/bin/check_windows_paths"
+  fact check_windows_paths_sha256 "$(sha256sum "$out/bin/check_windows_paths" | cut -d ' ' -f 1)"
+  step same-answers python3 -W error "$here/../tools/run.py" --root "$rattle/.." same-answers "$out/bin/check_windows_paths" ||
+    fail "the program and the Python version of its rule do not give the same answers"
+  told "$out/same-answers.out"
+  for mistake in "$programs"/*/mistakes/*.diff; do
+    [ ! -f "$mistake" ] || refused "$mistake"
+  done
+  fact mistakes_refused "$refusals"
+  [ "$refusals" -gt 0 ] || fail "no mistake was refused, so nothing here shows that the proof says anything"
+}
+
+refusals=0
 # A crate has a target NAME.dev, which prints each goal that is still open. It gives no verdict.
-if ! step prove bazel build --keep_going --disk_cache="$cache" --profile="$out/prove.profile.gz" //...; then
+if step prove bazel build --keep_going --disk_cache="$cache" --profile="$out/prove.profile.gz" //...; then
+  after_the_proof
+else
   fail "the programs were not proved"
   (cd "$programs" && bazel query 'filter("\.dev$", //...)' 2> /dev/null) > "$work/open" || true
   while read -r target; do
@@ -137,37 +188,17 @@ if ! step prove bazel build --keep_going --disk_cache="$cache" --profile="$out/p
     step "$name" bazel run --disk_cache="$cache" "$target" || true
     told "$out/$name.out"
   done < "$work/open"
-
-  # Only in the draft. Each folder of programs-tries has files that stand in for those of the
-  # programs, and the target to run with them. The first that passes stays for the steps after it.
-  tries=$(realpath "$here/../programs-tries")
-  for stage in lib bin; do
-    kept=""
-    for try in "$tries/$stage"-*/; do
-      name=$(basename "$try")
-      rm -rf "${work:?}/before"
-      cp -a "$programs" "$work/before"
-      cp -a "$try/files/." "$programs/"
-      if step "try-$name" bazel run --disk_cache="$cache" "$(cat "$try/TARGET")"; then kept=${kept:-$try}; fi
-      told "$out/try-$name.out"
-      rm -rf "${programs:?}"
-      cp -a "$work/before" "$programs"
-    done
-    if [ -n "$kept" ]; then
-      fact "kept_$stage" "$(basename "$kept")"
-      cp -a "$kept/files/." "$programs/"
-    fi
-    step "build-$stage" bazel build --keep_going --disk_cache="$cache" //... || true
-  done
-  step check_windows_paths.dev bazel run --disk_cache="$cache" //check_windows_paths:check_windows_paths.dev || true
-  told "$out/check_windows_paths.dev.out"
 fi
 fact cache_after_mib "$(du -sm "$cache" | cut -f 1)"
 
 {
   echo "### Guizo's own programs"
   echo
-  if [ "$failures" -eq 0 ]; then echo "Every one is proved."; else sed 's/^/- /' "$out/failures.txt"; fi
+  if [ "$failures" -eq 0 ]; then
+    echo "Every one is proved. The proof refused each of the $refusals mistakes that were put in them."
+  else
+    sed 's/^/- /' "$out/failures.txt"
+  fi
   echo
   echo '| Step | Seconds | Exit status | Least memory available, kB | Most swap in use, kB |'
   echo '|---|---|---|---|---|'

@@ -13,11 +13,15 @@ on:
     paths:
       - "guizo/programs/**"
       - "guizo/ci/programs.sh"
+      - "guizo/tools/guizo_tools/same_answers.py"
+      - "guizo/tools/guizo_tools/windows_paths.py"
       - ".github/workflows/programs.yml"
   pull_request:
     paths:
       - "guizo/programs/**"
       - "guizo/ci/programs.sh"
+      - "guizo/tools/guizo_tools/same_answers.py"
+      - "guizo/tools/guizo_tools/windows_paths.py"
       - ".github/workflows/programs.yml"
   workflow_dispatch:
     inputs:
