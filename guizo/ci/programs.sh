@@ -145,10 +145,12 @@ refused() {
     fail "$name does not say what it is refused with"
     return
   fi
-  if ! patch --fuzz=0 --no-backup-if-mismatch -s -p1 -d "$folder" < "$1"; then
+  # The dry run is there because patch leaves files behind for a change that does not fit.
+  if ! patch --dry-run --fuzz=0 -s -p1 -d "$folder" < "$1"; then
     fail "$name does not fit the program"
     return
   fi
+  patch --fuzz=0 --no-backup-if-mismatch -s -p1 -d "$folder" < "$1"
   step "$name" bazel build --disk_cache="$cache" //... || status=$?
   patch --fuzz=0 --no-backup-if-mismatch -s -R -p1 -d "$folder" < "$1"
   first_error "$out/$name.log" > "$out/$name.first-error.txt"

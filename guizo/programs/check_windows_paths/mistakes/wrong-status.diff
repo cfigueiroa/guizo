@@ -1,5 +1,5 @@
 A mistake: it ends with the exit status of a failed write when a path is refused.
-Refused with: `main` has goals that its tactic doesn't prove
+Refused with: main-returns
 
 --- a/src/main.rt
 +++ b/src/main.rt
