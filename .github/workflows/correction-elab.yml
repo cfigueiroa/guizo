@@ -1,0 +1,51 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+#
+# A draft: the tests of one correction, without it and with it.
+name: correction-elab
+
+on:
+  push:
+    branches: [guizo/e269-draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e269-draft
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: The toolchain of AnTT
+        working-directory: antt
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component rustfmt --component clippy
+      - name: Without the correction
+        working-directory: antt
+        run: |
+          git show HEAD~1:antt/crates/antt-elab/src/scope/ops.rs > crates/antt-elab/src/scope/ops.rs
+          git show HEAD~1:antt/crates/antt-elab/src/scope/means.rs > crates/antt-elab/src/scope/means.rs
+          cargo test --locked --no-fail-fast -p antt-elab --test operators_behind_a_shared_name || true
+          git checkout HEAD -- .
+      - name: With the correction
+        working-directory: antt
+        run: cargo test --locked --no-fail-fast -p antt-elab --test operators_behind_a_shared_name
+      - name: The form and the lints of the sources
+        if: ${{ !cancelled() }}
+        working-directory: antt
+        run: |
+          rustfmt --edition 2024 --check --config skip_children=true crates/antt-elab/tests/operators_behind_a_shared_name.rs || cargo fmt --check -p antt-elab | head -60
+          cargo clippy --locked -p antt-elab --test operators_behind_a_shared_name 2>&1 | tail -40
+      - name: The other tests of operators and names
+        if: ${{ !cancelled() }}
+        working-directory: antt
+        run: cargo test --locked --no-fail-fast -p antt-elab --lib -- operator qualified visibility from_use covered shared modules blocks 2>&1 | tail -40
