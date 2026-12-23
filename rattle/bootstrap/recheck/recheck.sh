@@ -15,6 +15,11 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
+# A message can hold text of a cache, and codes in it could make a terminal show another answer. So show only plain text.
+exec 2> >(LC_ALL=C exec sed -u 's/[^ -~]/?/g' >&2)
+shown=$!
+trap 'status=$?; exec 2>&-; wait "$shown" || :; exit "$status"' EXIT
+
 here=$(dirname "$(realpath "$0")") root=$(realpath "$here/../..")
 program=$1 output=$(realpath -- "$2") caches=()
 for cache in "${@:3}"; do caches+=("$(realpath "$cache")"); done
@@ -157,9 +162,12 @@ core --show Listing.claim --show Final.is_proved build.cache "${caches[@]}" clai
 items() {
   sed -n '1,/^native extensions enabled/d; p; /^"Listing.claim" :/q' "$1" | awk -v RS= '{ gsub(/\n/, " ¶ "); print }' | sort
 }
-[[ $(items claim.listing) == *'"Listing.claim" :'* ]] || { echo "error: the claim has no listing" >&2; exit 1; }
+# These are files, since diff <(...) <(...) takes two lists that could not be made for the same.
+items claim.listing > ours
+items final.listing > theirs
+grep -q '^"Listing.claim" :' ours || { echo "error: the claim has no listing" >&2; exit 1; }
 ! grep -qF 'its body is not printed' claim.listing || { echo "error: the claim is too large to compare" >&2; exit 1; }
-diff <(items claim.listing) <(items final.listing) >&2 || { echo "error: the caches' specs differ from the source's" >&2; exit 1; }
+diff ours theirs >&2 || { echo "error: the caches' specs differ from the source's" >&2; exit 1; }
 
 [ "$(grep -c "^-- it rests on .*; axioms: none$" final.listing)" = 2 ] || { echo "error: the proof uses an axiom" >&2; exit 1; }
 [ "$2" != - ] || exit 0
