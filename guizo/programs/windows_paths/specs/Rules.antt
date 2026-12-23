@@ -75,16 +75,16 @@ first_reason (part ∷ rest) =
 abbrev pub why_path_refused : List ℕ → Option Reason
 why_path_refused path = first_reason (pieces 47 [] path)
 
-abbrev pub text : Reason → List ℕ
-text Device = bytes "reserved device name"
-text Character = bytes "character Windows refuses"
-text Ending = bytes "ends in a dot or a space"
+abbrev pub words : Reason → List ℕ
+words Device = bytes "reserved device name"
+words Character = bytes "character Windows refuses"
+words Ending = bytes "ends in a dot or a space"
 
 abbrev pub line : List ℕ → List ℕ
 line path =
     elim (why_path_refused path) [
       | some reason ↦
-          path ++ bytes ": " ++ text reason ++ bytes ": Windows cannot check this path out\n"
+          path ++ bytes ": " ++ words reason ++ bytes ": Windows cannot check this path out\n"
       | none ↦ []
     ]
 
