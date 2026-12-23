@@ -1,0 +1,52 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# Draft: the checker's own tests, as a whole.
+name: antt-suite
+
+on:
+  push:
+    branches: ["guizo/**"]
+    paths:
+      - "guizo/ci/antt-suite.sh"
+      - ".github/workflows/antt-suite.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: antt-suite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [elab, now, base]
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Machine
+        shell: bash
+        run: guizo/ci/machine-facts.sh | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Room for the test programs
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+          df -h / /mnt
+      - name: Run the tests
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: guizo/ci/antt-suite.sh "$SCOPE" "out/$SCOPE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: antt-suite-${{ matrix.scope }}
+          path: out/
+          retention-days: 30
