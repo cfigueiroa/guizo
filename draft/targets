@@ -1,0 +1,5 @@
+elaborate //compiler/elaborate:elaborate_test
+statements //compiler/proving/statements:statements_test
+driver //compiler/driver:driver_test
+cli //compiler/cli:cli_test
+antt //compiler/antt:antt_test
