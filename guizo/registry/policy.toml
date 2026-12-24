@@ -356,6 +356,11 @@ kind = "modified"
 reason = "Correction long-tuple-default of guizo/registry/corrections.toml: a tuple has `Default` up to twelve fields, as in Rust."
 
 [[divergence]]
+path = "rattle/tests/language/long_tuples/src/main.rt"
+kind = "modified"
+reason = "Correction long-tuple-default of guizo/registry/corrections.toml: a test that asked for the `Default` of a tuple of seventeen fields asks for one of twelve."
+
+[[divergence]]
 paths = [
   "rattle/tests/errors/tuple_default.rs",
   "rattle/tests/errors/tuple_default.stderr",
