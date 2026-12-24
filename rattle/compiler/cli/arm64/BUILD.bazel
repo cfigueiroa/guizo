@@ -1,0 +1,21 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "rattle_arm64",
+    cc_deps = [],
+    proved = False,
+    deps = [
+        "//compiler/backend/arm64",
+        "//compiler/backend/bodies:mir_library",
+        "//compiler/backend/codegen",
+        "//compiler/backend/object",
+        "//compiler/base",
+        "//compiler/cli",
+        "//compiler/encoding",
+        "//compiler/limits",
+        "//library/std",
+    ],
+)

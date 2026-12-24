@@ -1,0 +1,142 @@
+// Copyright 2026 Caio Figueirôa
+// SPDX-License-Identifier: Apache-2.0
+
+//! Writes a program for 64-bit ARM Linux, from the MIR of all its crates.
+//!
+//!     rattle_arm64 --unproved --crate-name NAME --output PROGRAM --mir FILE
+//!     rattle_arm64 --unproved --crate-name NAME --output PROGRAM BODIES...
+//!
+//! FILE is what `rattle verdict --mir` writes, so a verdict is about that MIR. BODIES is what `rattle bodies`
+//! writes, one file for each crate, and no verdict is about those. Nothing proves the machine code in either
+//! case, and `--unproved` says so.
+
+#![targets("x86_64-linux")]
+
+use arm64::Arm64Os;
+use base::ItemId;
+use cli::header::Kind;
+use cli::mir_file::MirFile;
+use cli::{disk, steps};
+use codegen::{Named, Unit};
+use limits::CompilationConfig;
+use mir_library::Bodies;
+use object::Rope;
+use std::process::ExitCode;
+
+const USAGE: &str =
+    "usage: rattle_arm64 --unproved --crate-name NAME --output PROGRAM (--mir FILE | BODIES...)";
+
+#[derive(Drop)]
+struct Options<'a> {
+    is_unproved: bool,
+    crate_name: &'a str,
+    output: &'a str,
+    mir: Option<&'a str>,
+    bodies: Vec<&'a str>,
+}
+
+#[unconfined]
+fn main() -> ExitCode {
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    cli::finish(run(&words))
+}
+
+#[unconfined]
+fn run(words: &[String]) -> Result<(), String> {
+    let options = parse(words)?;
+    disk::remove_old_output(options.output)?;
+
+    let (limits, crates) = match options.mir {
+        Some(path) => read_mir(path, options.crate_name)?,
+        None => read_bodies(&options.bodies)?,
+    };
+    steps::check_ids(&crates, options.crate_name)?;
+    let program = arm64::compile_program_for(
+        Arm64Os::Linux,
+        &crates,
+        options.crate_name,
+        &[],
+        limits,
+    )?;
+    disk::write_executable(options.output, &Rope::from_vec(program))
+}
+
+fn parse<'a>(words: &'a [String]) -> Result<Options<'a>, String> {
+    let mut options = Options {
+        is_unproved: false,
+        crate_name: "",
+        output: "",
+        mir: None,
+        bodies: Vec::new(),
+    };
+    let mut at = 0;
+    while let Some(word) = words.get(at) {
+        at += 1;
+        match word.as_str() {
+            "--unproved" => options.is_unproved = true,
+            "--crate-name" => options.crate_name = value(words, &mut at)?,
+            "--output" => options.output = value(words, &mut at)?,
+            "--mir" => options.mir = Some(value(words, &mut at)?),
+            other if other.starts_with("--") => return Err(String::from(USAGE)),
+            path => options.bodies.push(path),
+        }
+    }
+
+    // A verdict is about all the MIR of a program, so there is nothing to add to it.
+    let has_one_input = options.mir.is_some() == options.bodies.is_empty();
+    if options.crate_name.is_empty() || options.output.is_empty() || !has_one_input {
+        return Err(String::from(USAGE));
+    }
+    if !options.is_unproved {
+        return Err(String::from(
+            "error: nothing proves the machine code for ARM, so this needs `--unproved`",
+        ));
+    }
+    Ok(options)
+}
+
+fn value<'a>(words: &'a [String], at: &mut usize) -> Result<&'a str, String> {
+    let Some(word) = words.get(*at) else {
+        return Err(String::from(USAGE));
+    };
+    *at += 1;
+    Ok(word.as_str())
+}
+
+/// The file has the limits of the verdict and its `main`, which has to be the one of this crate.
+#[unconfined]
+fn read_mir(path: &str, crate_name: &str) -> Result<(CompilationConfig, Vec<Unit>), String> {
+    let bytes = disk::read(path)?;
+    let Ok(file) = encoding::from_bytes::<MirFile>(bytes.as_slice()) else {
+        return Err(format!("error: {path} isn't a file of MIR"));
+    };
+    let ((limits, main), (crates, _)) = file;
+    if main != ItemId::root(crate_name).child("main") {
+        return Err(format!("error: the MIR in {path} isn't of a program `{crate_name}`"));
+    }
+    Ok((limits, crates.into_vec()))
+}
+
+#[unconfined]
+fn read_bodies(paths: &[&str]) -> Result<(CompilationConfig, Vec<Unit>), String> {
+    let (limits, mut crates) = (CompilationConfig::default(), Vec::new());
+    for path in paths {
+        let (_, bodies) = disk::read_with_limits::<Bodies>(path, Kind::Bodies, limits)?;
+        crates.push(unit_of(path, &bodies)?);
+    }
+    Ok((limits, crates))
+}
+
+fn unit_of(path: &str, bodies: &Bodies) -> Result<Unit, String> {
+    let (mut functions, mut declarations) = (Vec::new(), Vec::new());
+    for it in bodies.functions() {
+        let Some(source) = &it.source else {
+            return Err(format!("error: {path} lacks the body of `{}`", it.name.as_str()));
+        };
+        functions.push(Named::new(it.id, it.name.clone(), source.function.clone()));
+    }
+    for it in bodies.declarations() {
+        declarations.push(Named::new(it.id, it.name.clone(), it.declaration.clone()));
+    }
+    Ok(Unit::new(functions, declarations))
+}

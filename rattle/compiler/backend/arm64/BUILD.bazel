@@ -1,0 +1,22 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattle_library")
+
+# From https://github.com/xymoxy/rattle at commit a841c50c11ee0b7308b79d8dcfe4cc46de33b1bd, where it is called
+# arm64_macos. No proof is about it, here or there.
+rattle_library(
+    name = "arm64",
+    const_eval = True,
+    proved = False,
+    deps = [
+        "//compiler/backend/abi/ffi/foreign",
+        "//compiler/backend/abi/layout",
+        "//compiler/backend/codegen",
+        "//compiler/backend/object",
+        "//compiler/base",
+        "//compiler/limits",
+        "//compiler/mir",
+        "//library/std",
+    ],
+)
