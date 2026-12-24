@@ -1,0 +1,32 @@
+A mistake: it gives up with the status 1 when there is no registry yet, so there never is one. The proof has one answer less, for a goal that is now easy.
+The proof takes it.
+
+--- a/src/file.rt
++++ b/src/file.rt
+@@ -47,7 +47,7 @@
+ {
+     let opened = linux::open(path, READ, 0);
+     if opened == NOT_THERE {
+-        return Some(Vec::new());
++        return None;
+     }
+     if opened < 0 {
+         return None;
+--- a/proofs/Goals.antt
++++ b/proofs/Goals.antt
+@@ -93,15 +93,6 @@
+     let (made, gave) = known.open-opened.ensures.io in
+     let opened = is_opened made gave.0 known.if-opened-lt0.is refl in
+     own_steps λ _ it. follows (λ _ _ is. reads_it _ _ opened is) it
+-
+-pub file-read_file-returns-then-opened-eq : needs.file-read_file-returns-then-opened-eq-goal
+-file-read_file-returns-then-opened-eq known =
+-    let (it, gave) = known.open-opened.ensures.io in
+-    record {
+-      plain = tt;
+-      io = λ text same.
+-        nothing it (sym gave.0 ∙ known.if-opened-eq.is) (cc only (same, known.new.ensures.value));
+-    }
+ 
+ pub file-read_file-returns : needs.file-read_file-returns-goal
+ file-read_file-returns known =
