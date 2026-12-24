@@ -1,0 +1,50 @@
+commit 33187e45788bed55a963420916a22c3daad84057
+Author: Bayram Eker <38528778+bayrameker@users.noreply.github.com>
+Date:   Sat Dec 19 19:57:47 2026 +0100
+
+    antt-elab: exercise the stack limit in non-incremental builds
+    
+    On Linux with the pinned nightly and CARGO_INCREMENTAL=0, the
+    8,000-call term fits on the last of the four nested block runs.
+    The test then fails because it expected a stack refusal.
+    
+    Use the same 12,000-call term near the top and at all four offsets.
+    Check that the refusal actually reports deep recursion, so an
+    unrelated failure cannot satisfy the test. Keep the 64 MiB stack,
+    the shallow control and the check for an internal error.
+    
+    Assisted-by: OpenAI Codex (GPT-6)
+
+diff --git a/antt/crates/antt-elab/src/tests/modules.rs b/antt/crates/antt-elab/src/tests/modules.rs
+index 5543f5e93..ff58abc96 100644
+--- a/antt/crates/antt-elab/src/tests/modules.rs
++++ b/antt/crates/antt-elab/src/tests/modules.rs
+@@ -24815,18 +24815,25 @@ fn most_blocks_followed(most: usize, admitted: impl Fn(usize) -> bool) -> usize
+ fn a_declaration_keyed_inside_many_blocks_does_not_overflow_the_stack() {
+     // (sized for the dev profile)
+     const STACK: usize = 64 << 20;
++    // With incremental compilation off, 8,000 calls can still fit 512 blocks
++    // below the limit. Check the same, deeper term near the top and at each offset.
++    const DEPTH: usize = 12_000;
+     let t = ["open r use x as y".to_string()];
+     let run = |blocks: usize, deep: usize| {
+         let f = format!("{}zero{}", "suc (".repeat(deep), ")".repeat(deep));
+         inside_blocks(STACK, blocks, &format!("abbrev f : N\nf = {f}\n\n"), &t)
+     };
+     let followed = most_blocks_followed(1 << 17, |n| run(n, 2).1);
+-    assert!(run(2, 8_000).1, "near the top there is stack enough for f");
++    assert!(run(2, DEPTH).1, "near the top there is stack enough for f");
+     for back in [0, 8, 64, 512] {
+-        let (origin, admitted, _) = run(followed - back, 8_000);
++        let (origin, admitted, said) = run(followed - back, DEPTH);
+         assert!(
+             !admitted,
+-            "f should find too little stack inside the blocks"
++            "f should find too little stack at {back} blocks back from {followed}"
++        );
++        assert!(
++            said.iter().any(|s| s.contains("deep recursion")),
++            "expected a stack refusal at {back} blocks back from {followed}: {said:?}"
+         );
+         assert!(!origin.contains("bug in antt"), "{origin:.300}");
+     }
