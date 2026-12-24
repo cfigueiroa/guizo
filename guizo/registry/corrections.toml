@@ -560,31 +560,37 @@ patch_ids = ["96b71ed5c4ae1c8c171221111982368bfd1d1d44", "e55f9d433e12c86285caa4
 changed = "The two tests stand in a file of their own, so that they stay when the correction is taken out."
 commit = "8e1be5f512684aaee46953fdd31c4ab7efa1ffcf"
 tests = "-p antt-text --test shared_values"
-fails = ["@1450@"]
+fails = ["a_freed_temporary_does_not_alias_the_next_shared_value", "a_shared_value_is_held_until_the_writing_is_done"]
 
 [[correction]]
-id = "bool-bytes"
-fault = "Found in the Rattle Foundation's repository: a reader of checked files took any byte but 0 for true. No wrong verdict is known to come of it."
+id = "1623"
+fault = "Upstream pull request 1623, by minchopa: a reader of checked files took any byte but 0 for true. No wrong verdict is known to come of it."
 author = "minchopa"
-from = ["https://github.com/rattle-foundation/rattle/commit/0ea7665e9ab678abf45b426492c81e40dd80cfe5"]
-patch_ids = ["7bfec64248bd55c638e4927edb447f9c2a52f74a"]
+from = [
+  "https://github.com/anthropics/rattle/commit/590ee0443b828b4829cc27f5d07547bd9c3462ef",
+  "https://github.com/rattle-foundation/rattle/commit/0ea7665e9ab678abf45b426492c81e40dd80cfe5",
+]
+patch_ids = ["7d2feb6924e0111a25e096b9f54a9817ee56c177", "7bfec64248bd55c638e4927edb447f9c2a52f74a"]
 commit = "ca35b7cb36498239911705e832dcb98f8440569c"
-tests = "-p antt-tree --test tree a_bool_is_only_zero_or_one"
+tests = "-p antt-tree --test antt_tree_tree a_bool_is_only_zero_or_one"
 fails = ["a_bool_is_only_zero_or_one"]
 
 [[correction]]
-id = "wide-numbers"
-fault = "Found in the Rattle Foundation's repository: two readers of checked files dropped the bits of a number beyond the 128th. No wrong verdict is known to come of it."
+id = "1462"
+fault = "Upstream pull request 1462, by melnykai: two readers of checked files dropped the bits of a number beyond the 128th. No wrong verdict is known to come of it."
 author = "Artem MELNYK"
-from = ["https://github.com/rattle-foundation/rattle/commit/7fee747e4f442d6e64670291e0a7ca48216cb157"]
-patch_ids = ["49e0cf799353b60f4422f8db83d54822bd18353e"]
+from = [
+  "https://github.com/anthropics/rattle/commit/de207765c0d2ec5be4fcb6e259174d39b1ebbb87",
+  "https://github.com/rattle-foundation/rattle/commit/7fee747e4f442d6e64670291e0a7ca48216cb157",
+]
+patch_ids = ["5c48675f5ad88329ab9bd4c921e1a0291e117d4b", "49e0cf799353b60f4422f8db83d54822bd18353e"]
 commit = "a32ddbdea6ee56f9efac6a59af875bc774a17713"
-tests = "-p antt-core --test core a_damaged_file_is_not_passed_over"
+tests = "-p antt-core --test antt_core_alone a_damaged_file_is_not_passed_over"
 fails = ["forged::a_damaged_file_is_not_passed_over"]
 
 [[correction]]
-id = "linked-text"
-fault = "Found in the Rattle Foundation's repository: a refusal quoted the text of any file that a symbolic link in place of a module leads to."
+id = "1517"
+fault = "Upstream issue 1517, reported by mellowcroc."
 author = "PrivacyOnion"
 from = ["https://github.com/rattle-foundation/rattle/commit/da4b08be92e89b71c959c38081e8fec3dfd872a7"]
 patch_ids = ["c7dd83d6e790526ddc7beea5d8e7abec08a2ee15"]
