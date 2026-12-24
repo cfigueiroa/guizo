@@ -1,0 +1,4 @@
+types //compiler/types:types_test
+traits //compiler/traits:traits_test
+resolve //compiler/resolve:resolve_test
+typeck //compiler/typeck:typeck_test
