@@ -1,0 +1,15 @@
+A mistake: it asks waitpid and notes that the child still runs, whatever the answer was.
+Not refused.
+
+--- a/src/child.rt
++++ b/src/child.rt
+@@ -189,7 +189,8 @@
+         let _ = linux::poll(&mut entry, 1, time);
+ 
+         let mut word = 0;
+-        let answer = waitpid(self.number, &mut word, WNOHANG);
++        let _ = waitpid(self.number, &mut word, WNOHANG);
++        let answer = 0;
+         let word = word.cast_unsigned();
+         if answer == self.number {
+             self.ended = Some(end_of(word));

@@ -1,0 +1,17 @@
+A mistake: main ends with 0, whatever the child did.
+Not refused.
+
+--- a/src/main.rt
++++ b/src/main.rt
+@@ -135,7 +135,10 @@
+         }
+     }
+     match child::start(&request.words) {
+-        Ok(child) => follow(child, request.limits),
++        Ok(child) => {
++            follow(child, request.limits);
++            0
++        }
+         Err(error) => {
+             say(b"run_with_limit: the program can't be started\n");
+             not_started(error)

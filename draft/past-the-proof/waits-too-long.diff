@@ -1,0 +1,14 @@
+A mistake: waitpid may wait for as long as the child runs.
+Not refused.
+
+--- a/src/child.rt
++++ b/src/child.rt
+@@ -189,7 +189,7 @@
+         let _ = linux::poll(&mut entry, 1, time);
+ 
+         let mut word = 0;
+-        let answer = waitpid(self.number, &mut word, WNOHANG);
++        let answer = waitpid(self.number, &mut word, 0);
+         let word = word.cast_unsigned();
+         if answer == self.number {
+             self.ended = Some(end_of(word));

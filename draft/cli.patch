@@ -1,0 +1,40 @@
+--- a/guizo/tools/guizo_tools/cli.py
++++ b/guizo/tools/guizo_tools/cli.py
+@@ -15,7 +15,8 @@ import tomllib
+ from pathlib import Path
+ 
+ from . import (bootstrap_record, citations, corrections, identity, mutation_gate, original_tests, ports, provenance,
+-               recheck_record, registry, same_answers, same_digests, scan, toolchain, upstream_tests, watch, windows_paths)
++               recheck_record, registry, same_answers, same_digests, same_limits, scan, toolchain, upstream_tests, watch,
++               windows_paths)
+ 
+ DEFAULT_ROOT = Path(__file__).resolve().parents[3]
+ 
+@@ -248,6 +249,15 @@ def cmd_same_digests(args: argparse.Namespace) -> int:
+     return code
+ 
+ 
++def cmd_same_limits(args: argparse.Namespace) -> int:
++    code = 0
++    for name, found, note in same_limits.comparisons(str(args.program.resolve()), args.rounds):
++        code |= _fail(f"same limits, {name}", found)
++        if note:
++            print(f"  {note}")
++    return code
++
++
+ def cmd_toolchain_freeze(args: argparse.Namespace) -> int:
+     try:
+         count, missing = toolchain.freeze(toolchain.load(args.actions), args.execroot, args.out, args.package, args.name)
+@@ -497,6 +507,11 @@ def main(argv: list[str] | None = None) -> int:
+     sub.add_argument("--seed", type=int, default=same_digests.SEED, help="the same seed draws the same messages")
+     sub.set_defaults(run=cmd_same_digests)
+ 
++    sub = commands.add_parser("same-limits", help="compare run_with_limit with timeout and flock, on the same commands")
++    sub.add_argument("program", type=Path, help="run_with_limit, as Bazel built it")
++    sub.add_argument("--rounds", type=int, default=same_limits.ROUNDS, help="how often a command ends just in time")
++    sub.set_defaults(run=cmd_same_limits)
++
+     sub = commands.add_parser("toolchain-freeze", help="keep what proves and builds a probe program, to do it without Bazel")
+     sub.add_argument("--actions", type=Path, required=True, help="what `bazel aquery --output=jsonproto` said of the probe")
+     sub.add_argument("--execroot", type=Path, required=True, help="the folder in which Bazel runs its actions")

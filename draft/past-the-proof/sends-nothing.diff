@@ -1,0 +1,14 @@
+A mistake: it notes that the group was asked to end, and sends it no signal.
+Not refused.
+
+--- a/src/child.rt
++++ b/src/child.rt
+@@ -159,8 +159,6 @@
+             (self.new.ended ≡ None) × (self.new.sent ≡ Asked self.old.age) × (self.new.age ≡ self.old.age)
+         }
+     {
+-        self.signal(limits, SIGTERM);
+-        self.signal(limits, SIGCONT);
+         self.sent = Sent::Asked(self.age);
+     }
+ 
