@@ -1,0 +1,44 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# A draft, and not on main: asks draft/ask.sh of the branch with the published compiler of this project.
+name: prove-draft
+
+on:
+  push:
+    branches: ["guizo/prove-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prove-draft-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The published compiler
+        run: |
+          curl -fsSL https://cfigueiroa.github.io/guizo/install.sh | sh
+          echo "$HOME/.guizo/bin" >> "$GITHUB_PATH"
+      - name: Room and swap
+        run: guizo/ci/prepare-runner.sh 24
+      - name: What the draft asks
+        shell: bash
+        run: |
+          mkdir -p out
+          status=0
+          bash draft/ask.sh 2>&1 | tee out/ask.log || status=$?
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: out
+          path: out/
+          retention-days: 7
