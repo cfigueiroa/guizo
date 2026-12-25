@@ -18,12 +18,12 @@
   },
   "builds": [
     {
-      "sources": "/home/runner/work/guizo/guizo",
+      "sources": "$GITHUB_WORKSPACE",
       "seconds": 769
     },
     {
-      "sources": "/home/runner/work/_temp/elsewhere/sources",
-      "cargo_home": "/home/runner/work/_temp/elsewhere/cargo",
+      "sources": "$RUNNER_TEMP/elsewhere/sources",
+      "cargo_home": "$RUNNER_TEMP/elsewhere/cargo",
       "seconds": 772
     }
   ],
