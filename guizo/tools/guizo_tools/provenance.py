@@ -121,7 +121,9 @@ def is_owned(path: str, owned: tuple[str, ...]) -> bool:
 def notice_of(path: str, text: Callable[[str], str], existed_at_base: Callable[[str], bool]) -> str:
     """The text that has the notice of a modified file. What the compiler has to print for a program that it refuses, and
     what a program has to print, are compared byte for byte, so such a file has no room for one. Its notice stands in the
-    program beside it. That one may be a symbolic link, which git keeps as the path that it leads to.
+    program beside it, or in the `check.sh` beside it, which does the comparison. A file with the plain name `stdout` is
+    for a program of many files, and its notice stands in the `BUILD.bazel` beside it, which names them all and does the
+    comparison. The program may be a symbolic link, which git keeps as the path that it leads to.
 
     A page of codes is made from the declarations of AnTT, and a test of upstream's fails when it differs from what they
     make. So its notice stands with the declarations: `Scope-d-l.md` is made from
@@ -134,6 +136,11 @@ def notice_of(path: str, text: Callable[[str], str], existed_at_base: Callable[[
     program = stem + ".rt"
     if path.endswith("/expected.txt"):
         program = posixpath.join(posixpath.dirname(path), "src/main.rt")
+    check = posixpath.join(posixpath.dirname(path), "check.sh")
+    if end == ".txt" and not existed_at_base(program) and existed_at_base(check):
+        program = check
+    if path.endswith("/stdout"):
+        return text(posixpath.join(posixpath.dirname(path), "BUILD.bazel"))
     if end not in (".stderr", ".stdout") and not (end == ".txt" and existed_at_base(program)):
         return text(path)
     said = text(program)

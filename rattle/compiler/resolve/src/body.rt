@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction passed-over-impls of guizo/registry/corrections.toml.
 
 //! The names in a body, apart from its variables.
 
@@ -521,6 +522,15 @@ impl<'a> BodyScope<'a> {
     /// What an item is a form of, or else the item itself.
     pub fn origin_of(&self, id: ItemId) -> ItemId {
         self.scope.definitions().forms.origin_of(id)
+    }
+
+    /// Whether this impl's method of the name only calls it on what a pointer holds.
+    pub fn passes_on(&self, owner: ItemId, name: &str) -> bool {
+        let definitions = self.scope.definitions();
+        matches!(
+            definitions.items().find_child(owner, name),
+            Some(method) if definitions.passing_on.contains(&method.id())
+        )
     }
 
     /// Whether this struct is what `&` before a name with no size means, as in `&Path`.
