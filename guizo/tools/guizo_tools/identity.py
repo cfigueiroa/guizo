@@ -8,11 +8,15 @@ rewriting history. This guard fails when a commit of the fork carries an address
 allowed domains, so that a private address is caught before the commit is merged and, at the
 latest, on the push that brought it.
 
+A commit that was public with its address before it came here has nothing left to protect. The
+policy may list such a commit, by its whole hash, and then its addresses are not looked at.
+
 A finding names the commit and never the address, because the output of the guard is public too.
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,15 +43,24 @@ def allowed(address: str, domains: tuple[str, ...], addresses: tuple[str, ...]) 
     return bool(local) and bool(at) and domain in domains
 
 
-def check(commits: list[Commit], domains: tuple[str, ...], addresses: tuple[str, ...]) -> list[str]:
+def not_hashes(listed: list[str]) -> list[str]:
+    """The entries that are no whole hash of a commit. A short one could stand for another commit."""
+    return [entry for entry in listed if not re.fullmatch(r"[0-9a-f]{40}", entry)]
+
+
+def check(commits: list[Commit], domains: tuple[str, ...], addresses: tuple[str, ...],
+          public_before: frozenset[str] = frozenset()) -> list[str]:
     """One finding per author or committer address that is not allowed.
 
     `domains` and `addresses` must be lower case. `addresses` holds whole addresses that are not
     private although their domain is not listed, such as the one the forge signs with when it
-    creates a merge commit itself.
+    creates a merge commit itself. `public_before` holds the whole hashes of the commits whose
+    addresses were public before they came here.
     """
     problems: list[str] = []
     for commit in commits:
+        if commit.sha in public_before:
+            continue
         for role, address in (("author", commit.author), ("committer", commit.committer)):
             if not allowed(address, domains, addresses):
                 problems.append(f"{commit.sha[:12]}: the {role} address is outside the allowed domains")
