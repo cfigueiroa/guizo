@@ -16,6 +16,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 
 ### Fixed
 
+- The summary of AnTT's cross benchmarks says "no baseline" when the baseline is missing or has no successful run. It gave the raw time as if a baseline had been taken off. By ranjith053, in [pull request 289](https://github.com/cfigueiroa/guizo/pull/289).
 - The project of the proofs of floating point, `rattle/logic/floats`, names the extensions that its modules need, so AnTT can check the whole folder. By 404khai, in [pull request 269](https://github.com/cfigueiroa/guizo/pull/269).
 - `recheck.sh`, which checks a proof again without the compiler, shows only plain text, so a proof cannot write codes to the terminal. And it no longer takes two lists that could not be made for equal ones. Rishi Jindal wrote it, in rattlelang/rattle.
 - A raw tab or line break in a character or byte literal is refused, as in Rust. The correction, its specification and its test are by archclx, in [pull request 246](https://github.com/cfigueiroa/guizo/pull/246).

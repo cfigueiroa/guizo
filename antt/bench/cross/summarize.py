@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: pull request 289, by ranjith053.
 
 """Summarize run.sh's TSV into the tables the note quotes (bench/cross/README.md).
 
