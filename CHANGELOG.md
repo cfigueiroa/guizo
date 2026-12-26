@@ -4,21 +4,19 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 
 ## Unreleased
 
-## 0.1.0-alpha.6, of 2026-12-26
-
-The sixth compiler to download, with ten more corrections, 74 in all. A program can start another one.
-
 ### Added
 
 - [The everyday programs](guizo/everyday/README.md): ordinary Rust that anyone can add from a browser. A workflow builds each one with `rustc` and with the published compiler, and both have to print the same. [The site](https://guizo-lang.org/programs/) shows them with the names of who wrote them.
 - A machine that opens in the browser, with `rustc` and the published compiler on it, so that nobody has to install anything to [write a program](guizo/everyday/README.md#add-yours).
 - The checker AnTT can be built on a Mac with Apple silicon and on Linux on ARM64, and [a page](guizo/docs/ANTT_ON_A_MAC.md) says how. A workflow asks for it on Linux on each change of the checker, and on macOS by hand. [TESTING.md](guizo/docs/TESTING.md#antt-on-arm64) says what it has shown: all tests pass on Linux on ARM64, and on macOS some failed and some are not measured yet. The proved kernel runs on macOS too. The changes for this are by noler-projects, Liam Harris and Alec Fritsch, of [Open Rattle](https://github.com/openrattleorg/rattle), and [policy.toml](guizo/registry/policy.toml) names the commit of each. The compiler still runs on x86-64 Linux alone.
 - `rattle/bootstrap/antt.sh`, which builds the checker by itself, without the compiler, and prints the sums of its bytes. They are the same from any folder, so anyone can build the checker of a commit again and compare. 4lxn wrote it. The workflow `antt-alone` builds it in two folders, on two machines, and compares the bytes.
-- `std::process::Command`, with `Child`, `Stdio`, `Output` and `ExitStatus`: a program can start another one, give it an input, read what it writes, wait for it and end it. It takes a build with `--unproved`, because the model of Linux says nothing about a second process, and a build that asks for a verdict refuses such a program and says why. AlxcBTW and Justin Leitgeb, of the Rattle Foundation, wrote it.
+- `std::process::Command`, with `Child`, `Stdio`, `Output` and `ExitStatus`: a program can start another one, give it an input, read what it writes, wait for it and end it. It takes a build with `--unproved`, because the model of Linux says nothing about a second process, and a build that asks for a verdict refuses such a program and says why. AlxcBTW and Justin Leitgeb, of the Rattle Foundation, wrote it. The next compiler to download will have it.
 
 ### Changed
 
-- One more fault that the base lists itself is corrected, 65 in all: the type of a function, or of a closure, is `Any`, so a map can have it as a key. The base refused both. The uses of a name in one function share an id, and those in two functions do not yet. noler-projects, of Open Rattle, wrote the correction, its proofs and its tests.
+- Two test crates of the refinement carry the copyright and license header that the other sources have. By salch-cred, in [pull request 265](https://github.com/cfigueiroa/guizo/pull/265).
+- The sample of the AnTT primer names no import that it does not use, so a check of it prints no warning. By BeastAyyG, in [pull request 250](https://github.com/cfigueiroa/guizo/pull/250).
+- One more fault that the base lists itself is corrected, 65 in all: the type of a function, or of a closure, is `Any`, so a map can have it as a key. The base refused both. The uses of a name in one function share an id, and those in two functions do not yet. noler-projects, of Open Rattle, wrote the correction, its proofs and its tests. The compiler to download does not have it yet.
 
 ### Fixed
 
@@ -32,7 +30,7 @@ The sixth compiler to download, with ten more corrections, 74 in all. A program 
   - A record that is opened inside a block lends no name that a later line of the block takes. Upstream's record does not have this one. In that of Open Rattle it is fault E307.
 - The compiler refuses an `#[inline]` that is malformed or that a function has twice. By anudeep2710, in [pull request 210](https://github.com/cfigueiroa/guizo/pull/210).
 - The Tab key can leave the proof editor of [the page that checks a proof](https://guizo-lang.org/check/): press Escape first. By Thisismeyassine, in [pull request 234](https://github.com/cfigueiroa/guizo/pull/234). The text there is drawn on the line on which it is typed again.
-- The compiler of this version was built twice, by two runs, with the same bytes ([record](guizo/measurements/compiler-correction-run-51956655130.json)). It has not been built from nothing.
+- A raw tab or line break in a character or byte literal is refused, as in Rust. The correction, its specification and its test are by archclx, in [pull request 246](https://github.com/cfigueiroa/guizo/pull/246).
 
 ## 0.1.0-alpha.5, of 2026-12-25
 
