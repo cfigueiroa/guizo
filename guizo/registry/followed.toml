@@ -600,3 +600,11 @@ patch_id = "688151a6ee501c7d7fc6fe6c24104e48926b72bd"
 verdict = "later"
 why = "Two builds for macOS come out the same. Its place here is beside the build in another folder. Kept for a later lot."
 read_on = "2026-12-25"
+
+[[left]]
+repo = "rattlelang/rattle"
+commit = "3a2c7d30692c0de8d861059a654cd5fe8bc21c37"
+patch_id = "91de359cb3feeff10c5b13296f494be231c8ced7"
+verdict = "later"
+why = "A second program whose download can be checked, sha256sum, with its proof. Record 0012 took the check without it. Kept until the check has run on a real proof here."
+read_on = "2026-12-26"

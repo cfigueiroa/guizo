@@ -190,7 +190,7 @@ class ProvenanceTest(unittest.TestCase):
             root = Path(folder)
 
             def git(*arguments):
-                command = ["git", "-C", folder, "-c", "user.name=x", "-c", "user.email=x@example.invalid", "-c", "core.autocrlf=false"]
+                command = ["git", "-C", folder, "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "core.autocrlf=false"]
                 return subprocess.run([*command, *arguments], capture_output=True, check=True, text=True).stdout.strip()
 
             def write(path, text):

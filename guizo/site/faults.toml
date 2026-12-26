@@ -243,6 +243,22 @@ files = [
 ]
 
 [[tests]]
+text = "Whoever downloads a program can check it against a promise of their own choice, with the proof checker alone and without trust in the compiler that built it. Rishi Jindal wrote this in rattlelang/rattle. [The change](https://github.com/cfigueiroa/guizo/pull/254) brings it here, where no real proof has been through it yet."
+files = [
+  "rattle/bootstrap/recheck/DOWNLOADS.md",
+  "rattle/bootstrap/recheck/README.md",
+  "rattle/bootstrap/recheck/pack/Cargo.lock",
+  "rattle/bootstrap/recheck/pack/Cargo.toml",
+  "rattle/bootstrap/recheck/pack/src/main.rs",
+  "rattle/bootstrap/recheck/recheck.sh",
+  "rattle/bootstrap/recheck/recheck_test.sh",
+  "rattle/bootstrap/recheck/verify.sh",
+  "rattle/bootstrap/recheck/verify_faults.py",
+  "rattle/bootstrap/recheck/verify_test.sh",
+  "rattle/bootstrap/recheck/written.sh",
+]
+
+[[tests]]
 text = "Two test crates of the refinement carry the copyright and license header that the other sources have. By salch-cred, in [pull request 265](https://github.com/cfigueiroa/guizo/pull/265)."
 files = [
   "rattle/compiler/backend/refinement/linux/tests/src/lib.rt",

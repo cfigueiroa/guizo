@@ -15,6 +15,7 @@ Architecture decision records. One file per decision, numbered in order, never r
 | [0009](0009-input-that-cannot-stop-a-program.md) | What comes from outside is read by functions that are proved not to panic, and the fork adds no unwinding. | Accepted |
 | [0010](0010-messages-by-hand.md) | Messages and arguments are written by hand, and the fork adds no macro system. | Accepted |
 | [0011](0011-float-suffixes.md) | A decimal number with a float's suffix is read as a float. | Accepted |
+| [0012](0012-check-a-downloaded-program.md) | A program that was downloaded is checked with the scripts of rattlelang/rattle, by Rishi Jindal. | Accepted |
 
 ## When a record is needed
 
