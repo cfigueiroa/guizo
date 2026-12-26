@@ -79,6 +79,9 @@ function show(name, state, title, line = "") {
   ruling.dataset.state = verdict.dataset.state = state;
   verdict.textContent = title;
   summary.textContent = line;
+  // Only show() announces an answer; the running clock and download counts change summary alone.
+  const announcement = $(`${name}-announcement`);
+  announcement.textContent = `${name === "guizo" ? "Guizo" : "The base"}: ${title}${line ? ". " + line : ""}`;
   if (name === "guizo" && state === "rejected") shake(ruling);
 }
 
@@ -127,8 +130,8 @@ function cautions(tab, text) {
 }
 
 function remark(notes) {
-  note.textContent = notes.join(" ");
-  note.hidden = notes.length === 0;
+  const text = notes.join(" ");
+  if (note.textContent !== text) note.textContent = text;
 }
 
 // Asks one of the checkers about the text. Resolves to its answer, or to null if an edit, a stop or a
@@ -159,6 +162,7 @@ async function check() {
   messages.replaceChildren();
   facts.textContent = "";
   places.base.ruling.hidden = true;
+  $("base-announcement").textContent = "";
   const tab = current;
   const text = editor.value;
   const notes = cautions(tab, text);
@@ -261,6 +265,7 @@ button.addEventListener("click", () => {
   const seconds = halt();
   show("guizo", "idle", "Stopped", `The check was stopped after ${seconds.toFixed(1)} s. antt gave no verdict.`);
   places.base.ruling.hidden = true;
+  $("base-announcement").textContent = "";
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && checkers.guizo) {
