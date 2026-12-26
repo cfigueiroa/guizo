@@ -1,0 +1,15 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+"""Guizo's own programs, written in Rattle."""
+
+module(name = "guizo_programs")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../../rattle",  # .bazelrc has this path too.
+)
+
+# For the program that calls C.
+bazel_dep(name = "rules_cc", version = "0.2.18")

@@ -1,0 +1,278 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# AnTT on ARM64: on macOS with Apple silicon, and on Linux. On each it builds the checker, checks the
+# standard library, refuses a false statement, and runs the tests of the sources. The compiler of
+# Rattle is no part of this: it runs on Linux on x86-64 alone.
+#
+# Linux is asked on each change. macOS is asked by hand, until its tests pass there: the forge often has no machine with it, and
+# then ends the jobs that wait for one, which would be a failure that no change caused.
+#
+# The tests are asked for in parts, one on each machine, because they take two hours and a half in one.
+name: antt-arm64
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "antt/**"
+      - "guizo/ci/antt-smoke.sh"
+      - "guizo/ci/smoke/**"
+      - ".github/workflows/antt-arm64.yml"
+  pull_request:
+    paths:
+      - "antt/**"
+      - "guizo/ci/antt-smoke.sh"
+      - "guizo/ci/smoke/**"
+      - ".github/workflows/antt-arm64.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request ends the run of the one before it. Nothing else ends a run.
+  group: antt-arm64-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+# (`shell: bash` is with pipefail, so that a failure on the left of a pipe is seen.)
+jobs:
+  build:
+    name: build (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos", "linux"]' || '["linux"]') }}
+    runs-on: ${{ matrix.system == 'macos' && 'macos-latest' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            sw_vers
+            sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          else
+            guizo/ci/machine-facts.sh
+          fi | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The toolchain of AnTT
+        working-directory: antt
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+      - name: Build
+        working-directory: antt
+        shell: bash
+        run: |
+          SECONDS=0
+          cargo build --locked --release -p antt -p antt-core
+          echo "Built in $SECONDS seconds." | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir "$RUNNER_TEMP/out"
+          cp target/release/antt target/release/antt-core LICENSE NOTICE.md "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          shasum -a 256 antt antt-core | tee SHA256SUMS
+          file antt antt-core
+      - name: Check the standard library, and again from the cache
+        working-directory: antt
+        shell: bash
+        run: |
+          export ANTT_CACHE_DIR=$RUNNER_TEMP/cache
+          mkdir "$ANTT_CACHE_DIR"
+          target/release/antt check lib 2>&1 | tee "$RUNNER_TEMP/first.log"
+          target/release/antt check lib 2>&1 | tee "$RUNNER_TEMP/second.log"
+          tail -n 2 "$RUNNER_TEMP/first.log" "$RUNNER_TEMP/second.log" >> "$GITHUB_STEP_SUMMARY"
+          find "$ANTT_CACHE_DIR" -type f | wc -l
+      - name: Check the library again with the proved kernel
+        if: ${{ !cancelled() }}
+        working-directory: antt
+        shell: bash
+        run: target/release/antt-core -j 3 --show std.Nat.add_comm "$RUNNER_TEMP/cache" 2>&1 | tail -n 5 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Accept what is true, and refuse what is false
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: guizo/ci/antt-smoke.sh antt/target/release/antt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: antt-${{ matrix.system }}-arm64
+          path: ${{ runner.temp }}/out/
+          retention-days: 90
+
+  tests:
+    name: tests (${{ matrix.system }}, ${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos", "linux"]' || '["linux"]') }}
+        # What each part asks for stands in the step that runs the tests.
+        part: [elaborator, incremental, command-1, command-2, rest]
+    runs-on: ${{ matrix.system == 'macos' && 'macos-latest' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The toolchain of AnTT
+        working-directory: antt
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+      - name: Run the tests
+        working-directory: antt
+        env:
+          PART: ${{ matrix.part }}
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          status=0
+          asked() {
+            cargo test --locked --no-fail-fast "$@" 2>&1 | tee -a "$RUNNER_TEMP/out/tests.log" || status=1
+          }
+          # The tests of the command line but the longest one: every second of them, from the first or the second.
+          half() {
+            cargo metadata --locked --no-deps --format-version 1 | python3 -c '
+          import json, sys
+          package = next(it for it in json.load(sys.stdin)["packages"] if it["name"] == "antt")
+          names = sorted(it["name"] for it in package["targets"] if it["kind"] == ["test"] and it["name"] != "incremental_oracle")
+          print(" ".join(f"--test {it}" for it in names[int(sys.argv[1])::2]))' "$1"
+          }
+          case $PART in
+            elaborator) asked -p antt-elab --lib ;;
+            incremental) asked -p antt --test incremental_oracle ;;
+            command-1) read -r -a names <<< "$(half 0)"; asked -p antt --bins "${names[@]}" ;;
+            command-2) read -r -a names <<< "$(half 1)"; asked -p antt "${names[@]}" ;;
+            rest)
+              asked --workspace --exclude antt --exclude antt-elab
+              asked -p antt-elab --test '*'
+              asked -p antt-elab --doc
+              ;;
+          esac
+          awk '/^test result: / { programs++; passed += $4; failed += $6; ignored += $8 }
+               END { printf "programs\t%d\npassed\t%d\nfailed\t%d\nignored\t%d\n", programs, passed, failed, ignored }' \
+            "$RUNNER_TEMP/out/tests.log" | tee "$RUNNER_TEMP/out/facts.tsv"
+          grep -E '^test .* \.\.\. FAILED$|^error|has overflowed its stack|signal: ' "$RUNNER_TEMP/out/tests.log" || true
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: tests-${{ matrix.system }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 90
+
+  # What was brought from another project for these systems has to be asked for there. Each commit is taken out alone,
+  # and the tests that it is for must fail. The other corrections are shown so by corrections.yml, on Linux on x86-64.
+  taken-out:
+    name: each correction taken out (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos", "linux"]' || '["linux"]') }}
+    runs-on: ${{ matrix.system == 'macos' && 'macos-latest' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: The toolchain of AnTT
+        working-directory: antt
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+      - name: Take each one out
+        shell: bash
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          # without 'COMMIT...' 'FILES THAT STAY' 'WHAT CARGO TEST IS ASKED' TEST...: every TEST has to fail. Of more than
+          # one commit the last is named first, because it is the first that can be taken out.
+          without() {
+            local commit stay=$2 asked=$3 log="$RUNNER_TEMP/out/${1// /-}.log" test
+            local -a words commits rest=(.)
+            read -r -a commits <<< "$1"
+            read -r -a words <<< "$asked"
+            shift 3
+            if [ -n "$stay" ]; then rest+=(":(exclude)$stay"); fi
+            for commit in "${commits[@]}"; do
+              git diff "$commit^" "$commit" -- "${rest[@]}" | git apply -R --3way
+            done
+            (cd antt && cargo test --locked --no-fail-fast "${words[@]}") > "$log" 2>&1 || true
+            git reset -q --hard
+            for test; do
+              if grep -qE "^test (.*::)?$test \.\.\. FAILED$" "$log"; then
+                echo "${commits[*]} out: $test fails, as it has to"
+              else
+                echo "${commits[*]} out: $test DOES NOT FAIL"
+                tail -n 40 "$log"
+              fi
+            done | tee -a "$RUNNER_TEMP/out/said.txt"
+          }
+          if [ "$SYSTEM" = linux ]; then
+            without 6ae6186670d2c6b00ccd90c7d80d9e21afa434f7 '' \
+              '-p antt-native --test nat_fits_the_stack_margin' \
+              no_call_takes_a_third_of_the_margin
+          else
+            without 5f7a5e0c833e5b3af8386e8593bcdca671b53e35 '' \
+              '-p antt-elab --lib the_build_stamp_names_sources_and_executable' \
+              the_build_stamp_names_sources_and_executable
+            without 08ea29a5563274541126eda9bd978e36c47b7996 'antt/kernels/proved/store/src/raw/tests.rs' \
+              '-p antt-proved-store pages_that_are_not_given_afresh_end_the_process' \
+              pages_that_are_not_given_afresh_end_the_process
+            without '08ea29a5563274541126eda9bd978e36c47b7996 22ae8e0c420fa834160e8712d22c1b26bcfd0181' 'antt/kernels/proved/store/src/raw/tests.rs' \
+              '-p antt-proved-store what_a_reset_gives_back_reads_as_zero' \
+              what_a_reset_gives_back_reads_as_zero
+            without 596f1149a03cd6ad0b580ef00907684f0d40ce6a '' \
+              '-p antt-core -p antt --test antt_core_alone --test cli_streams_that_cannot_be_written' \
+              a_print_that_cannot_be_written_is_no_yes no_command_panics_where_standard_error_cannot_be_written
+            without d183b6c3564d7a085bc43abaa05783f87bc21abe '' \
+              '-p antt-elab --lib -- by_eye covers_it_whether behind_each_of_several_rows' \
+              a_name_that_cannot_be_read_by_eye_is_an_error_not_a_skip \
+              a_child_spelled_like_the_library_covers_it_whether_or_not_it_can_be_had \
+              a_path_goes_down_behind_each_of_several_rows
+            without b3125b532509917c19b570009a182f4dfdbc0192 '' \
+              '-p antt-export' \
+              a_full_arena_is_said_in_words no_room_for_the_working_thread_is_said_in_words
+            without 20dae9c0f36881f79911887c206ab4c8b335e949 '' \
+              '-p antt --test cli_no_huge_pages' \
+              a_running_antt_gets_no_huge_pages
+            without 1ed85462e8281f077bcc2e57ada6091277ec21b4 '' \
+              '-p antt-core --test antt_core_alone honest::' \
+              a_wrong_call_ends_with_2
+          fi
+          ! grep -q 'DOES NOT FAIL' "$RUNNER_TEMP/out/said.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: taken-out-${{ matrix.system }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 90
+
+  # Miri runs the tests of the proved kernel's unsafe code and looks at each access to memory. It takes the place of the
+  # calls to the system, so it says nothing of those for macOS.
+  miri:
+    name: Miri on the memory of the proved kernel
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The toolchain of AnTT, with Miri
+        working-directory: antt
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component miri --component rust-src
+      - name: Run Miri
+        working-directory: antt
+        shell: bash
+        run: |
+          kernels/proved/miri.sh
+          cat kernels/proved/miri-checked | tee -a "$GITHUB_STEP_SUMMARY"

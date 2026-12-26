@@ -1,4 +1,5 @@
 // Modified by Anthropic, 2026-12-14
+// Modified by the Guizo project: correction logarithm-messages of guizo/registry/corrections.toml.
 
 //! Powers, and logarithms and roots, which round down.
 
@@ -119,7 +120,10 @@ macro_rules! powers {
                 panics_only_if { (self ≡ 0) ⊎ (base < 2) }
             {
                 let Some(exponent) = self.checked_ilog(base) else {
-                    crate::panicking::abort("the logarithm isn't defined")
+                    if base < 2 {
+                        crate::panicking::abort("base of integer logarithm must be at least 2")
+                    }
+                    crate::panicking::abort("argument of integer logarithm must be positive")
                 };
                 exponent
             }
@@ -130,7 +134,7 @@ macro_rules! powers {
                 panics_only_if { self ≡ 0 }
             {
                 let Some(exponent) = self.checked_ilog2() else {
-                    crate::panicking::abort("the logarithm isn't defined")
+                    crate::panicking::abort("argument of integer logarithm must be positive")
                 };
                 exponent
             }
@@ -141,7 +145,7 @@ macro_rules! powers {
                 panics_only_if { self ≡ 0 }
             {
                 let Some(exponent) = self.checked_ilog10() else {
-                    crate::panicking::abort("the logarithm isn't defined")
+                    crate::panicking::abort("argument of integer logarithm must be positive")
                 };
                 exponent
             }

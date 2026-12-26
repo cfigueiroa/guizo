@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction float-suffix of guizo/registry/corrections.toml.
 
 //! What a literal token means.
 
@@ -23,7 +24,7 @@ use crate::scan::{byte_at, part};
 pub enum Literal<'a> {
     Bool(bool),
     Integer { value: u128, suffix: &'a str },
-    /// The digits as they are written, with any point, exponent and `_`. `1f32` is an integer here.
+    /// The digits as they are written, with any point, exponent and `_`. `1f32` is one, as in Rust.
     Float { digits: &'a str, suffix: &'a str },
     Byte(u8),
     /// These four hold the text between the quotes, with its escapes as they are written.
@@ -45,7 +46,8 @@ pub enum LiteralError {
     NoDigits,
     /// `0b1f32`
     FloatNotDecimal,
-    /// A byte literal that isn't one ASCII character or one escape.
+    /// A byte literal that isn't one ASCII character or one escape. A tab, line feed or carriage
+    /// return must be escaped.
     InvalidByte,
 }
 
@@ -141,13 +143,15 @@ fn append_digit(value: u128, radix: u32, byte: u8) -> Option<u128>
         .checked_add(digit_value(byte) as u128)
 }
 
+/// An `f` right after the digits starts a float's suffix, so `1f32` is a float, and no bound of an integer holds
+/// for it.
 fn decimal(token: &str) -> Result<Literal<'_>, LiteralError>
     ensures { option_map literal_of (result_ok result) ≡ decimal_value token.now }
 {
     let text = token.as_bytes();
     let whole_end = digits_end(text, 0, 10);
     let end = exponent_end(text, fraction_end(text, whole_end));
-    if end == whole_end {
+    if end == whole_end && byte_at(text, end) != b'f' {
         return integer(token, 0, 10);
     }
     Ok(Literal::Float {
@@ -194,6 +198,7 @@ fn byte(text: &[u8]) -> Option<u8>
     ensures { result ≡ byte_value text.now }
 {
     match (text.len(), byte_at(text, 0), byte_at(text, 1)) {
+        (1, b'\t' | b'\n' | b'\r', _) => None,
         (1, only, _) => Some(only),
         (2, b'\\', b'0') => Some(0),
         (2, b'\\', b'n') => Some(b'\n'),

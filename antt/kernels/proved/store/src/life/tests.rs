@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: a test that needs `ulimit` runs on Linux alone.
 
 //! The proof leaves out raw.rs, and that equal trees are one word. Both are tested here against plain data.
 
@@ -219,6 +220,10 @@ fn fill(h: &mut Heap) -> usize {
 
 #[test]
 #[cfg_attr(miri, ignore = "it starts a process")]
+#[cfg_attr(
+    not(target_os = "linux"),
+    ignore = "only Linux says through /proc what ulimit leaves"
+)]
 fn heaps_take_what_they_need_and_give_it_back() {
     if is_limited("life::tests::heaps_take_what_they_need_and_give_it_back") {
         // SAFETY: no tree outlives `fill`.

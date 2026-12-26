@@ -1,0 +1,396 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+#
+# The numbers that the pages say, and where each one is read. The number itself is not written here. The site and
+# the page of the repository take it by its `id`: {{corrections}} is the number in digits, {{corrections:words}} a word
+# where there is one (up to twenty), and {{corrections:Words}} that word with a capital letter. The pages that are
+# written by hand say it in the words of `said`, where `python3 guizo/tools/run.py refresh` puts the number of today
+# in, and where `docs-check` finds an old one.
+#
+# The place is one of:
+#   newest    a kind of record in guizo/measurements, whose last one is read, and `at`, the keys to the number.
+#             `has` asks for a record that has something at that place. `compiler` is a place too: the compiler
+#             there has to be the one that the site offers, which guizo/toolchain/released.toml names
+#   file      a file of the tree, and `at` in the same way
+#   files     patterns of files, which are counted
+#   counts    the name of what a function of figures.py counts or finds
+#   places    several of these, whose numbers are added
+# A table at the place is counted by its keys. A list is counted too, and `where` says which of its entries count. An entry that has a list under
+# the name in `each` counts for each item of that list. Of a list of lines, those are counted in which `adds` is
+# found. Where `adds` has a group, the numbers that it finds are added. A time of day gives its day.
+#
+# `must` is what the number has to be for the words of the pages to be true, as in “none failed”.
+#
+# In `said`, the number is {n} in digits, {words} or {Words} in words, {run} for a run as it stands in its address,
+# and {day} for a day.
+
+schema = 1
+
+# The corrections
+
+[[figure]]
+id = "corrections"
+name = "corrections"
+places = [
+    { file = "guizo/site/faults.toml", at = "fault" },
+    { file = "guizo/registry/corrections.toml", at = "correction" },
+]
+said = [
+    { page = "guizo/docs/STATUS.md", words = "{Words} corrections of defects of the base:" },
+    { page = "guizo/docs/STATUS.md", words = "the files of the {words} corrections with their tests" },
+    { page = "guizo/docs/SESSION_HANDOFF.md", words = "and {words} corrections of defects of the base with their tests" },
+    { page = "guizo/docs/SESSION_HANDOFF.md", words = "{Words} corrections of defects of the base are in" },
+    { page = "guizo/docs/ROADMAP.md", words = "{Words} corrections of defects of the base are in" },
+]
+
+[[figure]]
+id = "listed_corrections"
+name = "corrections of the registry"
+file = "guizo/registry/corrections.toml"
+at = "correction"
+
+[[figure]]
+id = "compiler_corrections"
+name = "corrections of the registry whose tests ask for a compiler"
+file = "guizo/registry/corrections.toml"
+at = "correction"
+where = { asks = ["bazel"] }
+
+[[figure]]
+id = "checker_corrections"
+name = "corrections of the registry whose tests cargo runs"
+newest = "corrections"
+at = "corrections"
+
+[[figure]]
+id = "own_corrections"
+name = "corrections that were written here"
+file = "guizo/registry/corrections.toml"
+at = "correction"
+where = { from = [[]] }
+said = [{ page = "guizo/docs/STATUS.md", words = "{Words} were written here" }]
+
+[[figure]]
+id = "unsound"
+name = "faults that let a false statement pass, by upstream's record"
+places = [
+    { file = "guizo/site/faults.toml", at = "fault", where = { unsound = [true] } },
+    { file = "guizo/registry/corrections.toml", at = "correction", where = { unsound = [true] } },
+]
+said = [{ page = "guizo/docs/STATUS.md", words = "By upstream's record, {words} of them let a false statement pass" }]
+
+[[figure]]
+id = "open_ways"
+name = "ways to a false statement that are open here"
+counts = "open ways"
+said = [{ page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "{Words} ways to a false statement that upstream's record lists are open here" }]
+
+# What differs from upstream
+
+[[figure]]
+name = "files of upstream that differ"
+file = "guizo/registry/policy.toml"
+at = "divergence"
+where = { kind = ["added", "modified"] }
+each = "paths"
+said = [{ page = "guizo/docs/STATUS.md", words = "{n} files: " }]
+
+[[figure]]
+name = "files of upstream that are changed"
+file = "guizo/registry/policy.toml"
+at = "divergence"
+where = { kind = ["modified"] }
+each = "paths"
+said = [{ page = "guizo/docs/STATUS.md", words = " files: {n} changed, which are `AGENTS.md`" }]
+
+[[figure]]
+name = "files of upstream that have another name"
+file = "guizo/registry/policy.toml"
+at = "divergence"
+where = { kind = ["deleted"] }
+each = "paths"
+said = [{ page = "guizo/docs/STATUS.md", words = "and {words} files that have another name" }]
+
+[[figure]]
+name = "projects of the registry"
+file = "guizo/registry/upstreams.toml"
+at = "upstream"
+said = [{ page = "guizo/docs/STATUS.md", words = "{n} projects: 41 resolved" }]
+
+# The tests of the base, with the compiler that the site offers
+
+[[figure]]
+id = "original_tests"
+name = "tests of upstream that passed"
+newest = "original-tests"
+compiler = "parts.facts.compiler_sha256"
+at = "totals.tests.PASSED"
+said = [
+    { page = "guizo/docs/SECURITY_PROPERTIES.md", words = "of {n} tests none failed" },
+    { page = "guizo/docs/GUARANTEES.md", words = "The {n} tests that the tree has for it passed" },
+    { page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "passed all {n} tests that the tree has for it" },
+    { page = "guizo/docs/SESSION_HANDOFF.md", words = "passed all {n} tests that the tree has for it" },
+]
+
+[[figure]]
+name = "ways in which those tests ended"
+newest = "original-tests"
+compiler = "parts.facts.compiler_sha256"
+at = "totals.tests"
+must = 1
+
+[[figure]]
+id = "original_targets"
+name = "targets of upstream's tests"
+newest = "original-tests"
+compiler = "parts.facts.compiler_sha256"
+at = "totals.targets_built"
+
+[[figure]]
+name = "targets of upstream's tests that were not built"
+places = [
+    { newest = "original-tests", compiler = "parts.facts.compiler_sha256", at = "totals.targets_not_built" },
+    { newest = "original-tests", compiler = "parts.facts.compiler_sha256", at = "totals.targets_left_out" },
+    { newest = "original-tests", compiler = "parts.facts.compiler_sha256", at = "totals.parts_not_whole" },
+]
+must = 0
+
+# The tests of the checker
+
+[[figure]]
+id = "checker_base"
+name = "tests of AnTT that passed on the base"
+newest = "antt-suite"
+has = "suites.base"
+at = "suites.base.passed"
+
+[[figure]]
+id = "checker_fork"
+name = "tests of AnTT that passed on the fork"
+newest = "antt-suite"
+has = "suites.fork"
+at = "suites.fork.passed"
+
+[[figure]]
+name = "tests of AnTT that failed"
+places = [
+    { newest = "antt-suite", has = "suites.base", at = "suites.base.failed" },
+    { newest = "antt-suite", has = "suites.fork", at = "suites.fork.failed" },
+]
+must = 0
+
+# The programs of the fork
+
+[[figure]]
+name = "programs of the fork that have a proof"
+files = ["guizo/programs/*/src/main.rt", "guizo/examples/*/src/main.rt"]
+said = [{ page = "guizo/docs/SECURITY_PROPERTIES.md", words = "{Words} programs have a proof" }, { page = "guizo/docs/VERIFICATION.md", words = "{Words} programs have a proof" }]
+
+[[figure]]
+id = "paths_compared"
+name = "lists on which check_windows_paths gave the answers of the Python version"
+newest = "programs"
+at = "said.same-answers"
+adds = '(\d+) list\(s\) compared'
+
+[[figure]]
+id = "paths_mistakes"
+name = "mistakes in check_windows_paths that were refused"
+newest = "programs"
+at = "mistakes.file"
+adds = '^guizo/programs/(?:check_)?windows_paths/'
+
+[[figure]]
+id = "digests_compared"
+name = "messages on which print_sha256 gave the digest of Python"
+newest = "programs"
+at = "said.same-digests"
+adds = '(\d+) message\(s\) compared'
+
+[[figure]]
+id = "digests_mistakes"
+name = "mistakes in the SHA-256 that were refused"
+newest = "programs"
+at = "mistakes.file"
+adds = '^guizo/programs/(?:print_)?sha256/'
+
+[[figure]]
+id = "facts_texts"
+name = "sets of texts on which report_host was compared with sysinfo"
+newest = "programs"
+at = "said.same-facts"
+adds = '^same facts, (?!this machine as it is|\d+ more processes|a process|a standard output|a namespace|the use of).*: ok$'
+
+[[figure]]
+id = "facts_pairs"
+name = "pairs of readings on which report_usage was compared with sysinfo"
+newest = "programs"
+at = "said.same-facts"
+adds = '(\d+) pair\(s\) compared'
+
+[[figure]]
+id = "facts_mistakes"
+name = "mistakes in the facts of a machine that were refused"
+newest = "programs"
+at = "mistakes.file"
+adds = '^guizo/programs/(?:host_facts|report_host|report_usage)/'
+
+[[figure]]
+id = "messages_compared"
+name = "inputs on which the programs of the messages gave the bytes of Rust"
+newest = "programs"
+at = "said.same-messages"
+adds = '^in both directions: asked (\d+) times, 0 differences'
+
+[[figure]]
+id = "messages_mistakes"
+name = "mistakes in the messages that were refused"
+newest = "programs"
+at = "mistakes.file"
+adds = '^guizo/programs/(?:messages|postcard|read_messages|write_messages|read_to_agent|write_to_agent|read_from_agent|write_from_agent)/'
+
+[[figure]]
+id = "limits_compared"
+name = "commands on which run_with_limit was compared with timeout"
+newest = "programs"
+at = "said.same-limits"
+adds = '^same limits, a command .*: ok$'
+
+[[figure]]
+id = "limits_mistakes"
+name = "mistakes in run_with_limit that were refused"
+newest = "programs"
+at = "mistakes.file"
+adds = '^guizo/programs/(?:run_with_limit|time_limit)/'
+
+[[figure]]
+id = "registry_compared"
+name = "inputs on which keep_registry left the file of Rust"
+newest = "programs"
+at = "said.same-registry"
+adds = '^asked (\d+) times, 0 differences'
+
+[[figure]]
+id = "registry_kills"
+name = "moments at which keep_registry was killed"
+newest = "programs"
+at = "said.same-registry"
+adds = '^ended \d+ times of (\d+), .* the registry was broken 0 times'
+
+[[figure]]
+id = "registry_mistakes"
+name = "mistakes in keep_registry that were refused"
+newest = "programs"
+at = "mistakes.file"
+adds = '^guizo/programs/(?:keep_registry|machines)/'
+
+[[figure]]
+id = "lines_compared"
+name = "pairs of a pattern and a text for which print_matching_lines printed the lines of grep"
+newest = "programs"
+at = "said.same-lines"
+adds = '^\s*(\d+) question\(s\) compared'
+
+[[figure]]
+id = "lines_mistakes"
+name = "mistakes in print_matching_lines that were refused"
+newest = "programs"
+at = "mistakes.file"
+adds = '^guizo/programs/(?:print_matching_lines|coilregex)/'
+
+# The rest
+
+[[figure]]
+name = "day of the last run that has a record"
+counts = "last day"
+said = [{ page = "guizo/docs/STATUS.md", words = "Last update: {day}." }]
+
+[[figure]]
+name = "workflows"
+files = [".github/workflows/*.yml"]
+said = [{ page = "guizo/docs/ARCHITECTURE.md", words = "{Words} workflows." }]
+
+# The tests of other projects
+
+[[figure]]
+id = "outside_faults_asked"
+name = "documented faults that have a program of another project"
+newest = "outside-tests"
+at = "cases.faults.found.asked"
+said = [
+    { page = "guizo/docs/TESTING.md", words = "It has a small program for {n} of the faults" },
+    { page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "Of the {n} that another project has a program for" },
+    { page = "guizo/docs/GUARANTEES.md", words = "Of the {n} that another project has a program for" },
+]
+
+[[figure]]
+id = "outside_faults_base"
+name = "those that showed in the compiler of the base"
+newest = "outside-tests"
+at = "cases.faults.found.showed_in_the_base"
+said = [{ page = "guizo/docs/TESTING.md", words = "In the compiler of the base {n} of them showed" }]
+
+[[figure]]
+id = "outside_faults_here"
+name = "those that showed in the build that was asked"
+newest = "outside-tests"
+at = "cases.faults.found.shows_here"
+said = [
+    { page = "guizo/docs/TESTING.md", words = "In the build that was asked {n} show" },
+    { page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "{n} showed in the build that was asked" },
+    { page = "guizo/docs/GUARANTEES.md", words = "{n} showed in the build that was asked" },
+]
+
+[[figure]]
+id = "outside_faults_version"
+name = "the build that was asked about the documented faults"
+newest = "outside-tests"
+at = "cases.faults.facts.version"
+said = [
+    { page = "guizo/docs/TESTING.md", words = "The build that was asked is `{version}`" },
+    { page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "showed in the build that was asked, `{version}`" },
+    { page = "guizo/docs/GUARANTEES.md", words = "showed in the build that was asked, `{version}`" },
+]
+
+[[figure]]
+name = "those that are gone"
+newest = "outside-tests"
+at = "cases.faults.found.gone"
+adds = "KFB"
+said = [{ page = "guizo/docs/TESTING.md", words = "show, and {n} are gone" }]
+
+[[figure]]
+name = "faults that show here and did not in the base"
+newest = "outside-tests"
+at = "cases.faults.found.new"
+must = 0
+
+[[figure]]
+name = "fixtures that both kernels were asked about"
+newest = "outside-tests"
+at = "cases.kernels.found.fixtures"
+said = [{ page = "guizo/docs/TESTING.md", words = "were asked about {n} fixtures" }]
+
+[[figure]]
+id = "outside_mutants"
+name = "changed terms that both kernels were asked about"
+newest = "outside-tests"
+at = "cases.kernels.found.mutants"
+said = [
+    { page = "guizo/docs/TESTING.md", words = "and {n} random changes of them" },
+    { page = "guizo/docs/GUARANTEES.md", words = "was asked about {n} changed proof terms" },
+]
+
+[[figure]]
+id = "outside_mutants_accepted"
+name = "changed terms that both kernels accepted"
+newest = "outside-tests"
+at = "cases.kernels.found.mutants_accepted"
+
+[[figure]]
+name = "changed terms and fixtures on which the kernels disagree"
+places = [
+    { newest = "outside-tests", at = "cases.kernels.found.mutants_apart" },
+    { newest = "outside-tests", at = "cases.kernels.found.fixtures_apart" },
+]
+must = 0

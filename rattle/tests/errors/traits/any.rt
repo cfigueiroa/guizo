@@ -33,6 +33,10 @@ fn of_one_inside_another() -> TypeId {
     id_of(&Some(pointer()))
 }
 
+fn of_a_closure_in_a_generic_function<T>() -> TypeId {
+    id_of(&|| ())
+}
+
 trait Of<T> {}
 
 trait Both<T>: Of<T> + Of<u8> {}
@@ -40,3 +44,6 @@ trait Both<T>: Of<T> + Of<u8> {}
 fn of_a_dyn_with_a_trait_twice<T: Any>() -> TypeId {
     TypeId::of::<&'static dyn Both<T>>()
 }
+
+// Modified by the Guizo project: correction function-any of guizo/registry/corrections.toml adds a function whose
+// message is the sixth.

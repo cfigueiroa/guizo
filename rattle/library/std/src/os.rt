@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml.
 
 //! What is particular to an operating system.
 
@@ -7,3 +8,4 @@ pub mod fd;
 pub mod linux;
 pub mod raw;
 pub mod unix;
+pub mod unproved;

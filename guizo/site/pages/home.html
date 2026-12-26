@@ -1,0 +1,195 @@
+<!--
+title: Guizo, a language whose programs carry proofs
+description: An independent fork of Rattle. It takes the base as it was published, corrects its faults one at a time, and keeps the evidence for each one. {{Count}} faults corrected so far.
+paper: yellow
+script: home.js copy.js demos.js
+-->
+<div class="poster">
+<h1>A false statement walks into two checkers</h1>
+<div class="lead">
+<p>Guizo is an independent fork of Rattle, a language close to Rust in which a program carries its own proof, checked from the compiler’s intermediate form down to a model of the machine code.</p>
+<p>It takes the base as it was published, corrects its faults one at a time, and keeps the evidence for each one.</p>
+<div class="start">
+<fieldset class="ways"><legend>Set it up with</legend><label><input type="radio" name="start" value="agent" checked> <span>Agent</span></label><label><input type="radio" name="start" value="terminal"> <span>Terminal</span></label></fieldset>
+<div class="given" data-start="agent"><pre class="code" id="for-agent" tabindex="0" role="group" aria-label="What to tell an agent">Read {{address}}llms.txt and set up Guizo.</pre> <button class="plain" type="button" data-copy="for-agent" hidden>Copy</button></div>
+<div class="given" data-start="terminal"><pre class="code" id="for-terminal" tabindex="0" role="group" aria-label="What to run in a terminal">{{install_command}}</pre> <button class="plain" type="button" data-copy="for-terminal" hidden>Copy</button></div>
+</div>
+<p class="acts"><a class="act" href="#statement">See what happens</a> <a class="plain" href="#mistakes">Find the mistake</a></p>
+</div>
+<div class="snake" id="snake">{{snake}}</div>
+</div>
+</div>
+{{edge}}
+<main id="content">
+
+<section class="asked" id="statement">
+<div class="statement">
+<h2>The statement</h2>
+<p>The last two lines claim that 2 + 2 equals 2 + 2. The plus signs are not the same one. The first is declared in this file and always answers 5. The second is the library’s. So the claim is that 5 equals 4.</p>
+<pre class="code" id="claim" data-file="play/src/Main.antt">{{claim}}</pre>
+</div>
+<div class="answers">
+<article class="answer" id="says-base" aria-live="polite">
+<h3>The base</h3>
+<p class="verdict">Accepted</p>
+<pre>{{base_said}}</pre>
+</article>
+<article class="answer ours" id="says-guizo" aria-live="polite">
+<div>
+<h3>Guizo</h3>
+<p class="verdict">Rejected</p>
+</div>
+<div class="still">{{rattle_still}}</div>
+<pre>{{guizo_said}}</pre>
+</article>
+<p class="provenance" id="provenance">What each checker printed on {{answers_day}}, in {{answers_run}}.</p>
+<div class="acts"><button class="act" id="ask" hidden>Ask both of them here</button> <span class="small" id="ask-note" hidden>Fetches the two checkers, {{both_mb}} MB, and runs them in this page.</span></div>
+</div>
+<div class="why">
+<p>The base tells operators apart by their spelling, and it spells the keyword <code>package</code> and a block named <code>«package»</code> the same way. It read the second plus sign as the first one, proved that 5 equals 5, and accepted the statement as it was written.</p>
+<p>The record of the base lists this fault as E302, and it stands open there. The correction is by manelsen, of Open Rattle. <a href="faults/#two-plus-signs">How it was corrected</a></p>
+</div>
+</section>
+
+<section class="hunt" aria-labelledby="mistakes">
+<h2 id="mistakes">Find the mistake</h2>
+<p class="wide">Here are four programs of this repository, and each promises something in its contract. Put a mistake in one, and look for an input that shows it. The compiler refused every one of these mistakes, and it needed no input for that.</p>
+</section>
+
+<section class="demo" id="cent" data-paper="yellow" aria-labelledby="promise">
+<h2 id="promise">A cent cannot go missing</h2>
+<p class="wide"><code>installments</code> splits a price into parts. The lines that begin with <code>ensures</code> are its promises, for every price and not only for those that a test tried. The compiler builds the program only if a proof shows that it keeps them.</p>
+{{cent:tabs}}
+<div class="bed">
+<div class="play">
+<div class="stage" hidden>
+<div class="dials">
+<label><span>Price, in cents</span> <input type="number" name="total" min="0" max="9999999" step="1" value="10000" inputmode="numeric"></label>
+<label for="cent-parts"><span>Parts <output name="count">3</output></span> <input type="range" id="cent-parts" name="parts" min="1" max="12" value="3"></label>
+</div>
+<ol class="slips"></ol>
+<p class="told" aria-live="polite"></p>
+</div>
+{{cent:ruled}}
+</div>
+<div class="written">{{cent:code}}</div>
+</div>
+</section>
+
+<section class="demo" id="limit" data-paper="pink" aria-labelledby="limit-title">
+<h2 id="limit-title">It asks before it kills</h2>
+<p class="wide"><code>run_with_limit</code> gives a command so much time and no more. When the time is up it sends <code>SIGTERM</code>, which a command may ignore. After a grace it sends <code>SIGKILL</code>, which none can. The function below decides what comes next. The program did the same as <code>timeout</code> of the GNU coreutils with <a href="evidence/#limits">{{limits_compared}} commands</a>, apart from the differences that its page names.</p>
+{{limit:tabs}}
+<div class="bed">
+<div class="play">
+<div class="stage" hidden>
+<div class="dials">
+<label for="limit-needs"><span>The command needs <output name="needs">9.0 s</output></span> <input type="range" id="limit-needs" name="needs" min="500" max="12000" step="500" value="9000"></label>
+<label for="limit-time"><span>Limit <output name="limit">5.0 s</output></span> <input type="range" id="limit-time" name="limit" min="500" max="8000" step="500" value="5000"></label>
+<label for="limit-grace"><span>Grace <output name="grace">2.0 s</output></span> <input type="range" id="limit-grace" name="grace" min="500" max="4000" step="500" value="2000"></label>
+<label class="switch"><input type="checkbox" name="refuses" checked> <span>It ignores <code>SIGTERM</code></span></label>
+</div>
+<div class="time" aria-hidden="true"><div class="flag up">SIGTERM</div><div class="ran"></div><div class="flag down">SIGKILL</div></div>
+<p class="told" aria-live="polite"></p>
+</div>
+{{limit:ruled}}
+</div>
+<div class="written">{{limit:code}}</div>
+</div>
+</section>
+
+<section class="demo" id="save" data-paper="green" aria-labelledby="save-title">
+<h2 id="save-title">Kill it at any moment</h2>
+<p class="wide"><code>keep_registry</code> keeps what a server knows of its machines in one file. It writes a draft, waits until the disk has it, and only then gives the draft the name of the file. The real program was ended with <code>kill -9</code> at <a href="evidence/#registry">{{registry_kills}} moments</a>, and none of them left a broken file. That is the end of a program, and not a loss of power: what the disk keeps then is Linux’s promise, and nobody has tried it here.</p>
+{{save:tabs}}
+<div class="bed">
+<div class="play">
+<div class="stage" hidden>
+<div class="dials">
+<label class="broad" for="save-steps"><span><code>kill -9</code> comes <output name="steps"></output></span> <input type="range" id="save-steps" name="steps" min="0" max="5" value="2"></label>
+<label class="switch"><input type="checkbox" name="full"> <span>The disk is full</span></label>
+</div>
+<div class="sheets"><figure><figcaption><code>registry</code></figcaption><ol data-of="registry"></ol></figure><figure><figcaption><code>registry.new</code></figcaption><ol data-of="draft"></ol></figure></div>
+<p class="told" aria-live="polite"></p>
+</div>
+{{save:ruled}}
+</div>
+<div class="written">{{save:code}}</div>
+</div>
+</section>
+
+<section class="demo" id="message" data-paper="blue" aria-labelledby="message-title">
+<h2 id="message-title">A damaged message hides no other</h2>
+<p class="wide"><code>read_to_agent</code> turns a stream of messages into lines of JSON. Each message comes in a frame, which says its length first. A frame that is no message gets a line that says so, and the next one is read all the same. On <a href="evidence/#messages">{{messages_compared}} inputs</a>, many of them damaged on purpose, the programs for messages gave the same bytes as one written in Rust.</p>
+{{message:tabs}}
+<div class="bed">
+<div class="play">
+<div class="stage" hidden>
+<p>Three messages, byte by byte. Press a byte to damage it, and again to mend it.</p>
+<div class="bytes" role="group" aria-label="The bytes of the input"></div>
+<ol class="lines"></ol>
+<p class="told" aria-live="polite"></p>
+</div>
+{{message:ruled}}
+</div>
+<div class="written">{{message:code}}</div>
+</div>
+<p class="wide small">What moves on the coloured sheets is a model of each program, written in JavaScript for this page, and nothing is proved about it. The code and the words of the compiler are those of the repository, and they are read from it each time these pages are built.</p>
+</section>
+
+<section class="faults" aria-labelledby="faults">
+<h2 id="faults">{{Count}} faults corrected</h2>
+<p class="wide">A rattlesnake gains a segment each time it sheds its skin. Guizo gains one for every {{each_segment}} faults of the base that it corrects. Each correction came with a test that fails without it and passes with it. All but {{own_corrections:words}} were first written by someone else, who is named beside it. These are {{count_home}} of them, each with its number:</p>
+<ol class="rows">
+{{fault_rows}}
+</ol>
+<p class="onward"><a class="act" href="faults/">See all {{count}}</a></p>
+</section>
+
+<section class="build" aria-labelledby="yours">
+<h2 id="yours">Your turn</h2>
+<div>
+<p>The people who wrote a compiler wrote most of its tests too, and they did not think of what you will think of. So write 30 lines of ordinary Rust or more, that do something you like, on the page of the forge. There is nothing to install.</p>
+<p>Two compilers build it, <code>rustc</code> and Guizo, and both have to print the same. Guizo proves first that it is safe, with no work of yours. The proof is about the program as its front end read it, and that part is trusted. If it refuses your program, you found a fault, and that is worth as much.</p>
+<p class="acts"><a class="act" href="{{forge}}/blob/main/guizo/everyday/README.md">Add your program</a> <a class="plain" href="programs/#everyday">See who did</a></p>
+</div>
+</section>
+
+<section class="sheet" aria-labelledby="holds">
+<h2 id="holds">What holds today</h2>
+{{claims_home}}
+<p class="more"><a href="evidence/">All that was proved and measured</a></p>
+</section>
+
+<section class="limits" aria-labelledby="limits">
+<h2 id="limits">What does not</h2>
+<ul>
+<li><strong>No person has audited it.</strong> Do not rely on it for anyone’s safety. The base calls itself a research preview with known holes, and Guizo has every one that it has not corrected.</li>
+<li><strong>AI agents wrote it.</strong> Most of the text and code of the fork was written by them under the owner’s direction, and no second person reviews changes.</li>
+<li><strong>Known false statements can still pass.</strong> The base’s own record lists the ways, and {{open_ways:words}} of them are open here too.</li>
+<li><strong>It is an early build.</strong> The one that you can install is {{version}}, with {{corrections_in_it}}, and anything may change before a first release.</li>
+<li><strong>Programs run on Linux on x86-64.</strong> The proofs end at a model of that machine and its kernel. The match with real ones is tested and not proved.</li>
+<li><strong>Time is outside the proofs.</strong> Nothing here can show that a program takes the same time for every secret.</li>
+</ul>
+<p><a href="{{forge}}/blob/main/guizo/docs/GUARANTEES.md">What is proved, tested and only trusted</a>, and <a href="{{forge}}/blob/main/guizo/docs/KNOWN_LIMITATIONS.md">all known limitations</a></p>
+</section>
+
+<section class="build" aria-labelledby="build">
+<h2 id="build">Install it</h2>
+<div>
+<pre class="code">{{install_command}}</pre>
+<p>That puts the compiler and its proved library in <code>~/.guizo</code>, on Linux on x86-64. A program like the ones above is then proved in {{prove_seconds}} seconds. <a href="install/">Prove it, then break it</a></p>
+<p>Built from nothing, the compiler takes four to six hours. <a href="{{forge}}/blob/main/rattle/README.md#building-from-source">How to build it</a></p>
+</div>
+</section>
+
+<section class="name" aria-labelledby="name">
+<h2 id="name">The name</h2>
+<div>
+<p>Guizo, said <em>GHEE-zoo</em>, is Portuguese for the small round bell on a cat’s collar and for the rattle of a snake.</p>
+<p>The snake is the cascavel, <i lang="la">Crotalus durissus</i>, which is also called boicininga. It lives in Brazil, grows to between one and two metres, and carries venom. It shakes its rattle to warn, so that the bite is not needed.</p>
+<p>A checker has the same job. It makes its noise before the harm.</p>
+</div>
+</section>
+
+</main>

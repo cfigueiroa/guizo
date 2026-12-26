@@ -1,0 +1,171 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# EXPERIMENTAL. Measures how far the compiler's bootstrap gets on a small hosted machine, and lets
+# a later run go on from the saved state. Upstream documents four to six hours on 12 cores with
+# 32 GiB, so this is a probe and not a gate: it runs only when someone starts it.
+#
+# A run takes the state that the last run of the same sources saved. After a complete run that is
+# every stage, so a run started without "clean" builds none of stages 1 to 5 again and reports the
+# checksum of the compiler it was handed. Two builds are compared only when the second one is
+# started with "clean" set.
+#
+# A machine that the forge hands out may be too slow to finish inside the limit of a job. With
+# "stage0_limit_seconds" a run gives up after stage 0 on such a machine and saves nothing, and with
+# "retry_runs" it starts another run from nothing, which may get another machine.
+name: bootstrap-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      budget_minutes:
+        description: Minutes of work before the run stops and saves its state
+        default: "290"
+      continue_runs:
+        description: How many more runs this one may start if it is interrupted
+        default: "0"
+      clean:
+        description: Start from nothing, without the state of an earlier run
+        type: boolean
+        default: false
+      stage0_limit_seconds:
+        description: Give up before stage 1 when stage 0, built from nothing, took more seconds than this (0 never gives up)
+        default: "0"
+      retry_runs:
+        description: How many more runs this one may start from nothing if it gives up on a slow machine
+        default: "0"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: bootstrap-probe
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    runs-on: ${{ vars.CI_RUNNER_LARGE || vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 350
+    env:
+      BUDGET_MINUTES: ${{ inputs.budget_minutes }}
+      CONTINUE_RUNS: ${{ inputs.continue_runs }}
+      STAGE0_LIMIT: ${{ inputs.stage0_limit_seconds }}
+      RETRY_RUNS: ${{ inputs.retry_runs }}
+      CLEAN: ${{ inputs.clean }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Inputs are numbers
+        run: |
+          [[ "$BUDGET_MINUTES" =~ ^[0-9]{1,3}$ ]] && [ "$BUDGET_MINUTES" -le 320 ]
+          [[ "$CONTINUE_RUNS" =~ ^[0-9]$ ]]
+          [[ "$STAGE0_LIMIT" =~ ^[0-9]{1,5}$ ]]
+          [[ "$RETRY_RUNS" =~ ^[0-9]$ ]]
+      - name: Machine and room
+        shell: bash
+        run: |
+          guizo/ci/machine-facts.sh | tee -a "$GITHUB_STEP_SUMMARY"
+          guizo/ci/prepare-runner.sh 24 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Toolchain
+        working-directory: antt
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+          rustup target add x86_64-unknown-linux-musl
+      - name: Identity of the sources
+        id: sources
+        shell: bash
+        run: |
+          tree=$(git rev-parse HEAD:rattle HEAD:antt HEAD:x86-model | sha256sum | cut -c1-32)
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - name: Restore the state of an earlier run
+        id: state
+        if: ${{ !inputs.clean }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: rattle/build
+          key: bootstrap-${{ steps.sources.outputs.tree }}-${{ github.run_id }}
+          restore-keys: bootstrap-${{ steps.sources.outputs.tree }}-
+      - name: Bootstrap
+        id: bootstrap
+        env:
+          RESTORED_KEY: ${{ steps.state.outputs.cache-matched-key }}
+        run: |
+          status=0
+          BUDGET_SECONDS=$((BUDGET_MINUTES * 60)) STAGE0_LIMIT_SECONDS=$STAGE0_LIMIT guizo/ci/bootstrap-resumable.sh || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Bootstrap, exit status $status"
+            echo
+            if [ -n "$RESTORED_KEY" ]; then
+              echo "State of an earlier run: restored from the key $RESTORED_KEY, so this run did not build every stage"
+            else
+              echo "State of an earlier run: none, this run started from nothing"
+            fi
+            echo
+            echo "Time: when, stage, seconds, outcome. When a state was restored, the lines of the earlier runs come first."
+            echo
+            echo '```'
+            cat rattle/build/guizo-bootstrap/timings.tsv || true
+            echo '```'
+            echo
+            echo "Memory, in kB: when, stage, available at the start, least available, most swap in use, then pages read from swap, pages written to swap and milliseconds in which some task waited for memory."
+            echo
+            echo '```'
+            cat rattle/build/guizo-bootstrap/memory.tsv || true
+            echo
+            du -sh rattle/build/* || true
+            free -g
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" = 0 ] || [ "$status" = 75 ] || [ "$status" = 76 ]
+      - name: Checksums of what the stages wrote
+        # The record keeps the checksum of the compiler only. If two runs disagree on it, these say
+        # in which file they first differ: the checker and the image that Cargo builds, or a stage.
+        if: always()
+        continue-on-error: true
+        shell: bash
+        working-directory: rattle/build
+        run: |
+          set -euo pipefail
+          {
+            find stage1 stage2 stage3 stage4 stage5 -maxdepth 1 -type f -print0
+            find rattle cargo/release/antt cargo/x86_64-unknown-linux-musl/release/image -maxdepth 0 -type f -print0
+          } 2> /dev/null | sort -z | xargs -0 --no-run-if-empty sha256sum > guizo-bootstrap/files.sha256 || true
+          echo "$(wc -l < guizo-bootstrap/files.sha256) files"
+      - name: Save the state
+        # A run that gave up on a slow machine has only what Cargo built in stage 0. Saved, that
+        # would be the newest state of these sources, and it would hide the state of a run that
+        # went further.
+        if: always() && steps.sources.outputs.tree != '' && steps.bootstrap.outputs.status != '76'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: rattle/build
+          key: bootstrap-${{ steps.sources.outputs.tree }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bootstrap-record-${{ github.run_id }}
+          path: |
+            rattle/build/guizo-bootstrap/
+            rattle/build/rattle
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Go on in a new run
+        if: steps.bootstrap.outputs.status == '75' && inputs.continue_runs != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run bootstrap-probe.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f budget_minutes="$BUDGET_MINUTES" -f continue_runs="$((CONTINUE_RUNS - 1))"
+      - name: Try again on another machine
+        if: steps.bootstrap.outputs.status == '76' && inputs.retry_runs != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run bootstrap-probe.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f budget_minutes="$BUDGET_MINUTES" -f continue_runs="$CONTINUE_RUNS" -f clean="$CLEAN" \
+            -f stage0_limit_seconds="$STAGE0_LIMIT" -f retry_runs="$((RETRY_RUNS - 1))"

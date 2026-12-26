@@ -1,0 +1,89 @@
+Guizo
+Copyright 2026 Caio Figueirôa, and 2026 xWuWux for the files that name xWuWux
+
+Guizo is an independent fork of Rattle, which is Copyright 2026 Anthropic PBC. It is not affiliated with or
+endorsed by Anthropic PBC. The notice of Rattle is the file NOTICE of the folder above this one.
+
+Some of the files that the fork adds come from other projects. Each file says so too, with the commit.
+
+guizo/programs/sha256 and guizo/programs/print_sha256
+  From rattle-sha256 (https://github.com/martinshane/rattle-sha256), under Apache-2.0. The text of the
+  license is in guizo/programs/sha256/LICENSE.
+
+guizo/programs/coilproto
+  From coilproto (https://github.com/iluebbe/coilproto), under Apache-2.0, Copyright 2026 the coilproto authors.
+  The text of the license is in guizo/programs/coilproto/LICENSE. guizo/programs/postcard/proofs/Numbers.antt has
+  some of its lemmas, and says which.
+
+guizo/programs/coilson
+  From coilson (https://github.com/iluebbe/coilson), under Apache-2.0, Copyright 2026 the coilson authors. The text
+  of the license is in guizo/programs/coilson/LICENSE. guizo/programs/messages/proofs/Numbers.antt has some of its
+  lemmas, and says which.
+
+guizo/programs/coilregex
+  From coilregex (https://github.com/iluebbe/coilregex), under Apache-2.0, Copyright 2026 the coilregex authors.
+  The text of the license is in guizo/programs/coilregex/LICENSE.
+
+guizo/stack/runtime
+  From Open Rattle (https://github.com/openrattleorg/rattle), under Apache-2.0, Copyright 2026 Open Rattle
+  contributors. The text of the license is in guizo/stack/runtime/LICENSE. Each file says whether it comes from there
+  and what changed. guizo/ci/async.sh follows a script of the same project, and says so.
+
+guizo/tools/guizo_tools/windows_paths.py, two tests of guizo/tools/tests/test_windows_paths.py,
+guizo/ci/antt-recheck.sh and .github/workflows/antt-recheck.yml
+  Translated in part from Open Rattle (https://github.com/openrattleorg/rattle), under Apache-2.0: a modified
+  version of Rattle, maintained by the Open Rattle contributors. It is not affiliated with or endorsed by
+  Anthropic PBC.
+
+guizo/cargo
+  The command cargo rattle of Open Rattle (https://github.com/openrattleorg/rattle) and its tests, under
+  Apache-2.0, Copyright 2026 Zdgsd and Copyright 2026 Open Rattle contributors. Modified: each file says what
+  changed, and guizo/cargo/README.md names the authors. The text of the license is in guizo/cargo/LICENSE.
+
+guizo/stack/no-panic, guizo/stack/datetime, guizo/stack/json, guizo/stack/csv, guizo/stack/toml,
+guizo/stack/compress, guizo/stack/http, guizo/stack/http2, guizo/stack/ws, guizo/stack/db, guizo/stack/ui,
+guizo/stack/ui-primitives and guizo/stack/ui-charts
+  From the folder stack of Open Rattle (https://github.com/openrattleorg/rattle), under Apache-2.0, Copyright 2026
+  Open Rattle contributors. The text of the license is in guizo/stack/LICENSE, and guizo/stack/README.md names who
+  wrote each library. Open Rattle is a modified version of Rattle. It is not affiliated with or endorsed by
+  Anthropic PBC.
+
+guizo/ci/stack.sh
+  Adapted from stack/rattle.sh and stack/test.sh of Open Rattle, under Apache-2.0. The file says what changed.
+
+guizo/site/checker, except compare-worker.mjs, and guizo/site/js, except faults.js, home.js and shake.js
+  From rattle-tab (https://github.com/yacinealloul/rattle-tab), under Apache-2.0, Copyright 2026 Yacine Alloul.
+  Each file says whether it is as its author wrote it or modified. The patch antt-wasm32.patch is a derivative
+  work of Rattle. The style of the editor in guizo/site/site.css follows rattle-tab too.
+
+guizo/toolchain/package.sh, guizo/toolchain/guizo, guizo/toolchain/install.sh, guizo/toolchain/NOTICE.in,
+guizo/toolchain/withdrawn-crate.patch and guizo/tools/guizo_tools/toolchain.py
+  Adapted from rattleup, which was at https://github.com/mikamika06/rattleup until December 2026, under Apache-2.0,
+  Copyright 2026 the rattleup authors. Each file says what comes from there and what changed.
+
+guizo/site/fonts/guizo-cordel.woff
+guizo/site/letters.json
+  Cut from Londrina Solid Black, Copyright 2011 The Londrina Solid Authors, under the SIL Open Font License 1.1,
+  in guizo/site/fonts/guizo-cordel-OFL.txt. The second file has the outlines of its letters, which the pictures of
+  the page of the repository are set in.
+
+guizo/site/fonts/archivo.woff
+  Cut from Archivo, Copyright 2020 The Archivo Project Authors, under the SIL Open Font License 1.1, in
+  guizo/site/fonts/archivo-OFL.txt.
+
+guizo/site/fonts/guizo-mono.woff
+  Cut from JuliaMono, Copyright 2020 - 2023 cormullion, under the SIL Open Font License 1.1, in
+  guizo/site/fonts/guizo-mono-OFL.txt.
+
+antt/crates/antt-elab/tests/qualified_operators_behind_package.rs and
+antt/crates/antt-elab/tests/qualified_operators_in_one_sequence.rs
+  From Open Rattle, under Apache-2.0, as their authors wrote them. guizo/registry/policy.toml names the author
+  and the commit of each.
+
+rattle/bootstrap/recheck: DOWNLOADS.md, verify.sh, written.sh, verify_faults.py, verify_test.sh, recheck_test.sh and
+the folder pack
+  From rattlelang/rattle (https://github.com/rattlelang/rattle), a modified version of Rattle, under Apache-2.0,
+  Copyright 2026 Rattle contributors. Rishi Jindal wrote them. Each file that the fork changed says so.
+
+The corrections that the fork takes into files of Rattle were written by other people. The files
+guizo/registry/policy.toml and guizo/docs/DIVERGENCES.md name the author and the source of each.

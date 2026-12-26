@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: corrections 143, 1517, 41 and 276 of guizo/registry/corrections.toml.
 
 //! `antt` — check a file of definitions, in the surface language (`.antt`, `antt-elab`) or the
 //! textual core format (`.core.antt`, `antt-text`; the extension alone decides), optionally
@@ -190,6 +191,18 @@ fn usage_text(registry: NativeRegistry) -> String {
 /// A usage error: the text on stderr, exit 2.
 fn usage(registry: NativeRegistry) -> ExitCode {
     say(format_args!("{}", usage_text(registry)));
+    ExitCode::from(2)
+}
+
+/// A word that is no command, however it was asked about (`antt W --help`, `antt help W`): its name and the commands there are, in two lines on
+/// standard error, and not the whole usage text, which would say nothing of the mistake; exit 2.
+fn no_such_command(word: &str) -> ExitCode {
+    let commands: Vec<&str> = COMMANDS.iter().map(|(name, _)| *name).collect();
+    say(format_args!("antt: `{word}` is not a command"));
+    say(format_args!(
+        "usage: antt COMMAND …, with COMMAND one of {} (`antt help` has every command and flag)",
+        commands.join(", ")
+    ));
     ExitCode::from(2)
 }
 
@@ -574,7 +587,8 @@ fn fmt(
                 refused = true;
                 continue;
             }
-            Ok(Err(e)) => {
+            Ok(Err(mut e)) => {
+                antt_elab::project::quote_nothing_through_a_link(&mut e.message, Some(path));
                 say(format_args!("{file}:{}", e.render(&src)));
                 match e.kind {
                     antt_elab::error::SyntaxErrorKind::ResourceLimit => at_a_limit = true,
@@ -1889,14 +1903,76 @@ fn say_the_interfaces(table: &antt_elab::elab::Table) {
     }
 }
 
+/// Why `antt interface` may not write at `at`, if it may not. It replaces only its own output, which
+/// `ours` tells, and a link, which is replaced, not written through.
+fn in_the_way(at: &str, what: &str, ours: fn(&str) -> std::io::Result<bool>) -> Option<String> {
+    let meta = match std::fs::symlink_metadata(at) {
+        Ok(meta) => meta,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
+        Err(e) => return Some(format!("{at}: {e}")),
+    };
+    let kind = meta.file_type();
+    if kind.is_symlink() {
+        return None;
+    }
+    match kind.is_file().then(|| ours(at)).transpose() {
+        Ok(Some(true)) => None,
+        Ok(_) => Some(format!(
+            "{at} is there already, and is no {what}, so nothing is written over it. Remove it, or choose another FILE."
+        )),
+        Err(e) => Some(format!("{at}: {e}")),
+    }
+}
+
+/// Whether the file at `at` begins as an interface does (`antt_formats::archive`, of any version).
+fn begins_as_an_interface(at: &str) -> std::io::Result<bool> {
+    use std::io::Read;
+    let begins = b"antt-interface ";
+    let mut first = Vec::new();
+    let file = std::fs::File::open(at)?;
+    file.take(begins.len() as u64).read_to_end(&mut first)?;
+    Ok(first == begins)
+}
+
+/// Whether the file at `at` is the record of an interface ([`antt_elab::interface::record`]).
+fn is_a_record(at: &str) -> std::io::Result<bool> {
+    // (read only as far as it is JSON)
+    let file = std::io::BufReader::new(std::fs::File::open(at)?);
+    let record = serde_json::from_reader::<_, serde_json::Value>(file);
+    Ok(record.is_ok_and(|it| it.get("root").is_some() && it.get("wrote").is_some()))
+}
+
 /// `antt interface DIR FILE`: checks the modules at DIR, and writes what they show into FILE ([`antt_elab::interface`]).
 fn interface(dir: &str, to: &str, opts: CheckOptions, jobs: &Jobs) -> ExitCode {
+    // (else the check would run for nothing, and leave a record in the working folder or beside the folder. A link
+    // to a folder is replaced, not written through.)
+    if to.is_empty() {
+        say(format_args!(
+            "antt: FILE is empty, so no interface is written. Choose a name like `lib.iantt`."
+        ));
+        return ExitCode::from(CALLED_INCORRECTLY);
+    }
+    if to.ends_with('/') || std::fs::symlink_metadata(to).is_ok_and(|it| it.is_dir()) {
+        say(format_args!(
+            "antt: {to} names a folder, so no interface is written there. Choose a name like `lib.iantt`."
+        ));
+        return ExitCode::from(CALLED_INCORRECTLY);
+    }
     // (a file system may ignore case)
     let name = to.to_ascii_lowercase();
     if name.ends_with(".antt") || name.ends_with("antt-project.json") {
         say(format_args!(
             "antt: {to} looks like a source or project file, so no interface is written over it. Choose a name like `lib.iantt`."
         ));
+        return ExitCode::from(CALLED_INCORRECTLY);
+    }
+    let record_at = format!("{to}.record");
+    let taken = || {
+        in_the_way(to, "interface", begins_as_an_interface)
+            .or_else(|| in_the_way(&record_at, "record of an interface", is_a_record))
+    };
+    if let Some(why) = taken() {
+        say(format_args!("antt: {why}"));
         return ExitCode::from(CALLED_INCORRECTLY);
     }
     let (pf, only) = match of_a_folder(std::path::Path::new(dir)) {
@@ -1954,19 +2030,42 @@ fn interface(dir: &str, to: &str, opts: CheckOptions, jobs: &Jobs) -> ExitCode {
     say_the_interfaces(&session.table);
     let met = session.table.interfaces().expect("it wrote one");
     let record = antt_elab::interface::record(&root, &bytes, met);
-    // (A check that has the old file open goes on reading that. And a link in either place is replaced, not written through.)
-    let put = |at: &str, bytes: &[u8]| {
+    // (Each is written beside its place, and both are moved there at the end. A check that has the old file open goes on reading that. And a link in either place is replaced, not written through.)
+    let beside = |at: &str, bytes: &[u8]| {
         let new = format!("{at}.{}.new", std::process::id());
         // (a run that was killed may have left it)
         let _ = std::fs::remove_file(&new);
         let mut file = std::fs::File::create_new(&new)?;
         (std::io::Write::write_all(&mut file, bytes))
-            .and_then(|()| std::fs::rename(&new, at))
             .inspect_err(|_| _ = std::fs::remove_file(&new))
+            .map(|()| new)
     };
-    match put(&format!("{to}.record"), &record).and_then(|()| put(to, &bytes)) {
+    let written = beside(&record_at, &record).and_then(|record_new| match beside(to, &bytes) {
+        Ok(new) => Ok([record_new, new]),
+        Err(e) => {
+            let _ = std::fs::remove_file(&record_new);
+            Err(e)
+        }
+    });
+    let news = match written {
+        Ok(news) => news,
+        Err(e) => {
+            say(format_args!("antt: {to}: {e}"));
+            return ExitCode::from(CALLED_INCORRECTLY);
+        }
+    };
+    let gone = || news.iter().for_each(|it| _ = std::fs::remove_file(it));
+    // (looked at again: the check and the writing may have taken a while, and something may stand there now)
+    if let Some(why) = taken() {
+        gone();
+        say(format_args!("antt: {why}"));
+        return ExitCode::from(CALLED_INCORRECTLY);
+    }
+    let [record_new, new] = &news;
+    match std::fs::rename(record_new, &record_at).and_then(|()| std::fs::rename(new, to)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
+            gone();
             say(format_args!("antt: {to}: {e}"));
             ExitCode::from(CALLED_INCORRECTLY)
         }
@@ -5939,14 +6038,21 @@ fn command(kernel: Option<kernel::Given>) -> ExitCode {
         [cmd, rest @ ..] if rest.iter().any(|a| a == "--help" || a == "-h") => Some(cmd),
         _ => None,
     };
-    if let Some(help) = of.and_then(|cmd| help_for(cmd, registry)) {
-        out.line(format_args!("{help}"));
-        return out.ends(ExitCode::SUCCESS);
-    }
-    if matches!(
+    let help_first = matches!(
         args.first().map(String::as_str),
         Some("help" | "--help" | "-h")
-    ) {
+    );
+    if let Some(cmd) = of {
+        if let Some(help) = help_for(cmd, registry) {
+            out.line(format_args!("{help}"));
+            return out.ends(ExitCode::SUCCESS);
+        }
+        // (a word that is no command is what `antt CMD --help` reports, whichever way it was asked about: the whole usage text would hide it)
+        if help_first {
+            return no_such_command(cmd);
+        }
+    }
+    if help_first {
         out.line(format_args!("{}", usage_text(registry)));
         return out.ends(ExitCode::SUCCESS);
     }
@@ -5985,13 +6091,7 @@ fn command(kernel: Option<kernel::Given>) -> ExitCode {
         return usage_error();
     };
     if !CHECKING.contains(&cmd.as_str()) {
-        let commands: Vec<&str> = COMMANDS.iter().map(|(name, _)| *name).collect();
-        say(format_args!("antt: `{cmd}` is not a command"));
-        say(format_args!(
-            "usage: antt COMMAND …, with COMMAND one of {} (`antt help` has every command and flag)",
-            commands.join(", ")
-        ));
-        return ExitCode::from(2);
+        return no_such_command(&cmd);
     }
     let Flags {
         natives,

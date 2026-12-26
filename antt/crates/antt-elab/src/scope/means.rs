@@ -1,6 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction E269 of guizo/registry/corrections.toml.
 
+// Modified by the Guizo project: corrections R111 and R131 of guizo/registry/corrections.toml.
 //! Where a dotted name begins, and the way down from there: one walk over the graph of names (docs/elaborator/s3-scope-and-resolution.md, §3.5).
 //!
 //! Names form one graph. At the top stand the libraries and `Prim`; under a library its modules; under a module its items; under a data
@@ -550,7 +552,7 @@ impl<'a, 't> Scoper<'a, 't> {
     }
 
     /// Whether `first` is a library that the text may name. With no list of them, a plug-in's root counts where a `*` brings a field of that name.
-    fn is_a_library(&self, first: &str, by_a_star: bool) -> bool {
+    pub(super) fn is_a_library(&self, first: &str, by_a_star: bool) -> bool {
         match &self.libraries {
             Some(all) => all.iter().any(|it| it == first),
             None => by_a_star && self.plugins.of_root(first).is_some(),
@@ -685,6 +687,25 @@ impl<'a, 't> Scoper<'a, 't> {
             }
             None => Step::NoModule,
         }
+    }
+
+    /// Whether the dotted `name` means a member of an item, and that is another thing than what `row` denotes: a row, of the same name, of the module that shares the item's spelling
+    /// ([`Self::covers`]).
+    pub(super) fn is_a_member_that_covers(&self, name: Dotted<'_>, row: &Import) -> bool {
+        let names: Vec<&str> = name.names.split('.').collect();
+        // (Not by the walk, which would count the line that brings the item as used.)
+        if names.len() == 2 {
+            return match self.head(name.rooted, &names, false) {
+                Head::Shared(item, _) | Head::At(At::Type(item), _) => self.covers(item, row),
+                _ => false,
+            };
+        }
+        let Begins::Modules(table, rest) = self.path_begins(name) else {
+            return false;
+        };
+        rest.split_once('.').is_some_and(|(item, _)| {
+            (self.asked.named(&table, item).iter()).any(|it| self.covers(it.global, row))
+        })
     }
 
     /// Whether `table` is that of a named block of this text.
@@ -913,7 +934,11 @@ impl<'a, 't> Scoper<'a, 't> {
                 {
                     (name, taken) = (first_name(&below).to_string(), 1 + more);
                     self.asked.asks_for(&name);
+                    let from = table;
                     table = self.held(&name).and_then(Result::ok).map(Arc::clone);
+                    if let Some(from) = &from {
+                        table = table.map(|it| self.behind_the_terms_of(from, it));
+                    }
                     route = name.clone();
                 }
                 while taken + 1 < names.len() {

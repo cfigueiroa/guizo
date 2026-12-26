@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: corrections closure-results and function-any of guizo/registry/corrections.toml.
 
 //! The function itself, and closures.
 
@@ -444,7 +445,7 @@ impl<'src> Checker<'src> {
 
         let types = SmallVec::from_slice(self.cx.types(begun.types));
         let signature = self.function_of(begun.binds, types.as_slice(), begun.result);
-        let ty = self.cx.make(Head::Closure(count(self.cx.closures())), &[], &[signature]);
+        let ty = self.cx.closure_type(signature, None);
         let closure = Closure::new(ty, begun.is_move, begun.kind, begun.parameters, body);
         let index = self.cx.add_closure(closure);
         let made = self.cx.add(ExprKind::Closure(index), ty, begun.span);
@@ -648,6 +649,16 @@ pub(super) fn is_checked_late(arguments: Arguments<'_>, index: usize) -> bool {
         if has_closure_at(arguments, position) {
             is_after_closure = true;
         } else if is_after_closure {
+            return true;
+        }
+    }
+    false
+}
+
+/// Whether a closure is written among the arguments.
+pub(super) fn has_closure(arguments: Arguments<'_>) -> bool {
+    for index in 0..arguments.len() {
+        if is_closure(arguments.element(index)) {
             return true;
         }
     }

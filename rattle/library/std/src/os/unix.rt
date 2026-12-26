@@ -1,9 +1,11 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml.
 
 //! What Linux shares with other kinds of Unix.
 
 pub mod net;
+pub mod process;
 
 pub use crate::os::fd as io;
 

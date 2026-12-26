@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: corrections C104 and R111 of guizo/registry/corrections.toml.
 
 //! What a module exports, and what a file has asked of other modules' tables.
 
@@ -869,6 +870,21 @@ impl ModuleExports {
         (self.modules.3.iter()).map(|it| (&it.0[usize::from(self.whole)], it.1))
     }
 
+    /// The whole names of the modules (and blocks) that its public rows denote, in this table and in the blocks to which it leads, sorted, each once: what it passes on whole.
+    #[expect(
+        clippy::disallowed_fields,
+        reason = "what a module passes on is told to those who list what its users meet, not read to decide a scope check"
+    )]
+    pub(crate) fn modules_passed_on_whole(&self) -> Vec<String> {
+        let rows = self.and_its_blocks().flat_map(|it| it.modules.iter());
+        let mut all: Vec<String> = (rows.filter(|row| row.public))
+            .map(|row| row.table.module.clone())
+            .collect();
+        all.sort();
+        all.dedup();
+        all
+    }
+
     /// This table, and those of the blocks to which it leads.
     pub(crate) fn and_its_blocks(&self) -> impl Iterator<Item = &ModuleExports> {
         let in_view = self.blocks().filter(|it| self.whole || it.1);
@@ -1658,6 +1674,19 @@ impl Asked {
         match self.has_gone_through_a_row() {
             true => self.behind_a_row.set(Some(true)),
             false => self.asking.borrow_mut().push(module.to_string()),
+        }
+    }
+
+    /// Records a rooted path probe for the module loader when a glob row may cover a library whose
+    /// list of roots was not given ahead of time (e.g. `MemoryModules`).
+    pub(crate) fn probe_library_root(&self, names: String, at: Span) {
+        if !self.for_the_help.get() {
+            self.paths.borrow_mut().push(PathRead {
+                names,
+                rooted: true,
+                at,
+                after_a_refusal: self.after_a_refusal.get(),
+            });
         }
     }
 

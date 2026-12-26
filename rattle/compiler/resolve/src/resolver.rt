@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: corrections deref-move and passed-over-impls of guizo/registry/corrections.toml.
 
 //! The steps of resolving a crate, in order.
 
@@ -13,6 +14,7 @@ pub(crate) mod interfaces;
 mod loaded;
 mod markers;
 mod outlines;
+mod passing_on;
 mod privacy;
 mod rings;
 mod stages;
@@ -54,7 +56,7 @@ pub use loaded::Loaded;
 use loaded::{first_definitions, shard_count, written_count};
 use parallel::Cut;
 use pool::Pool;
-use stages::own_type_and_trait;
+use stages::implements_lang;
 use std::collections::{HashMap, HashSet};
 use traits::Impls;
 use types::{FullName, Head, Item, Items, LangItem};
@@ -430,6 +432,7 @@ impl<'s> Resolver<'s> {
         }
         self.derive_future_drops(pool);
         if self.errors.is_empty() && self.close(pool) {
+            self.note_passing_on(declared);
             // This reads the whole crate, which one file's update doesn't repay.
             if self.rounds.is_some() {
                 self.definitions.index_members();
@@ -582,10 +585,7 @@ fn check_allowed(definitions: &Definitions, item: &Item, written: syntax::Item<'
         || crate::attributes::find(written.attributes(), "default_in_dyn").is_some()
         || crate::attributes::find(written.attributes(), "never_zero").is_some()
         // The compiler may leave out calls of such a type's `deref` and `deref_mut`.
-        || matches!(
-            own_type_and_trait(definitions, item),
-            Some((_, _, Some(LangItem::DerefMove)))
-        );
+        || implements_lang(definitions, item) == Some(LangItem::DerefMove);
     if is_special && !definitions.is_library() {
         return Err((written.span(), Error::OnlyInLibrary));
     }

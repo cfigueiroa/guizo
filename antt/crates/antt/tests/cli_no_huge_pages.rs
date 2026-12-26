@@ -1,7 +1,10 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the test runs on Linux alone.
 
 //! A running `antt` has transparent huge pages turned off, however its allocator was built.
+
+#![cfg(target_os = "linux")] // (`/proc`)
 
 mod common;
 

@@ -1,0 +1,50 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# Builds the everyday programs with rustc and with the compiler that the site offers, and compares what they
+# print with what each one says that it prints. guizo/everyday/README.md says how to add one.
+name: everyday
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "guizo/everyday/**"
+      - "guizo/tools/guizo_tools/everyday.py"
+      - "guizo/toolchain/released.toml"
+      - ".github/workflows/everyday.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: everyday-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # The runner is chosen by a repository variable, so that it can move without a code change.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The files of each program
+        run: python3 guizo/tools/run.py everyday
+      - name: Install the compiler that the site offers
+        shell: bash
+        run: |
+          record=$(sed -n 's/^record = "\(.*\)"$/\1/p' guizo/toolchain/released.toml)
+          version=$(jq -er .build_info.version "guizo/measurements/$record")
+          curl -fsSL --retry 3 -o install.sh "https://github.com/$GITHUB_REPOSITORY/releases/download/$version/install.sh"
+          sh install.sh
+          grep -qx "version: $version" ~/.guizo/BUILD-INFO
+      - name: Build each program with both compilers, and run it
+        shell: bash
+        run: |
+          rustc --version | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -W error guizo/tools/run.py everyday --guizo ~/.guizo/bin/guizo --markdown "$GITHUB_STEP_SUMMARY"

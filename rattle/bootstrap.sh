@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: pull request 205, by 4lxn.
 
 # Builds the compiler, as build/rattle.
 #
@@ -29,7 +30,7 @@ export ANTT_CACHE_DIR=$PWD/build/stage1/antt-cache
 
 echo "Stage 0"
 # With a compiler given, antt has little to do, so it isn't worth optimizing fully.
-build_antt ${given:+--config profile.release.lto=false --config profile.release.codegen-units=16}
+build_antt antt ${given:+--config profile.release.lto=false --config profile.release.codegen-units=16}
 generate_sources
 bootstrap/mounts/generate.sh
 

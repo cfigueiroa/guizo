@@ -1,5 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the keyword `package` and a block named `«package»` begin different operators (fault
+// E302 of upstream's record; the correction is by manelsen, in Open Rattle). Correction E269 of
+// guizo/registry/corrections.toml.
 
 //! The operators in scope, and the resolution of an application sequence by them (spec §2.4).
 
@@ -47,17 +50,18 @@ impl<'a, 't> Scoper<'a, 't> {
         read
     }
 
-    /// Whether `name` (written `text`, ending at `first` in `table`) begins an operator: the table has no `first`, but has operators that begin so. If so, records them for the rest of the
-    /// sequence.
+    /// Whether `name` (ending at `first` in `table`) begins an operator: the table has no `first`, but has operators that begin so. If so, records them for the rest of the
+    /// sequence. `Err` if one of them, written prefix, is a member of an item that shares the module's spelling.
     #[inline(never)]
     pub(super) fn begins_an_operator(
         &mut self,
-        (name, text, span): (Dotted<'_>, &str, Span),
+        (name, span): (Dotted<'_>, Span),
         (table, first): (&ModuleExports, &str),
     ) -> SResult<bool> {
         if first.contains('.') || self.asked.has_a_row(table, first) {
             return Ok(false);
         }
+        let text = name.to_string();
         if (self.qualified.0[self.qualified.1..].iter()).any(|it| it.first().1 == text) {
             return Ok(true);
         }
@@ -74,7 +78,8 @@ impl<'a, 't> Scoper<'a, 't> {
         let near = from(first.to_string()).chain(from(format!("{}{first}", atoms::HOLE)));
         let mut rows = Vec::from_iter(near.filter(begins_so));
         rows.dedup_by_key(|row| &row.spelling);
-        let module = &text[..text.len() - first.len()];
+        let dot = text.rfind('.').expect("a qualified operator has a dot");
+        let module = &text[..=dot];
         let before = &name.names[..name.names.len() - first.len()];
         for row in &rows {
             let recorded = self.resolutions.len();
@@ -91,7 +96,7 @@ impl<'a, 't> Scoper<'a, 't> {
             };
             let mut pattern = fixity::pattern(&row.spelling);
             let at = usize::from(pattern[0] == fixity::PatElem::Hole);
-            pattern[at] = fixity::PatElem::Part(text.to_string());
+            pattern[at] = fixity::PatElem::Part(text.clone());
             self.qualified.0.push(Qualified {
                 name: format!("{module}{}", row.spelling),
                 path: (!name.rooted).then(|| format!("{before}{}", row.spelling)),
@@ -103,6 +108,26 @@ impl<'a, 't> Scoper<'a, 't> {
                 },
                 sites: self.resolutions.drain(recorded..).map(leads_to).collect(),
             });
+        }
+        // (Where an item shares the module's spelling, `Q.◌⊕◌` is the item's member, if it has one of that name. `a Q.⊕ b` would then be another thing under the same name.)
+        for row in &rows {
+            let whole = format!("{before}{}", row.spelling);
+            let whole = Dotted {
+                names: &whole,
+                ..name
+            };
+            if self.is_a_member_that_covers(whole, row) {
+                let item = Dotted {
+                    names: before.trim_end_matches('.'),
+                    ..name
+                };
+                return self.err(
+                    span,
+                    format!(
+                        "`{name}`: `{whole}` is a member of `{item}` here, and the operator that this form would mean is another, of the module that shares the name `{item}`. For the member, write `{whole}` before its arguments. For the module's, bring the module in under another name: `use … as …`"
+                    ),
+                );
+            }
         }
         Ok(!rows.is_empty())
     }

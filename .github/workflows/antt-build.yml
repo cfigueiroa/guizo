@@ -1,0 +1,132 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# Builds the AnTT checker from source with the documented command, measures the build, and runs a
+# smoke test that must accept true statements and refuse a false one. Then it checks the proofs of
+# the fork, each with a false twin that must be refused. The binaries and the measurements are
+# kept as an artifact.
+name: antt-build
+
+on:
+  push:
+    branches: [main]
+    paths: ["antt/**", "guizo/ci/**", "guizo/proofs/**", ".github/workflows/antt-build.yml"]
+  pull_request:
+    paths: ["antt/**", "guizo/ci/**", "guizo/proofs/**", ".github/workflows/antt-build.yml"]
+  workflow_dispatch:
+    inputs:
+      clean:
+        description: Build even if a binary of the same sources is cached
+        type: boolean
+        default: false
+      twice:
+        description: Build once more in another folder, with another home for Cargo, and compare the bytes
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: antt-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine
+        shell: bash
+        run: guizo/ci/machine-facts.sh | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Identity of the sources
+        id: sources
+        run: echo "tree=$(git rev-parse HEAD:antt)" >> "$GITHUB_OUTPUT"
+      - name: Look for a binary of the same sources
+        id: cached
+        if: ${{ !inputs.clean }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out
+          # The recipe is part of the identity: a change to the build script builds again.
+          key: antt-${{ runner.os }}-${{ runner.arch }}-${{ steps.sources.outputs.tree }}-${{ hashFiles('guizo/ci/antt-build.sh', 'guizo/ci/rustc-fixed-folders.sh') }}
+      - name: Build
+        if: steps.cached.outputs.cache-hit != 'true'
+        run: guizo/ci/antt-build.sh out
+      - name: Keep the binary for later runs
+        if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out
+          # The recipe is part of the identity: a change to the build script builds again.
+          key: antt-${{ runner.os }}-${{ runner.arch }}-${{ steps.sources.outputs.tree }}-${{ hashFiles('guizo/ci/antt-build.sh', 'guizo/ci/rustc-fixed-folders.sh') }}
+      - name: The same bytes in another folder
+        if: ${{ inputs.twice }}
+        shell: bash # With pipefail, so that a failure on the left of the pipe is seen.
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/elsewhere/sources" HEAD
+          env -C "$RUNNER_TEMP/elsewhere/sources" CARGO_HOME="$RUNNER_TEMP/elsewhere/cargo" \
+            guizo/ci/antt-build.sh "$RUNNER_TEMP/elsewhere/out"
+          cat out/SHA256SUMS "$RUNNER_TEMP/elsewhere/out/SHA256SUMS"
+          for it in antt antt-core; do
+            echo "$it: $({ cmp -l "out/$it" "$RUNNER_TEMP/elsewhere/out/$it" || true; } | wc -l) bytes differ"
+          done
+          cmp out/antt "$RUNNER_TEMP/elsewhere/out/antt"
+          cmp out/antt-core "$RUNNER_TEMP/elsewhere/out/antt-core"
+          echo "Built again in $RUNNER_TEMP/elsewhere, with the same bytes." >> "$GITHUB_STEP_SUMMARY"
+      - name: Measurements
+        run: |
+          {
+            echo "### AnTT build"
+            echo
+            echo "Cached binary: ${{ steps.cached.outputs.cache-hit == 'true' && 'yes, the numbers below are from the run that built it' || 'no, built in this run' }}"
+            echo
+            echo '```json'
+            cat out/metrics.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          (cd out && sha256sum --check SHA256SUMS)
+      - name: Smoke test
+        run: guizo/ci/antt-smoke.sh out/antt
+      - name: Proofs
+        # The gate's status must reach the step through the pipe, so the shell is named: the
+        # default one has no pipefail.
+        shell: bash
+        run: |
+          set -euo pipefail
+          guizo/ci/antt-proofs.sh out/antt 2>&1 | tee proofs.log
+          {
+            echo "### Proofs"
+            echo
+            echo "Checker built in this run: ${{ steps.cached.outputs.cache-hit == 'true' && 'no, it came from the cache' || 'yes' }}"
+            echo
+            echo "Commit: ${{ github.sha }}"
+            echo
+            echo "SHA-256 of the checker: $(sha256sum out/antt | cut -d' ' -f1)"
+            echo
+            echo '```'
+            grep -E '^(proofs: |[^ ]+: the checker must |src/[^ ]+ (TypeMismatch|[0-9]+ declaration)|antt-project.json: 1 library checked together)' proofs.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Broken versions of the models
+        # Each proof project keeps broken versions of its model. The checker must refuse every
+        # one of them, and for the reason that its file EXPECT names.
+        shell: bash
+        run: |
+          set -euo pipefail
+          guizo/ci/antt-broken.sh out/antt 2>&1 | tee broken.log
+          {
+            echo "### Broken versions of the models"
+            echo
+            echo '```'
+            grep -E '^(broken versions: |[^ ]+: the checker must |src/[^ ]+ [0-9]+ declaration)' broken.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: antt-${{ steps.sources.outputs.tree }}
+          path: out/
+          retention-days: 90

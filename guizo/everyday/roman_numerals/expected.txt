@@ -1,0 +1,9 @@
+    1 = I, and back Some(1)
+    4 = IV, and back Some(4)
+ 1994 = MCMXCIV, and back Some(1994)
+ 2026 = MMXXVI, and back Some(2026)
+ 3999 = MMMCMXCIX, and back Some(3999)
+ 4000 has no Roman numeral
+    0 has no Roman numeral
+MCMXC = Some(1990)
+ IIII = None

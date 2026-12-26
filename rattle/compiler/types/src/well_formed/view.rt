@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction inline-words of guizo/registry/corrections.toml.
 
 //! Looking items up as one function sees them.
 
@@ -203,7 +204,6 @@ impl<'a> View<'a> {
     }
 }
 
-#[inline]
 #[inline]
 pub(super) fn id_in(head: Head) -> Option<ItemId>
     ensures { result ≡ id_in head }

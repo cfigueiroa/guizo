@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml.
 
 load("//bazel:rules.bzl", "rattle_library")
 
@@ -12,6 +13,10 @@ rattle_library(
     unproved = [
         "error-unproved",
         "object-unproved",
+        "os-unproved",
+        "process-child",
+        "process-launch",
+        "process-spawn",
         "rc-object-counts-unproved",
         "string-unproved",
         "sync-arc-object-counts-unproved",

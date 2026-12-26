@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction function-any of guizo/registry/corrections.toml.
 
 //! The walk over a body. Each submodule has one family of forms.
 
@@ -176,6 +177,8 @@ struct Checker<'src> {
 
     /// Each function's name that got its own type: a value of that, and the name as a pointer.
     named_functions: Vec<(Expr, Expr)>,
+    /// The same for a name that was passed for an `Fn` bound.
+    forwarders: Vec<(Expr, Expr)>,
     /// The values of such types that pointers have replaced, and so are no part of the body.
     replaced_names: Vec<Expr>,
     /// Whether any closure depends on a generic parameter, once that has been asked.
@@ -215,6 +218,7 @@ impl<'src> Checker<'src> {
             lookup_result: None,
             lookup_calls: false,
             named_functions: Vec::new(),
+            forwarders: Vec::new(),
             replaced_names: Vec::new(),
             has_generic_closure: None,
             has_bare_let: false,

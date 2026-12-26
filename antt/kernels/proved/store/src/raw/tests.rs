@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: a test that a reset gives back zeros.
 
 //! Small enough for Miri (miri.sh), which judges each access; those named `threads` run under many schedules.
 
@@ -107,6 +108,47 @@ fn an_arena_is_filled_to_its_last_word_and_no_further() {
             assert!((0..len(t)).all(|k| self::aux(kid(t, k)) == len(t) as u64));
         }
     }
+}
+
+/// What a reset gives back reads as zero on every system, as a cell that a past task wrote must not serve a new one.
+#[cfg(not(miri))]
+#[test]
+fn what_a_reset_gives_back_reads_as_zero() {
+    const KEPT: usize = 1 << 24;
+    const USED: usize = 1 << 25;
+    // SAFETY: no node is read after the reset that follows it.
+    let (mut a, mut c) = unsafe { reserve(false, USED) };
+    for _ in 0..2 {
+        make_room(&mut a, USED);
+        // SAFETY: base..base + USED is mapped, and no node lies in it.
+        unsafe { std::ptr::write_bytes(a.base as *mut u8, 0xA5, USED) };
+        a.next = a.base + USED;
+        reset(&mut a, &mut c, USED);
+        make_room(&mut a, USED);
+        // SAFETY: the same.
+        let past =
+            unsafe { std::slice::from_raw_parts((a.base + KEPT) as *const u64, (USED - KEPT) / 8) };
+        assert!(past.iter().all(|&w| w == 0));
+    }
+}
+
+/// Pages that macOS does not give afresh may hold what a past task wrote, so the process ends and gives no verdict.
+#[cfg(all(target_os = "macos", not(miri)))]
+#[test]
+fn pages_that_are_not_given_afresh_end_the_process() {
+    use std::os::unix::process::ExitStatusExt;
+    if std::env::var_os("REFUSED").is_some() {
+        // SAFETY: the address is no multiple of a page, so the system refuses the call and maps nothing.
+        unsafe { madvise(1, 1 << 14, 4) };
+        return;
+    }
+    let ended = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "raw::tests::pages_that_are_not_given_afresh_end_the_process"])
+        .env("REFUSED", "1")
+        .output()
+        .unwrap();
+    // (6: SIGABRT)
+    assert_eq!(ended.status.signal(), Some(6), "{ended:?}");
 }
 
 #[test]

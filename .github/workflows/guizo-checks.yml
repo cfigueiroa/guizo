@@ -1,0 +1,122 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# Fast checks of everything the fork owns: tool tests, the upstream registry, the provenance guard,
+# the leak scan, the identities of the commits, documentation links and shell scripts. It builds
+# nothing.
+name: guizo-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guizo-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    # The runner is chosen by a repository variable, so that it can move without a code change.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: The upstream base is present
+        run: git rev-parse --verify 'rattle-base-3237c149^{commit}'
+      - name: Tool tests
+        run: python3 -W error -m unittest discover -s guizo/tools/tests -v
+      # These run also after a step that failed: whoever sends a change learns of all that is wrong at once.
+      - name: Upstream registry
+        if: ${{ !cancelled() }}
+        run: python3 guizo/tools/run.py registry-check
+      - name: Provenance guard
+        if: ${{ !cancelled() }}
+        run: python3 guizo/tools/run.py provenance-check --head HEAD
+      - name: Leak scan
+        if: ${{ !cancelled() }}
+        run: python3 guizo/tools/run.py leak-scan
+      - name: Leak scan of each commit
+        if: ${{ !cancelled() }}
+        env:
+          # As for the identities below: the head of the pull request, not the forge's merge commit.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 guizo/tools/run.py leak-scan --commits --head "$HEAD_SHA"
+      - name: Commit identities
+        if: ${{ !cancelled() }}
+        env:
+          # On a pull request the checkout is a merge commit that the forge made for the run. The
+          # head of the pull request is what would be merged, so that is what is checked.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 guizo/tools/run.py identity-check --head "$HEAD_SHA"
+      - name: Documentation links
+        if: ${{ !cancelled() }}
+        run: python3 guizo/tools/run.py docs-check
+      - name: Name of the proved programs
+        id: programs
+        shell: bash
+        run: guizo/ci/programs.sh key | tee -a "$GITHUB_OUTPUT"
+      # A run of programs.yml that proved these very sources kept them. There are none while that run
+      # isn't over, or after a week in which nothing asked for them.
+      - name: Take the proved programs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/guizo-proved
+          key: proved-programs-${{ runner.os }}-${{ runner.arch }}-${{ steps.programs.outputs.library }}-${{ steps.programs.outputs.programs }}
+      - name: Paths that Windows refuses
+        shell: bash
+        run: |
+          program=$HOME/.cache/guizo-proved/check_windows_paths
+          if [ -x "$program" ]; then
+            python3 guizo/tools/run.py windows-paths --program "$program" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python3 guizo/tools/run.py windows-paths | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "No run kept the proved program of these sources, so only the rule in Python was asked." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Citations of the documents
+        run: python3 guizo/tools/run.py citation-check
+      - name: Shell scripts
+        run: |
+          for script in guizo/ci/*.sh guizo/toolchain/*.sh guizo/toolchain/guizo; do bash -n "$script"; done
+          shellcheck --severity=warning guizo/ci/*.sh guizo/toolchain/*.sh guizo/toolchain/guizo
+      - name: The smoke test fails when it should
+        run: guizo/ci/antt-smoke-selftest.sh
+      - name: The gate of the proofs fails when it should
+        run: guizo/ci/antt-proofs-selftest.sh
+      - name: The gate of the broken versions fails when it should
+        run: guizo/ci/antt-broken-selftest.sh
+      - name: The script of the bootstrap keeps its budget, its state and its record
+        run: guizo/ci/bootstrap-resumable-selftest.sh
+      - name: The gate of the small program fails when it should
+        run: guizo/ci/small-program-selftest.sh
+      - name: The gate of a correction of the compiler fails when it should
+        run: guizo/ci/compiler-correction-selftest.sh
+      - name: The gate of the example fails when it should
+        run: guizo/ci/installments-selftest.sh
+      - name: The gate of the programs fails when it should
+        run: guizo/ci/programs-selftest.sh
+      - name: The check of the second reading fails when it should
+        run: guizo/ci/second-reading-fresh-selftest.sh
+      - name: The list of caches for the second check of a proof is whole
+        run: guizo/ci/recheck-caches-selftest.sh
+      - name: The script of the original tests keeps its parts whole and its answer honest
+        run: guizo/ci/original-tests-selftest.sh
+      - name: The script of AnTT's own tests fails when it should
+        run: guizo/ci/antt-suite-selftest.sh
+      - name: The scripts of the toolchain fail when they should
+        run: guizo/ci/toolchain-selftest.sh
+      - name: The tables of targeted mutations fit the code
+        run: python3 guizo/tools/run.py mutation-gate --check guizo/ci/mutations/ci-shell.tsv guizo/ci/mutations/tools-py.tsv
+      - name: Each targeted mutation of a CI script is noticed
+        run: python3 guizo/tools/run.py mutation-gate --markdown "$GITHUB_STEP_SUMMARY" guizo/ci/mutations/ci-shell.tsv
+      - name: Each targeted mutation of a tool is noticed
+        if: ${{ !cancelled() }}
+        run: python3 guizo/tools/run.py mutation-gate --markdown "$GITHUB_STEP_SUMMARY" guizo/ci/mutations/tools-py.tsv

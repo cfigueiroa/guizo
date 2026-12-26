@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: no two files whose names differ in case alone.
 
 //! Down from a module that another passes on: a child behind a row, by whatever else the file names.
 
@@ -110,9 +111,10 @@ fn a_path_goes_down_behind_each_of_several_rows() {
                 ("src/p.antt", "pub mod B\n"),
                 ("src/p/B.antt", "pub use lib.q as RR\n"),
                 ("src/q.antt", "pub mod D\n"),
-                ("src/q/D.antt", "pub use lib.r as SS\n"),
-                ("src/r.antt", "pub mod E\n"),
-                ("src/r/E.antt", X),
+                ("src/q/D.antt", "pub use lib.w as SS\n"),
+                // (`w`, not `r`: on a filesystem that ignores case `src/r.antt` is the reader's `src/R.antt`)
+                ("src/w.antt", "pub mod E\n"),
+                ("src/w/E.antt", X),
                 ("src/R.antt", &reader),
             ],
         );
@@ -122,7 +124,7 @@ fn a_path_goes_down_behind_each_of_several_rows() {
         assert_eq!(
             header_lines(&tree, "lib.R", &["imports-written"]),
             [
-                "imports-written lib.m lib.m.PP.B..lib.p.B lib.m.PP.B.RR.D..lib.q.D lib.m.PP.B.RR.D.SS.E..lib.r.E"
+                "imports-written lib.m lib.m.PP.B..lib.p.B lib.m.PP.B.RR.D..lib.q.D lib.m.PP.B.RR.D.SS.E..lib.w.E"
             ],
             "{pp}"
         );

@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction function-any of guizo/registry/corrections.toml.
 
 //! The witness that tells one type from all others, for `Any`.
 //!
@@ -175,7 +176,7 @@ impl Solver<'_> {
         let (arguments, hash) = if is_hidden {
             (SmallVec::new(), HIDDEN_HASH)
         } else {
-            let arguments = template::write(self.items, inference, ty, &mut name)?;
+            let arguments = template::write(self.items, inference, self.item, ty, &mut name)?;
             (arguments, ItemId::root(name.text.as_str()).to_bits() >> 32)
         };
 

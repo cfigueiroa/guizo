@@ -1,3 +1,5 @@
+<!-- Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml. -->
+
 # std
 
 The library for programs that have an operating system: `Arc`, `String`, formatting, `fs`, `io`, `thread` and the locks of `sync`. It also has `core`'s and [`alloc`'s](../alloc/README.md) modules, under the same names. A crate that uses it lists `//library/std` in its `deps`, and so gets its prelude. A program has to list it even if only a dependency uses it, since the prelude gives it an allocator. The default allocator has thread locals, and the link keeps those even in a program that starts no thread.
@@ -100,6 +102,7 @@ No contract rules out:
 ### IO, files and the process
 
 - `io::read` doesn't see what `stdin` has buffered.
+- `process::Command` starts a program on Linux, but only in a build with `--unproved`. It builds the command as Rust's does (`arg`, `args`, `env`, `envs`, `env_remove`, `env_clear`, `current_dir`, the three streams, the `get_` readers), and `spawn`, `status` and `output` start it with `fork` and `execve` (`process/spawn.rt`), with `Child` (`id`, `wait`, `try_wait`, `kill`, `wait_with_output`) and its three pipes. Those calls are in no proof: `logic/linux/calls` leaves them out (but for `exit_group` and the `rt_sigprocmask` that only blocks signals, which it has under names that `Command` doesn't use), only `--unproved` links their routines (`UNPROVED_CALLS`), and `process-child`, `process-launch`, `process-spawn` and `os-unproved` are `unproved` modules of `std`. A program that reaches them gets no verdict, and `rattle build` refuses it, naming `Command`. No function has a contract, and what the other program does is outside every claim. A program is searched in `PATH` as `execvp` does, but a file with no `#!` line is not given to `/bin/sh`. `library/std/tests/system/commands` tests the builder, and `library/std/tests/system/process` starts real programs and prints what Rust's own `std` prints for the same source. A dropped `Child` is not waited for, as in Rust, so one that ends first stays a zombie until the program ends.
 - `io::Error::other(e).source()` is `None`, so a printed chain of causes stops there.
 - Linux's error numbers show LLVM libc's texts, which may differ from other programs'. So match on `raw_os_error`, and not on those.
 - `stdout` has no contract about IO. A program that claims what it prints calls `io::write` or `io::write_all`, as `library/std/tests/system/whole_writes` does, or uses a `StdoutSession`.
@@ -119,7 +122,7 @@ No contract rules out:
 - Clocks, `sleep`, sockets, `process::id` and `process::exit` need an unconfined function, and so does dropping a socket or an `OwnedFd`. A claim allows only the clocks, and one on files doesn't allow `thread::available_parallelism`. `specs/Allows.antt` lists the calls of all but those two of `process`, so they work under a limit. A socket writes by `sendto`, so a limit that allows that also allows `send_to` any address. `now`, `elapsed` and `sleep` panic if Linux refuses the call, so a program that never panics uses `Instant::try_now`, `SystemTime::try_elapsed` and `try_sleep`. The tests that run a socket are tagged `needs_loopback`, and run only when named.
 - `signal::Signals` has seven signals. Nothing unblocks them, and `new` fails once a thread has been started. A function with `io` clauses has to `close` one, as `library/std/tests/system/signals` does, or keep it in a `ManuallyDrop`, and a claim on files allows none of its calls.
 - A host's name is looked up in `/etc/hosts`, and then by asking the servers in `/etc/resolv.conf`. The look-up fails if either file is there and can't be read, but `localhost` needs no right to read them. Nothing reads `nsswitch.conf`, and a server's IPv4 addresses come first. `net::dns` has the resolver and its messages, for a program that chooses its own servers.
-- There is no `Command`, since the logic doesn't allow its calls.
+- No verdict covers a program that uses `Command`, since the logic doesn't allow its calls.
 
 ### Threads and locks
 

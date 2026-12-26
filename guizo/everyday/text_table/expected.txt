@@ -1,0 +1,4 @@
+| what          | price | sold   |
+| pão de queijo |  4.50 | 540.00 |
+| café          |  6.00 | 522.00 |
+| suco          |  9.25 | 286.75 |

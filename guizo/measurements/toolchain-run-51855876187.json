@@ -1,0 +1,574 @@
+{
+ "schema": 1,
+ "what": "the compiler of an earlier run with the library that it proved and compiled here, packed, and tried on systems that never saw the sources: guizo/toolchain/try.sh has the commands",
+ "label": "MEASURED",
+ "run": {
+  "databaseId": 51855876187,
+  "url": "https://github.com/cfigueiroa/guizo/actions/runs/51855876187",
+  "headSha": "b365b12b5ecf3f4284bffe564fdd01f2b0005c0a",
+  "headBranch": "main",
+  "event": "workflow_dispatch",
+  "createdAt": "2026-12-25T22:14:07Z",
+  "conclusion": "success",
+  "workflowName": "toolchain"
+ },
+ "build_info": {
+  "version": "v0.1.0-alpha.5",
+  "source": "https://github.com/cfigueiroa/guizo",
+  "commit": "b365b12b5ecf3f4284bffe564fdd01f2b0005c0a",
+  "git_object_of_rattle": "8d04445b501bb4f0b2c7bf58e3dc1a7dffb34e7c",
+  "git_object_of_antt": "a9c715e167b84cae1e8df33aade900fb29f01f5f",
+  "git_object_of_x86-model": "ca1080aea66ff4a43dda093c83d6b48c7a045473",
+  "based_on": "https://github.com/anthropics/rattle at commit 3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "compiler_sha256": "57cfefb972e54c568956f6a29743268c4162535a042328ba6a7558a95eb2154f",
+  "compiler_built_by": "https://github.com/cfigueiroa/guizo/actions/runs/51846458769",
+  "recorded_proofs_sha256": "fd71fa2798cdff16665388028c125ac482c6efba4236cddf627439c2755a61bf",
+  "packed_by": "https://github.com/cfigueiroa/guizo/actions/runs/51855876187",
+  "packed": "2026-12-25T22:31:03Z",
+  "rust": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+  "bazel": "bazel 9.3.1",
+  "system": "Ubuntu 24.04.5 LTS, Linux 7.0.0-1020-azure"
+ },
+ "steps": [
+  {
+   "step": "notices",
+   "seconds": 4,
+   "exit_status": 0,
+   "free_disk": "96109M"
+  },
+  {
+   "step": "proofs",
+   "seconds": 823,
+   "exit_status": 0,
+   "free_disk": "83407M"
+  },
+  {
+   "step": "library",
+   "seconds": 29,
+   "exit_status": 0,
+   "free_disk": "84347M"
+  },
+  {
+   "step": "code",
+   "seconds": 0,
+   "exit_status": 0,
+   "free_disk": "84347M"
+  },
+  {
+   "step": "probe",
+   "seconds": 7,
+   "exit_status": 0,
+   "free_disk": "84337M"
+  },
+  {
+   "step": "actions",
+   "seconds": 1,
+   "exit_status": 0,
+   "free_disk": "84337M"
+  },
+  {
+   "step": "place",
+   "seconds": 0,
+   "exit_status": 0,
+   "free_disk": "84337M"
+  },
+  {
+   "step": "checkout",
+   "seconds": 31,
+   "exit_status": 0,
+   "free_disk": "73817M"
+  }
+ ],
+ "files": [
+  {
+   "file": "guizo-x86_64-linux.tar.zst",
+   "bytes": 313850304,
+   "sha256": "f788efa9e6f8c492a0ca26477d50de0b86acf84b9a1e1af1d374ddb5c9ae90a0"
+  },
+  {
+   "file": "guizo-x86_64-linux.tar.gz",
+   "bytes": 633138895,
+   "sha256": "6ac350682b0693c5abb125362b39c18f5fe3b64ff6a624122024306a86b4e54b"
+  },
+  {
+   "file": "guizo-recorded-proofs.tar.gz",
+   "bytes": 573678413,
+   "sha256": "fd71fa2798cdff16665388028c125ac482c6efba4236cddf627439c2755a61bf"
+  },
+  {
+   "file": "guizo-x86_64-linux.cdx.json",
+   "bytes": 8478,
+   "sha256": "029673510237da416853fd430c1a26c9107cd89fcf7686bb401294cc1595815c"
+  }
+ ],
+ "installed_kib": 3275624,
+ "tried": [
+  {
+   "system": "Ubuntu 24.04.5 LTS",
+   "kernel": "Linux 7.0.0-1020-azure",
+   "commands": [
+    {
+     "command": "version",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-release",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-proved",
+     "seconds": 9,
+     "exit_status": 0
+    },
+    {
+     "command": "run-status",
+     "seconds": 0,
+     "exit_status": 2
+    },
+    {
+     "command": "run-proved-crate",
+     "seconds": 7,
+     "exit_status": 0
+    },
+    {
+     "command": "prove",
+     "seconds": 8,
+     "exit_status": 0
+    },
+    {
+     "command": "harmless",
+     "seconds": 8,
+     "exit_status": 0
+    },
+    {
+     "command": "page-use",
+     "seconds": 8,
+     "exit_status": 0
+    },
+    {
+     "command": "page-mistake",
+     "seconds": 3,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake",
+     "seconds": 3,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake-unproved",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "check-mistake",
+     "seconds": 3,
+     "exit_status": 1
+    },
+    {
+     "command": "check-only",
+     "seconds": 2,
+     "exit_status": 0
+    },
+    {
+     "command": "check",
+     "seconds": 2,
+     "exit_status": 0
+    },
+    {
+     "command": "page-write",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "own-careless",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "own-short",
+     "seconds": 3,
+     "exit_status": 1
+    },
+    {
+     "command": "own-test",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "own-test-untrue",
+     "seconds": 0,
+     "exit_status": 101
+    },
+    {
+     "command": "own-axiom",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "own-axiom-named",
+     "seconds": 6,
+     "exit_status": 0
+    }
+   ]
+  },
+  {
+   "system": "Debian GNU/Linux 12 (bookworm)",
+   "kernel": "Linux 7.0.0-1020-azure",
+   "image": "debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6",
+   "commands": [
+    {
+     "command": "version",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-release",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-proved",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "run-status",
+     "seconds": 0,
+     "exit_status": 2
+    },
+    {
+     "command": "run-proved-crate",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "prove",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "harmless",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "page-use",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "page-mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake-unproved",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "check-mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "check-only",
+     "seconds": 1,
+     "exit_status": 0
+    },
+    {
+     "command": "check",
+     "seconds": 2,
+     "exit_status": 0
+    },
+    {
+     "command": "page-write",
+     "seconds": 4,
+     "exit_status": 0
+    },
+    {
+     "command": "own-careless",
+     "seconds": 1,
+     "exit_status": 1
+    },
+    {
+     "command": "own-short",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "own-test",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "own-test-untrue",
+     "seconds": 1,
+     "exit_status": 101
+    },
+    {
+     "command": "own-axiom",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "own-axiom-named",
+     "seconds": 4,
+     "exit_status": 0
+    }
+   ]
+  },
+  {
+   "system": "Fedora Linux 43 (Container Image)",
+   "kernel": "Linux 7.0.0-1018-aws",
+   "image": "fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5",
+   "commands": [
+    {
+     "command": "version",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-release",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-proved",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "run-status",
+     "seconds": 0,
+     "exit_status": 2
+    },
+    {
+     "command": "run-proved-crate",
+     "seconds": 6,
+     "exit_status": 0
+    },
+    {
+     "command": "prove",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "harmless",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "page-use",
+     "seconds": 4,
+     "exit_status": 0
+    },
+    {
+     "command": "page-mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake-unproved",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "check-mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "check-only",
+     "seconds": 1,
+     "exit_status": 0
+    },
+    {
+     "command": "check",
+     "seconds": 2,
+     "exit_status": 0
+    },
+    {
+     "command": "page-write",
+     "seconds": 4,
+     "exit_status": 0
+    },
+    {
+     "command": "own-careless",
+     "seconds": 1,
+     "exit_status": 1
+    },
+    {
+     "command": "own-short",
+     "seconds": 1,
+     "exit_status": 1
+    },
+    {
+     "command": "own-test",
+     "seconds": 1,
+     "exit_status": 0
+    },
+    {
+     "command": "own-test-untrue",
+     "seconds": 1,
+     "exit_status": 101
+    },
+    {
+     "command": "own-axiom",
+     "seconds": 1,
+     "exit_status": 1
+    },
+    {
+     "command": "own-axiom-named",
+     "seconds": 5,
+     "exit_status": 0
+    }
+   ]
+  },
+  {
+   "system": "Ubuntu 22.04.5 LTS",
+   "kernel": "Linux 7.0.0-1020-azure",
+   "image": "ubuntu@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f",
+   "commands": [
+    {
+     "command": "version",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-release",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "run-proved",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "run-status",
+     "seconds": 0,
+     "exit_status": 2
+    },
+    {
+     "command": "run-proved-crate",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "prove",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "harmless",
+     "seconds": 4,
+     "exit_status": 0
+    },
+    {
+     "command": "page-use",
+     "seconds": 5,
+     "exit_status": 0
+    },
+    {
+     "command": "page-mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "mistake-unproved",
+     "seconds": 0,
+     "exit_status": 0
+    },
+    {
+     "command": "check-mistake",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "check-only",
+     "seconds": 1,
+     "exit_status": 0
+    },
+    {
+     "command": "check",
+     "seconds": 2,
+     "exit_status": 0
+    },
+    {
+     "command": "page-write",
+     "seconds": 4,
+     "exit_status": 0
+    },
+    {
+     "command": "own-careless",
+     "seconds": 1,
+     "exit_status": 1
+    },
+    {
+     "command": "own-short",
+     "seconds": 2,
+     "exit_status": 1
+    },
+    {
+     "command": "own-test-python",
+     "seconds": 0,
+     "exit_status": 2
+    },
+    {
+     "command": "own-axiom",
+     "seconds": 1,
+     "exit_status": 1
+    },
+    {
+     "command": "own-axiom-named",
+     "seconds": 5,
+     "exit_status": 0
+    }
+   ]
+  }
+ ],
+ "refused": {
+  "error": "error: `split` has goals that its tactic doesn't prove",
+  "place": "installments/src/main.rt:13:1",
+  "goal": "goal returns-clause-nothing_is_lost, line 26 : ⟦specs.sum result ≡ total⟧ where total = args.total, result = loop-i.parts"
+ }
+}

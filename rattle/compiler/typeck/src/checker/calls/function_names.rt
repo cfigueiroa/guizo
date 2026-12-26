@@ -1,10 +1,11 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: corrections names-in-constants and function-any of guizo/registry/corrections.toml.
 
 //! A function's name has a type of its own, which takes no space: that of a closure that calls it.
 //!
 //! A call of such a value, or a pointer made from it, names the function itself. A name stays a pointer
-//! in a constant, behind a `dyn`, and if its function is `async` or `unsafe` or has a `pin` parameter.
+//! behind a `dyn`, and if its function is `async` or `unsafe` or has a `pin` parameter.
 
 ghost { from Rattle.typeck.specs.Ids use Builds, Grows, HasAnyTy, HasExpr, HasTy };
 ghost { from RattleLemmas.Options use IfSome };
@@ -71,7 +72,7 @@ impl Checker<'_> {
     }
 
     /// The same expression, where `place` is.
-    fn copied_to(&mut self, expr: Expr, place: Expr) -> Expr
+    pub(crate) fn copied_to(&mut self, expr: Expr, place: Expr) -> Expr
         requires { HasExpr self.old.cx expr × HasExpr self.old.cx place }
         ensures { Builds self.old.cx self.new.cx result }
     {
@@ -80,7 +81,7 @@ impl Checker<'_> {
     }
 
     /// The generic arguments of two names of one function, as tuples.
-    fn instances(&mut self, first: Expr, second: Expr) -> Option<(Ty, Ty)>
+    pub(crate) fn instances(&mut self, first: Expr, second: Expr) -> Option<(Ty, Ty)>
         requires { HasExpr self.old.cx first × HasExpr self.old.cx second }
         ensures {
             Grows self.old.cx self.new.cx
@@ -110,10 +111,6 @@ impl Checker<'_> {
         requires { HasExpr self.old.cx name }
         ensures { Builds self.old.cx self.new.cx result }
     {
-        // A constant's type is written, and so can't be this one.
-        if self.is_constant {
-            return name;
-        }
         for index in 0..self.named_functions.len() {
             if let Some(same) = self.as_earlier_name(name, index) {
                 return same;
@@ -145,7 +142,14 @@ impl Checker<'_> {
     fn named_function(&self, index: usize) -> Option<(Expr, Expr)>
         ensures { IfSome result (λ it. HasExpr self.now.cx it.0 × HasExpr self.now.cx it.1) }
     {
-        let (closure, name) = self.named_functions.get(index).copied()?;
+        self.pair_at(self.named_functions.get(index).copied()?)
+    }
+
+    /// A closure and a name, which are still in the tree.
+    pub(crate) fn pair_at(&self, pair: (Expr, Expr)) -> Option<(Expr, Expr)>
+        ensures { IfSome result (λ it. HasExpr self.now.cx it.0 × HasExpr self.now.cx it.1) }
+    {
+        let (closure, name) = pair;
         if closure.0 >= self.cx.len() || name.0 >= self.cx.len() {
             return None;
         }

@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction older-editions of guizo/registry/corrections.toml.
 
 //! The start and the end of a function or a closure.
 
@@ -508,6 +509,7 @@ impl<'a> Walk<'a> {
             &self.open.draft,
             closure.is_move(),
             is_made,
+            self.tree.settings().whole_captures,
         );
         let need = if self.open.lends { Need::Move } else { found };
         self.check_lending(closure.maker(), &captures);

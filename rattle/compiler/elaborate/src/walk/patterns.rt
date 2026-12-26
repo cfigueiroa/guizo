@@ -1,5 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: corrections array-pattern-drops and constant-values of
+// guizo/registry/corrections.toml.
 
 //! A pattern is tested first, which only reads, and bound afterwards.
 
@@ -91,12 +93,15 @@ impl<'a> Walk<'a> {
                 self.compare_by_impl(todo, span, place, constant, target)
             }
             PatternKind::Equal(constant) => {
+                self.refuse_nan(Some(constant));
                 then!(self, todo, after self.operand(todo, constant), [
                     Task::Compare(span, place, BinaryOp::Eq, target)
                 ]);
             }
             PatternKind::Between(low, high, is_inclusive) => {
                 crate::exhaustive::check_range(&mut self.cx, self.tree, pattern);
+                self.refuse_nan(low);
+                self.refuse_nan(high);
                 let below = if is_inclusive {
                     BinaryOp::Le
                 } else {
@@ -442,6 +447,9 @@ impl<'a> Walk<'a> {
                 PatternKind::Binding(variable, mode, None) => found.push((variable, mode)),
                 PatternKind::Binding(_, _, Some(inner)) => walk.enter_binding(part, inner),
                 PatternKind::Deref(inner) => walk.push(inner),
+                PatternKind::Construct(_, elements) if self.is_array_pattern(part) => {
+                    walk.enter_elements(elements)
+                }
                 PatternKind::Construct(_, fields) | PatternKind::Slice(fields, ..) => {
                     walk.enter(fields)
                 }

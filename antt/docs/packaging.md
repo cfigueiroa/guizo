@@ -1,5 +1,7 @@
 # Libraries, imports and the build
 
+<!-- Modified by the Guizo project: correction R111 of guizo/registry/corrections.toml. -->
+
 §1 (imports), §2.2 (libraries, the tree of modules, the project file) and §4.3a (the checked-module artifact and the cache) describe AnTT as built.
 The Bazel integration (§3) is not built.
 §4.1 and §4.2 say what an artifact must and must not contain, and §4.4 how much cutoff it buys; proposals are marked as such.
@@ -100,7 +102,7 @@ What each part means:
     The order of the lines decides nothing.
     A glob's name in turn covers what lies further out, the prelude's names and the libraries': so a child's new `pub` name can change, in silence, what the text of the file that globs it means.
     So can a module that the child comes to pass on: beside a definition `X` that a leaf names, `X.v` is then the module's `v`, and the field is written `(X).v`.
-  - *In a `use` line a glob's name covers no library in silence:* a row that is spelled like the first name of a `use` line of the file, where that name means a library, is refused, as a declaration so spelled is. That line is written behind `package.`. (The path before an empty list goes by the glob's name.) This holds for lines of the header alone: below it the glob's name wins (a known fault).
+  - *In a `use` line a glob's name covers no library in silence:* a row that is spelled like the first name of a `use` line of the file, where that name means a library, is refused, as a declaration so spelled is. That line is written behind `package.`. Below the header it is the `use` line that is refused, unless something nearer hides the glob's name there. (The path before an empty list goes by the glob's name.)
   - *Two globs that bring two different things under one spelling are refused* at the second; a leaf that names one of them settles it.
     One thing by two globs is one row.
   - *`unfoldable from a.b use *`* passes the right to unfold on where a row has it, and refuses nothing.

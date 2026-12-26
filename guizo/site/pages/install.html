@@ -1,0 +1,91 @@
+<!--
+title: Install Guizo and prove a program in seconds
+description: The compiler of Guizo with its library, already proved, in one folder. For Linux on x86-64. One command installs it, and nothing is built from source.
+paper: orange
+-->
+<div class="poster short">
+<h1>Prove a program in seconds</h1>
+<div class="lead"><p>The compiler comes with its library, which it has proved and compiled already. Nothing is built from source, and nothing asks for a password.</p></div>
+</div>
+</div>
+{{edge}}
+<main id="content">
+
+<section class="build" aria-labelledby="install">
+<h2 id="install">Install</h2>
+<div>
+<pre class="code">{{install_command}}</pre>
+<p>It downloads {{archive_mb}} MB and takes {{installed_gb}} GB in <code>~/.guizo</code>. It needs Linux on x86-64, and a processor with AVX2. On Windows that means WSL 2, where nobody has tried it yet.</p>
+<p>The script has the SHA-256 of the archive written in it, and stops before it unpacks another one. It is {{script_lines}} lines long, so you can <a href="{{up}}install.sh">read it first</a>. To remove everything, delete <code>~/.guizo</code> and <code>~/.cache/guizo</code>.</p>
+</div>
+</section>
+
+<section class="build" aria-labelledby="first">
+<h2 id="first">Or check it first</h2>
+<div>
+<p>With <a href="https://cli.github.com/">the command of the forge</a>, signed in, nothing has to run before you know where it comes from. The forge signed a statement of the workflow, the run and the commit that made the archive, and the second line checks it.</p>
+<pre class="code">gh release download {{version}} --repo cfigueiroa/guizo --pattern {{archive}} --pattern install.sh
+gh attestation verify {{archive}} --repo cfigueiroa/guizo --signer-workflow cfigueiroa/guizo/.github/workflows/toolchain.yml
+GUIZO_ARCHIVE=$PWD/{{archive}} sh install.sh</pre>
+</div>
+</section>
+
+<section class="build" aria-labelledby="prove">
+<h2 id="prove">Prove</h2>
+<div>
+<p>The example splits a price into parts, and promises for every price that the parts add up to it.</p>
+<pre class="code">{{use_commands}}</pre>
+<p>The compiler proves the promise, writes the program, and only then splits 10,000 cents in three: 33.34, 33.33 and 33.33. On the machines where it was tried, all of that took {{prove_seconds}} seconds.</p>
+</div>
+</section>
+
+<section class="build" aria-labelledby="break">
+<h2 id="break">Break it</h2>
+<div>
+<p>Forget the cents that are left, and the program loses one when a price does not divide evenly. A test with 100.00 in four parts sees nothing wrong.</p>
+<pre class="code">{{break_commands}}</pre>
+<p>The compiler writes no program. It names the promise that does not hold:</p>
+<pre class="code said">{{refused}}</pre>
+</div>
+</section>
+
+<section class="build" aria-labelledby="write">
+<h2 id="write">Write your own</h2>
+<div>
+<p>This makes a small program that gives change, for you to edit. It promises that nothing is kept: the price and the change add up to what was paid.</p>
+<pre class="code">{{write_commands}}</pre>
+<p>Take the line with <code>requires</code> out of <code>change/src/main.rt</code>, and <code>guizo check change</code> names the subtraction, because it can go below zero. On the machines where it was tried, a check took {{check_seconds}} seconds.</p>
+<p>The words that a contract uses go in <code>specs/</code>, and the proofs that the compiler does not find by itself go in <code>proofs/</code>.</p>
+<p><a href="{{forge}}/blob/main/rattle/docs/GUIDE.md">The guide</a> teaches the language, and <a href="{{forge}}/blob/main/rattle/docs/REFERENCE.md">the reference</a> has its details. <a href="{{forge}}/blob/main/antt/docs/primer.md">The primer</a> teaches the proofs. If an AI agent writes them for you, give it <a href="{{forge}}/tree/main/skills">the skills</a>.</p>
+</div>
+</section>
+
+<section class="limits" aria-labelledby="before">
+<h2 id="before">Before you rely on it</h2>
+<ul>
+<li><strong>It is an early build.</strong> This is {{version}}, with {{corrections_in_it}}, and anything may change before a first release.</li>
+<li><strong>No person has audited it.</strong> The checker is known to accept some false statements still. <a href="{{forge}}/blob/main/guizo/docs/KNOWN_LIMITATIONS.md">Known limitations</a>, and <a href="{{forge}}/blob/main/guizo/docs/GUARANTEES.md">what is proved, tested and only trusted</a></li>
+<li><strong>It was built twice, but not from nothing.</strong> Two runs, on two machines, gave the same bytes: {{built_twice}}. Both began with an earlier compiler, which the project built from nothing out of the sources of the base.</li>
+</ul>
+</section>
+
+<section class="sheet" aria-labelledby="tried">
+<h2 id="tried">Where it was tried</h2>
+<div class="claim"><p>{{systems}}. One of them is the hosted machine that packed it, and the others are containers on hosted machines. On each, it ran a program, proved another, and refused that one with the mistake in it.</p><p>The way of packing comes from rattleup, whose authors did this for Rattle first.</p></div>
+<aside class="receipt"><strong>Measured</strong> on {{release_day}}: {{release_run}}. Data: {{release_record}}. <a href="{{forge}}/releases/tag/{{version}}">The files and their sums</a>.</aside>
+</section>
+
+<section class="build" aria-labelledby="work">
+<h2 id="work">Work on Guizo itself</h2>
+<div>
+<p>In a new checkout, Bazel would first build the compiler and prove the library, for hours. This puts both in place, and the first proof then took {{checkout_seconds}} seconds.</p>
+<pre class="code">git clone https://github.com/cfigueiroa/guizo
+guizo bazel guizo</pre>
+<p>The proof checker alone builds from source in about 13 minutes, on a free machine with 4 processors. It needs Linux, <a href="https://rustup.rs/">rustup</a>, a C compiler and 9 GiB of memory.</p>
+<pre class="code">cd guizo/antt
+cargo build --release -p antt -p antt-core
+target/release/antt check lib</pre>
+</div>
+</section>
+
+</main>

@@ -1,0 +1,354 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+#
+# Registry of the components that came from other projects. PORTING_POLICY.md explains every field.
+# `registry-check` compares each entry with the files that it is about.
+# `level` is the level of the whole component. `property` says what a proof is about, and what is
+# not in it.
+
+schema = 1
+
+[[port]]
+name = "sha256"
+origin = "rattle-sha256"
+commit = "bd319e6cc852d661daab32e78f1e088259e488a0"
+licence = "Apache-2.0"
+licence_file = "guizo/programs/sha256/LICENSE"
+paths = ["guizo/programs/sha256"]
+changes = "Each file taken starts with a note of where it came from, and has the bytes of the origin after it. The page is ours, and so are the files of the mistakes, most of which follow the MUTATIONS.md of the origin. Nothing was translated: the origin is written in Rattle too."
+level = "VALIDATED"
+property = "The digest of a message shorter than 2^61 bytes is what specs/Lib.antt, a transcription of FIPS 180-4, says, whether the message comes whole or in pieces. No function panics, and every one ends. Time is not in it. PROVEN would also need a person who reviews that specification, and a checker built from source in the same run."
+classification = "EXPERIMENTAL"
+cryptographic = true
+ported = "2026-12-23"
+compared = "2026-12-23"
+evidence = ["guizo/programs/sha256/README.md", "guizo/measurements/programs-run-51248747422.json"]
+used_by = ["guizo/programs/print_sha256"]
+
+[[port]]
+name = "print_sha256"
+origin = "rattle-sha256"
+commit = "bd319e6cc852d661daab32e78f1e088259e488a0"
+licence = "Apache-2.0"
+licence_file = "guizo/programs/sha256/LICENSE"
+paths = ["guizo/programs/print_sha256"]
+changes = "The folder check of the origin, under another name. Each source file has a note of where it came from. The build file and the mistakes are ours."
+level = "VALIDATED"
+property = "When the program ends with status 0, it has written the digest of its whole input in lowercase hexadecimal and a line feed. It ends with 1 when it cannot read or write, and with 2 when the input has 2^61 bytes or more. PROVEN would also need what the library needs."
+classification = "EXPERIMENTAL"
+cryptographic = true
+ported = "2026-12-23"
+compared = "2026-12-23"
+evidence = ["guizo/programs/README.md", "guizo/measurements/programs-run-51248747422.json"]
+used_by = []
+
+[[port]]
+name = "coilproto"
+origin = "coilproto"
+commit = "d060e380b7cb191b413326cb5909b7e6d1b017b1"
+licence = "Apache-2.0"
+licence_file = "guizo/programs/coilproto/LICENSE"
+paths = ["guizo/programs/coilproto"]
+changes = "Each file taken starts with a note of where it came from, and has the bytes of the origin after it. The page is ours. Nothing was translated: the origin is written in Rattle too. Its command line program and its scripts were not taken."
+level = "PORTED"
+property = "Each function reads or writes exactly the bytes that specs/ gives for a varint, a field or a list of them. No function panics, and every one ends. That specs/ is the format of Protocol Buffers was not checked here."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-23"
+compared = "2026-12-23"
+evidence = ["guizo/programs/coilproto/README.md"]
+used_by = ["guizo/programs/postcard"]
+
+[[port]]
+name = "coilson"
+origin = "coilson"
+commit = "21ad7073eb4210c91eb3564391a5488dfbb6db36"
+licence = "Apache-2.0"
+licence_file = "guizo/programs/coilson/LICENSE"
+paths = ["guizo/programs/coilson"]
+changes = "Each file taken starts with a note of where it came from, and has the bytes of the origin after it. The page is ours. Nothing was translated: the origin is written in Rattle too. Its command line program, its scripts and the archive with the JSONTestSuite were not taken."
+level = "PORTED"
+property = "read gives the tree that specs/Read.antt says the text is, and write the text that specs/Write.antt says for the tree, which read gives back. No function panics, and every one ends. That specs/ is the JSON of RFC 8259 was not checked here."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-23"
+compared = "2026-12-23"
+evidence = ["guizo/programs/coilson/README.md"]
+used_by = [
+  "guizo/programs/keep_registry",
+  "guizo/programs/machines",
+  "guizo/programs/messages",
+  "guizo/programs/read_messages",
+]
+
+[[port]]
+name = "runtime"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/runtime/LICENSE"
+paths = ["guizo/stack/runtime"]
+changes = "Each file taken starts with a note of where it came from, and changes.patch has all that differs after it. UDP sockets, the macro select!, their tests, the example and the page are ours. The queue and the counts of the executor are a module of their own, ready, whose contracts and proofs are ours too. Nothing was translated: the origin is in the Rust dialect of Rattle."
+level = "PORTED"
+property = "Only the module ready has a proof: no turn that a task asked for is lost, the turns come in the order in which they were asked for, and no turn of a task that has ended is live again. That no wake is lost between threads is proved of a model that was written by hand, and not of the code. That the executor uses the module as it should, and all that the sockets and the clocks do, is tested and not proved. One of the 27 tests of the origin fails with the compiler of this project, since a panic ends the whole program."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/runtime/README.md", "guizo/measurements/async-run-51833456690.json"]
+used_by = []
+
+[[port]]
+name = "coilregex"
+origin = "coilregex"
+commit = "5699f986b129d503f6bdb610dc2fe2850ac99053"
+licence = "Apache-2.0"
+licence_file = "guizo/programs/coilregex/LICENSE"
+paths = ["guizo/programs/coilregex"]
+changes = "Each file taken starts with a note of where it came from, and has the bytes of the origin after it. The page is ours. Nothing was translated: the origin is written in Rattle too. Its command line program, its scripts and its other tests were not taken."
+level = "PORTED"
+property = "Regex::new takes the patterns of specs/Syntax.antt and no other text, and find gives the first match and its longest end, by specs/Meaning.antt. No function panics, and every one ends. That a pattern means there what it means to other programs is not in it."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/programs/coilregex/README.md", "guizo/measurements/programs-run-51729082800.json"]
+used_by = ["guizo/programs/print_matching_lines"]
+
+[[port]]
+name = "cargo_guizo"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/cargo/LICENSE"
+paths = ["guizo/cargo"]
+changes = "The command cargo rattle of Open Rattle and its tests, under the name cargo guizo. It finds the compiler and the library in an installation of Guizo, runs the functions marked with #[test] without Bazel, takes a folder that has no manifest, asks no package index that the user did not name, and says after a build, a test or a measurement that nothing was proved. take.py takes the files, notes in each what changed, and merges a later commit of the origin."
+level = "PORTED"
+property = "None. It is a program in Python that calls the compiler, and no proof is about it. Its own tests are the evidence, and what it runs are tests of other programs, which are not proofs either."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/cargo/README.md"]
+used_by = []
+
+[[port]]
+name = "no_panic"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/no-panic"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = []
+
+[[port]]
+name = "datetime"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/datetime"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = ["guizo/stack/ui-primitives"]
+
+[[port]]
+name = "json"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/json"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = ["guizo/stack/examples"]
+
+[[port]]
+name = "csv"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/csv"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = ["guizo/stack/examples"]
+
+[[port]]
+name = "toml"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/toml"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. A comment stands after each of three example addresses of the tests, because leak-scan asks for it. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = []
+
+[[port]]
+name = "compress"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/compress"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = ["guizo/stack/ws"]
+
+[[port]]
+name = "http"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/http"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved here. The origin proves its reader of a request head, src/head.rt, and that proof was not taken: a test compares the text that is compiled, src/read_head.rs, with that file. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = ["guizo/stack/ws"]
+
+[[port]]
+name = "http2"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/http2"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = []
+
+[[port]]
+name = "ws"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/ws"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc. It has a SHA-1, private to it, which only makes the answer that opens a connection, as RFC 6455 asks. That answer protects nothing, and SHA-1 must not be used for anything else."
+classification = "EXPERIMENTAL"
+cryptographic = true
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = []
+
+[[port]]
+name = "db"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/db"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = []
+
+[[port]]
+name = "ui"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/ui"]
+changes = "The folder src and the folder editor, which a test reads, were taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = ["guizo/stack/ui-charts", "guizo/stack/ui-primitives"]
+
+[[port]]
+name = "ui_primitives"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/ui-primitives"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = []
+
+[[port]]
+name = "ui_charts"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/ui-charts"]
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it: guizo/stack/take.py writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-25"
+compared = "2026-12-25"
+evidence = ["guizo/stack/README.md"]
+used_by = []

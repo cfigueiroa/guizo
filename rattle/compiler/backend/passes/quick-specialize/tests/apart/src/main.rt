@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml.
 
 //! Builds programs whose crates are compiled apart, into the folder that the argument names. `runs`
 //! says what each has to print. Parts that don't fit the crates give no executable.
@@ -15,7 +16,8 @@ use pool::Pool;
 use samples::{Numbers, USUAL};
 use specializer::{DEFAULT_FUEL, Policy};
 use specializer_programs::{Program, written};
-use specializing::{executable_for, link_parts};
+use specializing::executable_for;
+use steps::link_parts;
 
 /// For each amount of fuel, how many functions of `tests/programs` are compiled directly.
 const LEAST_DIRECT: [(u32, usize); 2] = [(DEFAULT_FUEL, 5700), (4, 5600)];

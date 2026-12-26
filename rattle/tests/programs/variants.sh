@@ -1,6 +1,9 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: tests by Sergey Romanov were added, of six contracts that have to refuse a wrong
+# body (see guizo/registry/policy.toml).
+# Modified by the Guizo project: correction untyped-theorems of guizo/registry/corrections.toml.
 
 # Checks that each broken variant fails for its own reason, and that a harmless edit beside it still proves.
 # Bazel can't run inside a test, so this runs the compiler's steps on a copy, as bazel/ would.
@@ -108,7 +111,7 @@ build_crate() {
         proving_step theorem $1 "${theorem_options[@]}" $source $contracts $(antt_files $1/specs --spec) $proofs
     else
         proving_step contracts $1 $source $contracts $(antt_files $1/specs --antt) $impls &&
-            proving_step theorem $1 $source $contracts --contracts "$out/$name.contracts" $proofs &&
+            proving_step theorem $1 $source $contracts --contracts "$out/$name.contracts" --then-typing $proofs &&
             proving_step typing $1 $(outputs contracts --contracts $(below $1)) "$out/$name.theorem"
     fi
 }
@@ -1158,6 +1161,27 @@ check_impl_trait() {
     fails impl_trait/game 'a false claim about a hidden impl' impl_trait/cards
 }
 
+check_contract_mutations() {
+    edit lending/lend/src/lib.rt 'weigh_any(V::view(&byte))' '0'
+    fails lending/lend 'weigh_as keeps its contract' weigh_as
+
+    edit lending/lend/src/lib.rt 'it.weigh()' '0'
+    fails lending/lend 'weigh_any keeps its contract' weigh_any
+
+    local sides=$'    let sides = {\n        let twin = shape.clone();\n        twin.sides()\n    };\n    sides'
+    edit shapes/shape/src/lib.rt "$sides" '    9'
+    fails shapes/shape 'twin_sides keeps its bound' twin_sides
+
+    edit shapes/shape/src/lib.rt 'maker.make(true).sides()' '9'
+    fails shapes/shape 'made_sides keeps its bound' made_sides
+
+    edit impl_trait/cards/src/lib.rt 'Card { rank }' 'Card { rank: 0 }'
+    fails impl_trait/cards 'worth keeps the rank' worth
+
+    edit impl_trait/cards/src/lib.rt 'left.score()' '0'
+    fails impl_trait/cards 'left_score keeps the value' left_score
+}
+
 cp -r $here "$work/original"
 step logic core "${logic[@]}"
 # These aren't sliced here, so this is also the test that the whole library links.
@@ -1187,7 +1211,7 @@ check_in_copy() {
     touch "$work/passed"
 }
 
-programs=${VARIANTS:-"quadratic vec counter promised guard endless dekker queue cat echo variable cp linux replace cancel later separate families shapes lending steps triples marks allowing local destructors set allocator chosen noting writers operations boxes macros hello pointers lent_fields any impl_trait keyed text tied asm_identity assuming importing"}
+programs=${VARIANTS:-"quadratic vec counter promised guard endless dekker queue cat echo variable cp linux replace cancel later separate families shapes lending steps triples marks allowing local destructors set allocator chosen noting writers operations boxes macros hello pointers lent_fields any impl_trait keyed text tied asm_identity assuming importing contract_mutations"}
 for program in $programs; do
     while (($(jobs -r | wc -l) >= 4)); do wait -n || true; done
     check_in_copy $program > "$work/$program.log" 2>&1 &

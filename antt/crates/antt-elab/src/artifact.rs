@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction 1452 of guizo/registry/corrections.toml, and the build id on macOS.
 
 //! A module's CHECKED ARTIFACT: its admitted kernel items in their binary form plus the
 //! elaborator's interface for its names, written after the module is elaborated and read by an
@@ -452,6 +453,7 @@ fn build_stamp() -> &'static (String, Option<String>) {
 /// a note inside the file ([`build_id_of`]). Read from the file the process was started from:
 /// `/proc/self/exe` opens that file even after a rebuild has put another at its path. `Err`: why
 /// there is none to read, and what to do about it.
+#[cfg(not(target_os = "macos"))]
 fn linker_build_id() -> Result<String, String> {
     let mut exe = std::fs::File::open("/proc/self/exe").map_err(|e| {
         format!("it cannot open its own executable to read the build id (/proc/self/exe: {e}). antt finds its executable through /proc, as on Linux: on a system without it there is no cache")
@@ -461,10 +463,55 @@ fn linker_build_id() -> Result<String, String> {
     })
 }
 
+/// The running executable's build id on macOS, in hex: the UUID that the linker writes
+/// into the executable's `LC_UUID` load command ([`uuid_among`]). Read from the image the loader
+/// mapped, so it is the one of the file the process was started from, even after a rebuild has put
+/// another at its path. `Err`: why there is none to read, and what to do about it.
+#[cfg(target_os = "macos")]
+fn linker_build_id() -> Result<String, String> {
+    let commands = antt_process_sys::own_load_commands().ok_or_else(|| {
+        "the loader gives no 64-bit Mach-O header for its executable, where antt reads the build id on macOS: there is no cache".to_string()
+    })?;
+    uuid_among(commands).ok_or_else(|| {
+        "its executable has no build id that antt can read, which is the UUID that Apple's linker writes into an LC_UUID load command. The linker writes one unless it is told -no_uuid: link without that flag".to_string()
+    })
+}
+
+/// The UUID of an `LC_UUID` command among the 64-bit Mach-O load commands `commands`, in hex;
+/// `None` when there is none, when it is all zeros, or when the commands do not hold together.
+/// Each command begins with its kind and its size, four little-endian bytes each; the size counts
+/// those eight bytes, and `LC_UUID`'s sixteen bytes follow them.
+#[cfg(any(target_os = "macos", test))]
+fn uuid_among(commands: &[u8]) -> Option<String> {
+    const LC_UUID: u32 = 0x1b;
+    let u32_at = |at: usize| {
+        Some(u32::from_le_bytes(
+            commands.get(at..at.checked_add(4)?)?.try_into().ok()?,
+        ))
+    };
+    let mut p = 0;
+    while p < commands.len() {
+        let (kind, size) = (u32_at(p)?, usize::try_from(u32_at(p + 4)?).ok()?);
+        let end = p
+            .checked_add(size)
+            .filter(|end| size >= 8 && *end <= commands.len())?;
+        if kind == LC_UUID {
+            let uuid = commands.get(p + 8..p + 24).filter(|_| size >= 24)?;
+            if uuid.iter().all(|b| *b == 0) {
+                return None;
+            }
+            return Some(uuid.iter().map(|b| format!("{b:02x}")).collect());
+        }
+        p = end;
+    }
+    None
+}
+
 /// The GNU build id of a 64-bit little-endian ELF file, in hex; `None` for any other file, for one
 /// linked without a build id, and for one whose headers do not hold together. It is the note
 /// named `GNU` of type 3 in a `PT_NOTE` segment. Three reads where the first such segment holds it:
 /// the file header, the table of program headers, the segment.
+#[cfg(any(not(target_os = "macos"), test))]
 fn build_id_of(file: &mut (impl std::io::Read + std::io::Seek)) -> Option<String> {
     use std::io::SeekFrom;
     let u16_at =
@@ -519,6 +566,7 @@ fn build_id_of(file: &mut (impl std::io::Read + std::io::Seek)) -> Option<String
 
 /// The build id among `notes`. Each note has the lengths of its name and its contents and its type, four bytes each,
 /// then the name and the contents, each followed by padding up to an offset that is a multiple of `to`.
+#[cfg(any(not(target_os = "macos"), test))]
 fn build_id_among(notes: &[u8], to: usize) -> Option<String> {
     const NT_GNU_BUILD_ID: usize = 3;
     let u32_at =
@@ -6198,7 +6246,7 @@ pub(crate) fn enter_tables(
         let whole = made(block, &blocks)?;
         blocks.push([whole.outside().into(), whole.into()]);
     }
-    let exports = made((String::new(), iface.takes, Vec::new()), &blocks)?.with_blocks(blocks);
+    let exports = made((String::new(), iface.takes?, Vec::new()), &blocks)?.with_blocks(blocks);
     table.table_made(&exports);
     Ok(if from_outside {
         // (of a block to which no `pub` row leads, not all was looked up)
@@ -6488,10 +6536,46 @@ mod header_tests {
         assert_eq!(read(b"#!/bin/sh\n".to_vec()), None);
     }
 
+    /// The build id on macOS is the UUID of the `LC_UUID` load command, wherever among
+    /// the commands it stands; commands that do not hold together, an all-zero UUID, or no such
+    /// command give none.
+    #[test]
+    fn a_build_id_is_read_from_an_lc_uuid_command_and_from_nothing_else() {
+        let command = |kind: u32, body: &[u8]| {
+            let mut c = kind.to_le_bytes().to_vec();
+            c.extend((8 + body.len() as u32).to_le_bytes());
+            c.extend(body);
+            c
+        };
+        let uuid: Vec<u8> = (1..=16).collect();
+        let hex = "0102030405060708090a0b0c0d0e0f10";
+        let lc_uuid = command(0x1b, &uuid);
+        // alone, and after another command
+        assert_eq!(uuid_among(&lc_uuid).as_deref(), Some(hex));
+        let mut after = command(0x19, &[0; 64]);
+        after.extend(&lc_uuid);
+        assert_eq!(uuid_among(&after).as_deref(), Some(hex));
+        // no commands, none of that kind, an all-zero UUID, one cut short
+        assert_eq!(uuid_among(&[]), None);
+        assert_eq!(uuid_among(&command(0x19, &[0; 16])), None);
+        assert_eq!(uuid_among(&command(0x1b, &[0; 16])), None);
+        assert_eq!(uuid_among(&command(0x1b, &uuid[..8])), None);
+        assert_eq!(uuid_among(&lc_uuid[..20]), None);
+        // a size under eight, or past the end, before the UUID: no further reading
+        let mut zero = command(0x19, &[]);
+        zero[4..8].copy_from_slice(&0u32.to_le_bytes());
+        zero.extend(&lc_uuid);
+        assert_eq!(uuid_among(&zero), None);
+        let mut long = command(0x19, &[]);
+        long[4..8].copy_from_slice(&u32::MAX.to_le_bytes());
+        long.extend(&lc_uuid);
+        assert_eq!(uuid_among(&long), None);
+    }
+
     /// The build's stamp joins a hash of the sources with the executable's build id, and
     /// the hash covers this crate and the workspace crates it depends on, as `build.rs` reads
     /// them off the manifests: a new one changes this list, to be renewed knowingly.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[test]
     fn the_build_stamp_names_sources_and_executable() {
         let (stamp, unidentified) = build_stamp();
@@ -6507,9 +6591,17 @@ mod header_tests {
             "{stamp}"
         );
         assert!(kernel_id().ends_with(stamp.as_str()));
+        // (on macOS the build id is read through antt-process-sys, so the crate depends on it there)
+        let sys = if cfg!(target_os = "macos") {
+            "antt-process-sys,"
+        } else {
+            ""
+        };
         assert_eq!(
             SOURCE_STAMP_CRATES,
-            "antt-appendvec,antt-bytes,antt-elab,antt-formats,antt-ide,antt-judge,antt-matches,antt-refiner,antt-tactics,antt-terms,antt-text,antt-tree,antt-values",
+            format!(
+                "antt-appendvec,antt-bytes,antt-elab,antt-formats,antt-ide,antt-judge,antt-matches,{sys}antt-refiner,antt-tactics,antt-terms,antt-text,antt-tree,antt-values"
+            ),
             "the crates build.rs hashed: this crate and its workspace dependencies, transitively, by the manifests"
         );
     }

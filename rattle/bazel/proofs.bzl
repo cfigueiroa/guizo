@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: corrections lossy-casts and untyped-theorems of guizo/registry/corrections.toml.
 
 """The actions that prove a crate, which run beside those that compile it.
 
@@ -92,6 +93,9 @@ def crate_words(ctx, library_below = []):
         words += ["--feature", "%s/%s" % (name, feature)]
     if not getattr(ctx.attr, "debug_assertions", True):
         words += ["--no-debug-assertions", name]
+    # With no proof, no proof says that the number of an `as` fits, so it keeps the low bits, as in Rust.
+    if not getattr(ctx.attr, "proved", True):
+        words += ["--lossy-casts", name]
     if getattr(ctx.attr, "crate_edition", ""):
         words += ["--edition", "%s/%s" % (name, ctx.attr.crate_edition)]
     for variable, value in getattr(ctx.attr, "crate_env", {}).items():
@@ -257,9 +261,11 @@ def prove_crate(ctx, interfaces, codegen_interfaces, is_shared):
 
         # A harness reads the contracts, so its verdict needs a theorem that has their records.
         if ctx.attr.keeps_tests:
-            linked = _run_crate_step(ctx, "theorem", interfaces, codegen_interfaces, direct + [contracts], options, passed + [passed_on, records] + proofs, extension = "linked-theorem")
+            linked = _run_crate_step(ctx, "theorem", interfaces, codegen_interfaces, direct + [contracts], options + ["--then-typing"], passed + [passed_on, records] + proofs, extension = "linked-theorem")
     else:
+        # The typing step follows.
         options += ["--sliced"] if ctx.attr.sliced else []
+        options += ["--then-typing"]
         untyped = _run_crate_step(ctx, "theorem", interfaces, codegen_interfaces, direct + [contracts], options, passed + [passed_on, records] + proofs)
         arguments = ctx.actions.args().add_all(below, before_each = "--contracts").add(untyped)
         arguments.add_all(["--sliced"] if ctx.attr.sliced else [])
