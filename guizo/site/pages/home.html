@@ -7,7 +7,7 @@ script: home.js copy.js demos.js
 <div class="poster">
 <h1>A false statement walks into two checkers</h1>
 <div class="lead">
-<p>Guizo is an independent fork of Rattle, a language close to Rust in which a program carries its own proof, checked down to the machine code.</p>
+<p>Guizo is an independent fork of Rattle, a language close to Rust in which a program carries its own proof, checked from the compiler’s intermediate form down to a model of the machine code.</p>
 <p>It takes the base as it was published, corrects its faults one at a time, and keeps the evidence for each one.</p>
 <div class="start">
 <fieldset class="ways"><legend>Set it up with</legend><label><input type="radio" name="start" value="agent" checked> <span>Agent</span></label><label><input type="radio" name="start" value="terminal"> <span>Terminal</span></label></fieldset>
@@ -150,7 +150,7 @@ script: home.js copy.js demos.js
 <h2 id="yours">Your turn</h2>
 <div>
 <p>The people who wrote a compiler wrote most of its tests too, and they did not think of what you will think of. So write 30 lines of ordinary Rust or more, that do something you like, on the page of the forge. There is nothing to install.</p>
-<p>Two compilers build it, <code>rustc</code> and Guizo, and both have to print the same. Guizo proves first that it is safe, with no work of yours. If it refuses your program, you found a fault, and that is worth as much.</p>
+<p>Two compilers build it, <code>rustc</code> and Guizo, and both have to print the same. Guizo proves first that it is safe, with no work of yours. The proof is about the program as its front end read it, and that part is trusted. If it refuses your program, you found a fault, and that is worth as much.</p>
 <p class="acts"><a class="act" href="{{forge}}/blob/main/guizo/everyday/README.md">Add your program</a> <a class="plain" href="programs/#everyday">See who did</a></p>
 </div>
 </section>
@@ -165,6 +165,7 @@ script: home.js copy.js demos.js
 <h2 id="limits">What does not</h2>
 <ul>
 <li><strong>No person has audited it.</strong> Do not rely on it for anyone’s safety. The base calls itself a research preview with known holes, and Guizo has every one that it has not corrected.</li>
+<li><strong>AI agents wrote it.</strong> Most of the text and code of the fork was written by them under the owner’s direction, and no second person reviews changes.</li>
 <li><strong>Known false statements can still pass.</strong> The base’s own record lists the ways, and {{open_ways:words}} of them are open here too.</li>
 <li><strong>It is an early build.</strong> The one that you can install is {{version}}, with {{corrections_in_it}}, and anything may change before a first release.</li>
 <li><strong>Programs run on Linux on x86-64.</strong> The proofs end at a model of that machine and its kernel. The match with real ones is tested and not proved.</li>

@@ -83,6 +83,7 @@ said = [{ page = "guizo/docs/STATUS.md", words = "By upstream's record, {words} 
 id = "open_ways"
 name = "ways to a false statement that are open here"
 counts = "open ways"
+said = [{ page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "{Words} ways to a false statement that upstream's record lists are open here" }]
 
 # What differs from upstream
 
@@ -183,7 +184,7 @@ must = 0
 [[figure]]
 name = "programs of the fork that have a proof"
 files = ["guizo/programs/*/src/main.rt", "guizo/examples/*/src/main.rt"]
-said = [{ page = "guizo/docs/SECURITY_PROPERTIES.md", words = "{Words} programs have a proof" }]
+said = [{ page = "guizo/docs/SECURITY_PROPERTIES.md", words = "{Words} programs have a proof" }, { page = "guizo/docs/VERIFICATION.md", words = "{Words} programs have a proof" }]
 
 [[figure]]
 id = "paths_compared"
@@ -331,13 +332,24 @@ said = [{ page = "guizo/docs/TESTING.md", words = "In the compiler of the base {
 
 [[figure]]
 id = "outside_faults_here"
-name = "those that show in the published compiler"
+name = "those that showed in the build that was asked"
 newest = "outside-tests"
 at = "cases.faults.found.shows_here"
 said = [
-    { page = "guizo/docs/TESTING.md", words = "In the one that Guizo publishes {n} show" },
-    { page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "{n} show in the compiler that Guizo publishes" },
-    { page = "guizo/docs/GUARANTEES.md", words = "{n} show in the compiler that Guizo publishes" },
+    { page = "guizo/docs/TESTING.md", words = "In the build that was asked {n} show" },
+    { page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "{n} showed in the build that was asked" },
+    { page = "guizo/docs/GUARANTEES.md", words = "{n} showed in the build that was asked" },
+]
+
+[[figure]]
+id = "outside_faults_version"
+name = "the build that was asked about the documented faults"
+newest = "outside-tests"
+at = "cases.faults.facts.version"
+said = [
+    { page = "guizo/docs/TESTING.md", words = "The build that was asked is `{version}`" },
+    { page = "guizo/docs/KNOWN_LIMITATIONS.md", words = "showed in the build that was asked, `{version}`" },
+    { page = "guizo/docs/GUARANTEES.md", words = "showed in the build that was asked, `{version}`" },
 ]
 
 [[figure]]
