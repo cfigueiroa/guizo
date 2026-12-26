@@ -118,7 +118,7 @@ Later that day [run 51763445580](https://github.com/cfigueiroa/guizo/actions/run
 
 [Run 51919169767](https://github.com/cfigueiroa/guizo/actions/runs/51919169767) asked for the compiler with all 71 ([raw data](../measurements/compiler-correction-run-51919169767.json)). Bazel tests 32 of them: the 30, the one of a malformed `#[inline]`, and the one that lets a program start another. All 54 targets pass with that compiler, and with that of the base each of the 32 shows its own fault. This compiler has 112,113,856 bytes.
 
-[Run 51973514760](https://github.com/cfigueiroa/guizo/actions/runs/51973514760) asked for the compiler whose logic has the sockets of [record 0013](DECISIONS/0013-sockets-of-virtual-machines.md) too ([raw data](../measurements/compiler-correction-run-51973514760.json)). The same 54 targets pass with it, and the same 32 faults show with that of the base.
+[Run 52006722685](https://github.com/cfigueiroa/guizo/actions/runs/52006722685) asked for the compiler with all 75, whose logic has the sockets of [record 0013](DECISIONS/0013-sockets-of-virtual-machines.md) too ([raw data](../measurements/compiler-correction-run-52006722685.json)). Bazel tests 36 of them. All 58 targets pass with that compiler, and with that of the base each of the 36 shows its own fault. This compiler has 112,144,304 bytes.
 
 Until that day the script had one correction, that of upstream's item 21. Its half `without` built a compiler too, and its half `with` ran the proof of the crate that the correction changes.
 

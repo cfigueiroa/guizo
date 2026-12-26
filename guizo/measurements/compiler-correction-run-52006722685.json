@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "what": "the compiler with all 71 corrections, and with sockets of virtual machines in the logic of the system calls",
+ "what": "the compiler with all 75 corrections, and with sockets of virtual machines in the logic of the system calls",
  "label": "MEASURED",
  "run": {
-  "databaseId": 51973514760,
-  "url": "https://github.com/cfigueiroa/guizo/actions/runs/51973514760",
-  "headSha": "5bef77849f5e7fd2efb6e6a6075a4b7e94575606",
+  "databaseId": 52006722685,
+  "url": "https://github.com/cfigueiroa/guizo/actions/runs/52006722685",
+  "headSha": "dd2ac805e153de160f1842302bfa397237807142",
   "headBranch": "guizo/vsock-sockets",
   "event": "workflow_dispatch",
-  "createdAt": "2026-12-26T16:12:59Z",
+  "createdAt": "2026-12-26T20:49:41Z",
   "conclusion": "success",
   "workflowName": "compiler-correction"
  },
@@ -25,31 +25,31 @@
  "compiler": {
   "what": "the one that the half `with` built, from the sources of the commit",
   "artifact": "compiler-correction-with",
-  "bytes": 112113856,
-  "sha256": "5fc1b631c50a249efcefb0e4432303d6e9ee3e7f9a1b4eeac29c830a603393ce"
+  "bytes": 112144304,
+  "sha256": "d01ee5a7182f1f50bb69c8b7f5c49f25c5d9a35e7307ae6a2d1e7bf25cf949ea"
  },
- "corrections": 32,
- "targets": 54,
+ "corrections": 36,
+ "targets": 58,
  "halves": [
   {
    "half": "control",
    "sources": "those of the base",
    "job": {
-    "url": "https://github.com/cfigueiroa/guizo/actions/runs/51973514760/job/160693577604",
-    "started": "2026-12-26T16:13:03Z",
-    "ended": "2026-12-26T16:52:56Z",
+    "url": "https://github.com/cfigueiroa/guizo/actions/runs/52006722685/job/160799945289",
+    "started": "2026-12-26T20:51:25Z",
+    "ended": "2026-12-26T21:37:18Z",
     "conclusion": "success"
    },
    "machine": {
     "kind": "hosted runner, a virtual machine on shared hardware",
-    "kernel": "Linux 7.0.0-1018-aws",
+    "kernel": "Linux 7.0.0-1020-azure",
     "system": "Ubuntu 24.04.5 LTS",
-    "processor": "Intel(R) Xeon(R) 6975P-C",
+    "processor": "AMD EPYC 9V45 96-Core Processor",
     "logical_processors": 4,
     "avx2": true,
-    "memory": "15.3 GiB",
+    "memory": "15.6 GiB",
     "swap": "3.0 GiB before the preparation",
-    "free_disk": "88G before the preparation",
+    "free_disk": "84G before the preparation",
     "preparation": "guizo/ci/prepare-runner.sh 24",
     "ceiling": "13G of memory for the build and the tests"
    },
@@ -66,85 +66,85 @@
    "stages": [
     {
      "stage": "stage0",
-     "seconds": 367,
-     "least_memory_available_kb": 9255612
+     "seconds": 368,
+     "least_memory_available_kb": 9636596
     },
     {
      "stage": "stage1",
      "seconds": 7,
-     "least_memory_available_kb": 14737620
+     "least_memory_available_kb": 15080752
     },
     {
      "stage": "stage2",
-     "seconds": 1077,
-     "least_memory_available_kb": 6269860
+     "seconds": 987,
+     "least_memory_available_kb": 8957140
     },
     {
      "stage": "stage3",
-     "seconds": 410,
-     "least_memory_available_kb": 14621940
+     "seconds": 339,
+     "least_memory_available_kb": 14928100
     },
     {
      "stage": "stage4",
-     "seconds": 232,
-     "least_memory_available_kb": 14307312
+     "seconds": 204,
+     "least_memory_available_kb": 14621296
     },
     {
      "stage": "stage5",
-     "seconds": 151,
-     "least_memory_available_kb": 14298876
+     "seconds": 141,
+     "least_memory_available_kb": 14581488
     }
    ],
    "stages_4_and_5": "equal",
    "steps": [
     {
      "step": "build",
-     "seconds": 2244,
+     "seconds": 2046,
      "exit_status": 0
     }
    ]
   },
   {
    "half": "without",
-   "sources": "those of the base, with the 177 files of the commit that stand in a folder named tests and differ",
+   "sources": "those of the base, with the 200 files of the commit that stand in a folder named tests and differ",
    "job": {
-    "url": "https://github.com/cfigueiroa/guizo/actions/runs/51973514760/job/160693577265",
-    "started": "2026-12-26T16:13:03Z",
-    "ended": "2026-12-26T16:39:05Z",
+    "url": "https://github.com/cfigueiroa/guizo/actions/runs/52006722685/job/160799945488",
+    "started": "2026-12-26T20:51:26Z",
+    "ended": "2026-12-26T21:10:11Z",
     "conclusion": "success"
    },
    "machine": {
     "kind": "hosted runner, a virtual machine on shared hardware",
-    "kernel": "Linux 7.0.0-1020-azure",
+    "kernel": "Linux 7.0.0-1018-aws",
     "system": "Ubuntu 24.04.5 LTS",
-    "processor": "AMD EPYC 7763 64-Core Processor",
+    "processor": "Intel(R) Xeon(R) 6975P-C",
     "logical_processors": 4,
     "avx2": true,
-    "memory": "15.6 GiB",
+    "memory": "15.3 GiB",
     "swap": "3.0 GiB before the preparation",
-    "free_disk": "84G before the preparation",
+    "free_disk": "88G before the preparation",
     "preparation": "guizo/ci/prepare-runner.sh 24",
     "ceiling": "13G of memory for the build and the tests"
    },
    "git_objects": {
-    "rattle": "85ad18ddf3af8e668aad23dbdbe97ab3d8e97acc",
+    "rattle": "b53af8cc29b8a6f45691ebea2fe05599a0a78891",
     "antt": "622e065c08bc3f4300aabff45c91902fb0d28b38",
     "x86-model": "ca1080aea66ff4a43dda093c83d6b48c7a045473"
    },
    "steps": [
     {
      "step": "plan",
-     "seconds": 18,
+     "seconds": 16,
      "exit_status": 0,
-     "least_memory_available_kb": 14627968,
+     "least_memory_available_kb": 14372004,
      "most_swap_in_use_kb": 0
     },
     {
      "step": "test",
-     "seconds": 1392,
+     "seconds": 990,
      "exit_status": 1,
-     "least_memory_available_kb": 6161652,
-     "most_swap_in_use_kb": 80
+     "least_memory_available_kb": 5670624,
+     "most_swap_in_use_kb": 20
     }
    ],
    "corrections": [
@@ -425,19 +425,52 @@
       "//tests/ffi/failed_start:failed_start_test": "not built"
      },
      "problems": []
+    },
+    {
+     "id": "older-editions",
+     "commit": "2d78dbe4df526e8a3afd263f8e431fecbdb0101c",
+     "tests": {
+      "//tests/dialect/edition_2018:edition_2018_test": "not built",
+      "//tests/dialect/edition_2021:edition_2021_test": "not built"
+     },
+     "problems": []
+    },
+    {
+     "id": "logarithm-messages",
+     "commit": "079a6dd57d4cd7b73c45e5ad6e48847dd5f28dfe",
+     "tests": {
+      "//tests/dialect/messages:messages_test": "FAILED"
+     },
+     "problems": []
+    },
+    {
+     "id": "passed-over-impls",
+     "commit": "4109197976affb478d4224a169b65f094b3d1d7a",
+     "tests": {
+      "//compiler/typeck/tests:cases_test": "FAILED"
+     },
+     "problems": []
+    },
+    {
+     "id": "261",
+     "commit": "8818876a94fc3c425031c0eeb5ae9c3ca3d35b42",
+     "tests": {
+      "//compiler/syntax/tests:syntax_tests_run": "FAILED"
+     },
+     "problems": []
     }
    ],
    "test_result": [
-    "Executed 41 out of 54 tests: 5 tests pass, 13 fail to build, and 36 fail locally."
+    "Executed 43 out of 58 tests: 5 tests pass, 15 fail to build, and 38 fail locally."
    ]
   },
   {
    "half": "with",
    "sources": "those of the commit, which has every correction",
    "job": {
-    "url": "https://github.com/cfigueiroa/guizo/actions/runs/51973514760/job/160693577624",
-    "started": "2026-12-26T16:13:02Z",
-    "ended": "2026-12-26T17:44:50Z",
+    "url": "https://github.com/cfigueiroa/guizo/actions/runs/52006722685/job/160799945512",
+    "started": "2026-12-26T20:51:25Z",
+    "ended": "2026-12-26T22:24:50Z",
     "conclusion": "success"
    },
    "machine": {
@@ -454,67 +487,67 @@
     "ceiling": "13G of memory for the build and the tests"
    },
    "git_objects": {
-    "rattle": "065780757b5327f22b06698eac78911df5f8f288",
-    "antt": "ed415533d45f75e631d6870186c9d575e12de0d1",
+    "rattle": "e9dc9246416f7516b7a5ae9d153aa8e9db97cf3e",
+    "antt": "a0f8baf4e9da4f2a29ab1c2f4f89c62a26cbf4e0",
     "x86-model": "ca1080aea66ff4a43dda093c83d6b48c7a045473"
    },
    "compiler": {
-    "bytes": 112113856,
-    "sha256": "5fc1b631c50a249efcefb0e4432303d6e9ee3e7f9a1b4eeac29c830a603393ce",
+    "bytes": 112144304,
+    "sha256": "d01ee5a7182f1f50bb69c8b7f5c49f25c5d9a35e7307ae6a2d1e7bf25cf949ea",
     "is_the_given_one": false
    },
    "stages": [
     {
      "stage": "stage0",
-     "seconds": 474,
-     "least_memory_available_kb": 9427188
+     "seconds": 472,
+     "least_memory_available_kb": 9708688
     },
     {
      "stage": "stage1",
-     "seconds": 9,
-     "least_memory_available_kb": 15125576
+     "seconds": 10,
+     "least_memory_available_kb": 15068236
     },
     {
      "stage": "stage2",
-     "seconds": 1755,
-     "least_memory_available_kb": 8028948
+     "seconds": 1765,
+     "least_memory_available_kb": 7031728
     },
     {
      "stage": "stage3",
-     "seconds": 1222,
-     "least_memory_available_kb": 14930696
+     "seconds": 1243,
+     "least_memory_available_kb": 14904364
     },
     {
      "stage": "stage4",
-     "seconds": 338,
-     "least_memory_available_kb": 14513184
+     "seconds": 342,
+     "least_memory_available_kb": 14517148
     },
     {
      "stage": "stage5",
-     "seconds": 208,
-     "least_memory_available_kb": 14540368
+     "seconds": 213,
+     "least_memory_available_kb": 14542444
     }
    ],
    "stages_4_and_5": "equal",
    "steps": [
     {
      "step": "build",
-     "seconds": 4008,
+     "seconds": 4046,
      "exit_status": 0
     },
     {
      "step": "plan",
-     "seconds": 18,
+     "seconds": 20,
      "exit_status": 0,
-     "least_memory_available_kb": 14621536,
+     "least_memory_available_kb": 14768228,
      "most_swap_in_use_kb": 0
     },
     {
      "step": "test",
-     "seconds": 1384,
+     "seconds": 1440,
      "exit_status": 0,
-     "least_memory_available_kb": 5899880,
-     "most_swap_in_use_kb": 379488
+     "least_memory_available_kb": 5991072,
+     "most_swap_in_use_kb": 61564
     }
    ],
    "corrections": [
@@ -795,10 +828,43 @@
       "//tests/ffi/failed_start:failed_start_test": "PASSED"
      },
      "problems": []
+    },
+    {
+     "id": "older-editions",
+     "commit": "2d78dbe4df526e8a3afd263f8e431fecbdb0101c",
+     "tests": {
+      "//tests/dialect/edition_2018:edition_2018_test": "PASSED",
+      "//tests/dialect/edition_2021:edition_2021_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "logarithm-messages",
+     "commit": "079a6dd57d4cd7b73c45e5ad6e48847dd5f28dfe",
+     "tests": {
+      "//tests/dialect/messages:messages_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "passed-over-impls",
+     "commit": "4109197976affb478d4224a169b65f094b3d1d7a",
+     "tests": {
+      "//compiler/typeck/tests:cases_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "261",
+     "commit": "8818876a94fc3c425031c0eeb5ae9c3ca3d35b42",
+     "tests": {
+      "//compiler/syntax/tests:syntax_tests_run": "PASSED"
+     },
+     "problems": []
     }
    ],
    "test_result": [
-    "Executed 54 out of 54 tests: 54 tests pass."
+    "Executed 58 out of 58 tests: 58 tests pass."
    ]
   }
  ]
