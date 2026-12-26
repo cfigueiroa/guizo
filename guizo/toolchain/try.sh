@@ -211,6 +211,20 @@ END
   answers own-axiom-named 750 0 run --proved --axiom Prim.Axiom.lem "$work/classical"
 fi
 
+# A program that starts another one works, and nothing is said to be proved of it.
+cat > "$work/starts.rt" << 'END'
+use std::process::Command;
+
+fn main() {
+    let ended = Command::new("sh").args(["-c", "echo from the child; exit 3"]).output().expect("sh starts");
+    print!("{}", String::from_utf8_lossy(&ended.stdout));
+    println!("{:?}", ended.status.code());
+}
+END
+answers run-command $'from the child\nSome(3)' 0 run "$work/starts.rt"
+refused prove-command '`Command` starts another program, which no proof covers yet' prove -o "$work/starts" "$work/starts.rt"
+[ ! -e "$work/starts" ] || fail "a program that starts another one was refused, and was written"
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures thing(s) went wrong:"
   cat "$out/failures.txt"

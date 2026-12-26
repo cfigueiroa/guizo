@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: pull request 269, by 404khai, in antt-project.json beside this file.
 
 load("//bazel:antt.bzl", "antt_library")
 

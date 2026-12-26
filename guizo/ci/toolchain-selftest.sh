@@ -47,7 +47,7 @@ printf '%s\n' verdict --crate-name @NAME@ --output @OUT@.verdict --threads 12 --
 
 # The stand-in for the compiler. `wrong` in the toolchain names what it does wrong, and `calls` gets a
 # line with the words of each call. A program that it makes splits a price if its source does, gives the
-# change of `guizo new` if it does that, and says hello if not. It loses the cents that are left when the
+# change of `guizo new` if it does that, says what a child would if it starts one, and says hello if not. It loses the cents that are left when the
 # source has the mistake of mistake.diff.
 cat > "$home/bin/rattle" << 'EOF'
 #!/usr/bin/env bash
@@ -88,6 +88,8 @@ done
 END
     elif grep -q 'fn change' "$1"; then
       echo 'echo 750'
+    elif grep -qF 'Command::new' "$1"; then
+      if [ "$wrong" = starts-nothing ]; then echo 'echo None'; else printf '%s\n' 'echo from the child' 'echo "Some(3)"'; fi
     else
       echo 'echo hello'
     fi
@@ -131,6 +133,10 @@ case $1 in
     goal overflow_sub-result, line 6 : args.price ≤ args.paid'
       ! grep -qF 'change(1250, 1000)' "$word" || refuse 1 'error: `main` has goals that its tactic does not prove
     goal println!change-requires, line 14 : ⟦price ≤ paid⟧'
+    fi
+    if grep -qF 'Command::new' "$word" && [ "$wrong" != proves-a-command ]; then
+      refuse 1 'error: a call that no proof covers
+    `Command` starts another program, which no proof covers yet, so only `rattle build --unproved` can build it'
     fi
     if grep -qF 'let left = 0;' "$word" && [ "$only" != numbers ]; then
       case $wrong in
@@ -369,6 +375,8 @@ tried checks-nothing '/careless must end with a refusal'
 tried takes-an-axiom '/classical must end with a refusal'
 tried passes-no-test 'the test of the new program did not pass'
 tried passes-each-test 'a test that asks for the wrong change must not pass'
+tried starts-nothing "must print 'from the child"
+tried proves-a-command '/starts.rt must end with a refusal'
 
 # with_page WHAT SCRIPT TEXT: the page after that change by sed has commands that do not work, so try.sh
 # must fail and say the text.

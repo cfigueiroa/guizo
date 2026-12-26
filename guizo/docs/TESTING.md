@@ -136,6 +136,16 @@ The third run, [run 51362889221](https://github.com/cfigueiroa/guizo/actions/run
 
 A later run, [run 51413503744](https://github.com/cfigueiroa/guizo/actions/runs/51413503744) of that evening, had only the half `with` too, on the branch with the nineteen corrections (MEASURED, one run, [raw data](../measurements/compiler-correction-run-51413503744.json)). Stages 4 and 5 came out equal, and the compiler passed the test and the proof. On 2026-12-24 [run 51471456184](https://github.com/cfigueiroa/guizo/actions/runs/51471456184) built it again from `main`, on another machine, and it came out the same, byte for byte (MEASURED, [raw data](../measurements/compiler-correction-run-51471456184.json)).
 
+## What runs when the check of a download changes
+
+The workflow `recheck` tests the scripts of `rattle/bootstrap/recheck`, which check a program again without the compiler that made it ([record 0012](DECISIONS/0012-check-a-downloaded-program.md)). It asks for three things:
+
+- `recheck_test.sh`: `recheck.sh` refuses a proof with other specs, also when a command fails, and shows only plain text.
+- `verify_faults.py`: `verify.sh` never says `VERIFIED` after one of its commands failed. It makes each command fail once before it did anything and once after, gives wrong answers with the exit status 0, and puts false commands and messages around the check.
+- The tests of `pack`, the tool that cuts a proof down, which are about the names of the files that it writes.
+
+Stand-ins take the place of AnTT, so none of this says anything of a proof. `verify_test.sh`, in the same folder, does it with a real proof and with false ones. It needs the compiler to make them, and nobody has run it here yet.
+
 ## What runs when the example changes
 
 The workflow `installments` takes the same compiler, checks its checksum in the same way, and runs `guizo/ci/installments.sh` over [the program of this project](../examples/installments/README.md). The script asks for four things:
