@@ -29,7 +29,7 @@ commit_email_domains = ["users.noreply.github.com"]
 # a merge commit itself.
 commit_addresses = ["noreply@github.com"]  # leakscan:allow email
 # Commits that may keep the address they have, each by its whole hash. Their authors published them on
-# Rattle with that address before this project invited them, and the invitation, whose issue is named here,
+# Rattle, or in a fork of it, with that address before this project invited them, and the invitation, whose issue is named here,
 # says that the address stays visible. Nothing else is excused, and no address is written down.
 commits_public_before = [
   "87950e26ef1df70e58dd414fc2330f3b0ca6d1ba",  # issue 161
@@ -61,6 +61,10 @@ commits_public_before = [
   "02b5f49b0478db8c8b7af5e302f1f1088a234700",  # issue 194
   "5fe3759089c6a93b02bd53123575278f04203f1a",  # issue 257
   "9a02f4c030f33c6001ff2f9f5068cf5b2e1d6b74",  # issue 262
+  "75d94d1977c511827bf56367261160aa245ea9a4",  # issue 284
+  "0dfe3786ba8c4f075a53c5ff00079673bf39d23d",  # issue 285
+  "3a2678f5730b4f47667a7727f1c43ff7457c857b",  # issue 286
+  "df172ad61dc661ff371387491f532bde2cd371ae",  # issue 287
 ]
 
 [[divergence]]

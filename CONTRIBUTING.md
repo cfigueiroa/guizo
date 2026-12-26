@@ -86,7 +86,7 @@ Upstream accepts no contributions. Do not send it pull requests or issues on beh
 2. Every fact you add carries a [label](guizo/docs/PROJECT_CHARTER.md#how-facts-are-labelled) and a source. A number without a command and a machine is not a measurement.
 3. A fix comes with a test that fails without it.
 4. Nothing is weakened to pass: no removed test, no relaxed specification, no new axiom without a decision record.
-5. No secrets, no personal data, no paths or names of your own machine. That holds for the commits too: author and committer carry an address of a domain the policy allows, which today means a noreply address of the forge. A pushed address cannot be taken back. The one exception is a commit that its author published on Rattle before we invited them: the policy lists it by its hash, and the invitation says that the address stays visible.
+5. No secrets, no personal data, no paths or names of your own machine. That holds for the commits too: author and committer carry an address of a domain the policy allows, which today means a noreply address of the forge. A pushed address cannot be taken back. The one exception is a commit that its author published on Rattle, or in a fork of it, before we invited them: the policy lists it by its hash, and the invitation says that the address stays visible.
 
 ## Licence of contributions
 
