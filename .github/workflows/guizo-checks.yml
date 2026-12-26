@@ -37,7 +37,7 @@ jobs:
       # These run also after a step that failed: whoever sends a change learns of all that is wrong at once.
       - name: Tests of the summary of AnTT's benchmarks
         if: ${{ !cancelled() }}
-        run: python3 -m unittest discover -s antt/bench/cross -v
+        run: python3 -B -m unittest discover -s antt/bench/cross -v
       - name: Upstream registry
         if: ${{ !cancelled() }}
         run: python3 guizo/tools/run.py registry-check
