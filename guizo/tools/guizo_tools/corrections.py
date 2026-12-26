@@ -252,11 +252,11 @@ def check(root: Path, corrections: list[Correction], reasons: dict[str, str], ba
     """
     errors: list[str] = []
     known = {it.id for it in corrections}
+    history = set(_git(root, "rev-list", "HEAD").decode("ascii").split())
     for path, reason in reasons.items():
         errors += [f"{path}: the registry has no correction {it}" for it in named_in(reason) if it not in known]
     for it in corrections:
-        inside = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", it.commit, "HEAD"], capture_output=True)
-        if inside.returncode != 0:
+        if it.commit not in history:
             errors.append(f"{it.id}: the commit {it.commit} is not in the history")
             continue
         files = files_of(root, it.commit)

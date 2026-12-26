@@ -249,18 +249,36 @@ def run(root: Path, policy: Policy, head: str | None) -> list[str]:
     if resolved != policy.base_commit:
         return [f"the tag {policy.base_tag} points at {resolved}, the policy says {policy.base_commit}"]
 
-    def base_text(path: str) -> str:
-        return _git(root, "show", f"{policy.base_commit}:{path}")
+    # One git answers for every file. A git for each file is some five hundred processes, which a busy machine feels.
+    with subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as git:
+        read: dict[str, bytes | None] = {}
 
-    def head_text(path: str) -> str:
-        if head:
-            return _git(root, "show", f"{head}:{path}")
-        return (root / path).read_text(encoding="utf-8", errors="replace")
+        def blob(commit: str, path: str) -> bytes | None:
+            """The bytes of a file in a commit, or nothing where git does not have it."""
+            name = f"{commit}:{path}"
+            if name not in read:
+                git.stdin.write(name.encode("utf-8") + b"\n")
+                git.stdin.flush()
+                answer = git.stdout.readline().split()
+                if len(answer) == 3 and answer[1] == b"blob" and answer[2].isdigit():
+                    read[name] = git.stdout.read(int(answer[2]))
+                    git.stdout.read(1)
+                elif answer and answer[-1] == b"missing":
+                    read[name] = None
+                else:
+                    raise RuntimeError(f"git cat-file: {name}: {b' '.join(answer).decode('utf-8', 'replace')[:300]}")
+            return read[name]
 
-    def existed_at_base(path: str) -> bool:
-        done = subprocess.run(
-            ["git", "-C", str(root), "cat-file", "-e", f"{policy.base_commit}:{path}"], capture_output=True, check=False
-        )
-        return done.returncode == 0
+        def text(commit: str, path: str) -> str:
+            found = blob(commit, path)
+            if found is None:
+                raise RuntimeError(f"git has no {commit}:{path}")
+            return found.decode("utf-8", "replace")
 
-    return check(policy, git_changes(root, policy.base_commit, head), base_text, head_text, existed_at_base)
+        def head_text(path: str) -> str:
+            return text(head, path) if head else (root / path).read_text(encoding="utf-8", errors="replace")
+
+        problems = check(policy, git_changes(root, policy.base_commit, head), lambda path: text(policy.base_commit, path),
+                         head_text, lambda path: blob(policy.base_commit, path) is not None)
+        git.stdin.close()
+    return problems

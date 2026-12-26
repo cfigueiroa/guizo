@@ -168,6 +168,26 @@ Two tests of the base no longer met what they ask about, so they were changed to
 | `rattle/tests/errors/dialect/waiting_constants.rs` | It asks what the compiler says of constants that wait for the type of a function. With the correction `names-in-constants` the name of a function no longer makes one wait, so the constants take a pointer to the function. | AlxcBTW, in [the Rattle Foundation's repository](https://github.com/rattle-foundation/rattle/commit/96730b3a1df595fe0482b06fdfac9b9c995bc80b) |
 | `antt/crates/antt-elab/src/tests/modules.rs` | It asks for a term too deep for the stack that is left. One of 8,000 calls found room once the corrections had changed the size of some frames, and it asks one of 12,000 now. | Bayram Eker, in [Open Rattle](https://github.com/openrattleorg/rattle/commit/33187e45788bed55a963420916a22c3daad84057) |
 
+### The check of a program that was downloaded
+
+Three commits of [rattlelang/rattle](https://github.com/rattlelang/rattle), all by Rishi Jindal, let a person check a program and its proof without the compiler that made them. They were taken by [record 0012](DECISIONS/0012-check-a-downloaded-program.md), each as a commit of its own. All files are in `rattle/bootstrap/recheck`.
+
+| Commit there | Files | What it does |
+|---|---|---|
+| [`eb7b1d693`](https://github.com/rattlelang/rattle/commit/eb7b1d6930d766c59d5d03c401fbb6a3e289d3e5) | `recheck.sh`; added: `recheck_test.sh` | Corrects two defects of the base. A proof's file could write terminal codes into an error message, and two lists that failed to be made counted as equal. |
+| [`71189c351`](https://github.com/rattlelang/rattle/commit/71189c3518c93bce156b07ca36a21f1807dd1fdd) | `recheck.sh`, `README.md`, `recheck_test.sh`; added: `pack/` | With `--pack=FOLDER`, `recheck.sh` cuts the caches down to what the check of one program needs. |
+| [`3f475134d`](https://github.com/rattlelang/rattle/commit/3f475134dd99b3718d1fd017b50cc9f86ccdce8e) | `README.md`; added: `DOWNLOADS.md`, `verify.sh`, `written.sh`, `verify_faults.py`, `verify_test.sh` | `verify.sh` checks a program against a promise that the reader chooses, and compares it byte for byte with the one that was proved. |
+
+The fork changed this in them:
+
+| File | What the fork changed | Why |
+|---|---|---|
+| `pack/src/main.rs` | A module gets a file with its own name only if `verify.sh` takes that name, and otherwise a numbered one. No file is written over. Two tests were added. | `pack` took the name of a module in the folder `long` from the text of its file, which nobody trusts, and made a path of it. So such a file could have a part written outside the new folder, under a name that ends in `.oantt`. |
+| `recheck.sh` | With `--pack` and a folder that exists it ends at once. A test was added to `recheck_test.sh`. | It said so only at the end, after all the work. |
+| `DOWNLOADS.md` | The section `In Guizo` was added. | Some of the page is about the other repository. |
+
+Known and left as it is: `verify.sh` refuses two kernels on a Mac, though `antt-core` of the fork has both there. `verify_test.sh` names the program `sha256sum`, which the fork has not taken, and it needs a real proof, so no workflow runs it.
+
 ## Upstream's documents that do not hold in the fork
 
 Upstream's documents stay as they are ([0006](DECISIONS/0006-upstream-corrections.md), item 5). Where a divergence makes one of them wrong, this table says so.

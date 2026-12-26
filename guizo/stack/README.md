@@ -28,7 +28,7 @@ Each crate was built from one source with two compilers, the published one of th
 
 These are the results of [run 51841229286](https://github.com/cfigueiroa/guizo/actions/runs/51841229286) on 2026-12-25, with Guizo v0.1.0-alpha.4 and `rustc` 1.99.0-nightly of 2026-08-14 (MEASURED). No test failed with either. The names are those of the commits that touched the `src` folder of each library, as the history of the origin has them, without its bots.
 
-The 11 tests of `ui` that only `rustc` runs carry a condition of the origin, `#[cfg(panic = "unwind")]`, which leaves them out of a build with Rattle. Seven start another program, which the library of Guizo can't do yet. Three make a link to a folder, and one tests a helper of the others. No other test ends in another way, or exists in one build only.
+The 11 tests of `ui` that only `rustc` runs carry a condition of the origin, `#[cfg(panic = "unwind")]`, which leaves them out of a build with Rattle. Seven start another program, which the library of Guizo could not do before `v0.1.0-alpha.6`. Three make a link to a folder, and one tests a helper of the others. No other test ends in another way, or exists in one build only.
 
 ## Using them
 
@@ -52,10 +52,10 @@ None of the thirteen that came in has a cipher or random numbers of its own, and
 | Crate | Why it is not here |
 |---|---|
 | `image` | All of its 42 tests pass. Its JPEG part says that it follows the code of libjpeg step by step, and names no licence of libjpeg. A person has to look at that first. |
-| `ui-state` | The library builds, and its tests do not: [a function is no `Any`](missing/function_as_any.rs). They meet that error each time that they give a function as a component, which is how the library is used. |
+| `ui-state` | Its tests give functions as components, and need the type of a function to be `Any`. That came with `v0.1.0-alpha.6`, and nobody has tried the library again since. |
 | `ui-web`, `ui-desktop` | They use `ui-state`. |
-| `ui-terminal`, `bindgen`, `lsp` | [No `std::process::Command`](missing/process.rs). |
-| `jobs`, `docs`, `server` | The libraries build. Some of their tests start a program, so none of their tests build. |
+| `ui-terminal`, `bindgen`, `lsp` | They start other programs. `std::process::Command` came with `v0.1.0-alpha.6`, and nobody has tried them again since. |
+| `jobs`, `docs`, `server` | The libraries build. Some of their tests start a program, so none of their tests built before `v0.1.0-alpha.6`. Nobody has tried them again since. |
 | `log`, `metrics`, `middleware` | 2, 2 and 1 of their tests fail, because [nothing can catch a panic](missing/catch_unwind.rs). They use `server` too. |
 | `files` | All of its 50 tests pass, and it uses `server`. |
 | `gpu` | [No `extern "system"`](missing/extern_system.rs). |
@@ -70,8 +70,6 @@ Each program in [`missing/`](missing) is the smallest one that shows something t
 
 | Program | What Guizo says | What Open Rattle did |
 |---|---|---|
-| [process.rs](missing/process.rs) | Nothing is named `Command` | [Commit 5af1825b](https://github.com/openrattleorg/rattle/commit/5af1825b57a624d4e40808028a68f3f82aabf805) adds the types, and [98d42dc2](https://github.com/rattle-foundation/rattle/commit/98d42dc2ba0210b7782d68dadeffe36e2a8ef1cb) starts a program, in a build with `--unproved`. Guizo has both in its sources, and the next compiler to download will have them |
-| [function_as_any.rs](missing/function_as_any.rs) | A function's type doesn't implement `Any` | [Commit e675a650](https://github.com/openrattleorg/rattle/commit/e675a6501864145c9c67866738bf25a109310b82) |
 | [extern_system.rs](missing/extern_system.rs) | Not supported yet | [Commit 57315e14](https://github.com/openrattleorg/rattle/commit/57315e1454214fe63cdead4605e56b8447a6c03c) |
 | [catch_unwind.rs](missing/catch_unwind.rs) | It builds, and the panic ends the program | Nothing: a panic ends the program there too |
 
