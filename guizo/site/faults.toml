@@ -235,3 +235,9 @@ files = [
   "rattle/bootstrap/for-musl.sh",
   "rattle/bootstrap/steps.sh",
 ]
+
+[[tests]]
+text = "The sample of the AnTT primer names no import that it does not use, so a check of it prints no warning. By BeastAyyG, in [pull request 250](https://github.com/cfigueiroa/guizo/pull/250)."
+files = [
+  "antt/docs/primer/src/Snippets.antt",
+]

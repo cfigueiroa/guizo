@@ -1617,3 +1617,8 @@ reason = "Correction E307 of guizo/registry/corrections.toml: its tests."
 path = "antt/docs/surface-syntax.md"
 kind = "modified"
 reason = "Correction E307 of guizo/registry/corrections.toml: what the page says of it."
+
+[[divergence]]
+path = "antt/docs/primer/src/Snippets.antt"
+kind = "modified"
+reason = "Pull request 250 of this repository, by BeastAyyG, who first proposed it upstream as pull request 51: the sample of the AnTT primer names no import that it does not use."
