@@ -61,6 +61,7 @@ jobs:
       - name: Test the tool that cuts a proof down
         working-directory: rattle/bootstrap/recheck/pack
         run: cargo test --locked
+      # recheck.sh names no toolchain for it, so this takes the one that the machine has.
       - name: Build it as recheck.sh does
         working-directory: rattle/bootstrap/recheck/pack
-        run: cargo build --release --locked
+        run: env -u RUSTUP_TOOLCHAIN cargo build --release --locked
