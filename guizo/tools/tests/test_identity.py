@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -59,6 +60,25 @@ class IdentityCheckTest(unittest.TestCase):
 
     def test_the_address_is_compared_without_case(self):
         self.assertEqual(problems("1+someone@Users.NoReply.GitHub.com", "Forge@Example.org"), [])
+
+    def test_a_commit_that_was_public_before_keeps_its_address(self):
+        listed = identity.Commit("a" * 40, PRIVATE, PRIVATE)
+        other = identity.Commit("a" * 39 + "b", PRIVATE, GOOD)
+        self.assertEqual(
+            identity.check([listed, other], DOMAINS, ADDRESSES, frozenset({"a" * 40})),
+            [f"{'a' * 12}: the author address is outside the allowed domains"],
+        )
+
+    def test_only_a_whole_hash_can_be_listed(self):
+        self.assertEqual(identity.not_hashes(["a" * 40]), [])
+        for entry in ("a" * 12, "A" * 40, "a" * 41, "g" * 40, "", "a" * 40 + "\n"):
+            self.assertEqual(identity.not_hashes([entry]), [entry])
+
+    def test_the_policy_lists_whole_hashes_once(self):
+        policy = tomllib.loads((Path(__file__).resolve().parents[2] / "registry" / "policy.toml").read_text(encoding="utf-8"))
+        listed = policy["commits_public_before"]
+        self.assertEqual(identity.not_hashes(listed), [])
+        self.assertEqual(len(listed), len(set(listed)))
 
     def test_no_commit_is_no_finding(self):
         self.assertEqual(identity.check([], DOMAINS, ADDRESSES), [])
