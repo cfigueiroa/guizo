@@ -229,6 +229,7 @@ class Pages(unittest.TestCase):
                 abouts.append(page.meta("description"))
                 self.assertEqual(page.meta("og:title"), page.title)
                 self.assertEqual(page.meta("og:image"), HERE + "card.png")
+                self.assertTrue(page.meta("og:image:alt").strip())
                 hidden = any(attrs.get("name") == "robots" for _, attrs in page.elements)
                 self.assertEqual(hidden, name in ("404.html", "card.html"))
                 if not hidden:
