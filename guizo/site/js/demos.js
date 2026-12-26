@@ -34,6 +34,7 @@ const stages = {
       const total = Math.min(9999999, Math.max(0, Math.floor(Number(dial.total.value) || 0)));
       const count = Number(dial.parts.value);
       beside.count.value = count;
+      dial.parts.setAttribute("aria-valuetext", beside.count.value);
       const { parts, least, sum } = split(total, count, version);
       slips.replaceChildren(...parts.map((part) => (part > least ? made("li", "plus", money(part), made("i", "", "+ 0.01")) : made("li", "", money(part)))));
       const together = `${count === 1 ? "One part" : `${count} parts`}, ${money(sum)} together.`;
@@ -47,7 +48,10 @@ const stages = {
     const [ran, asked, killed] = [".ran", ".up", ".down"].map((it) => line.querySelector(it));
     return (version) => {
       const input = { needs: +dial.needs.value, limit: +dial.limit.value, grace: +dial.grace.value, refuses: dial.refuses.checked };
-      for (const name of ["needs", "limit", "grace"]) beside[name].value = seconds(input[name]);
+      for (const name of ["needs", "limit", "grace"]) {
+        beside[name].value = seconds(input[name]);
+        dial[name].setAttribute("aria-valuetext", beside[name].value);
+      }
       const right = runWithLimit(input);
       const it = runWithLimit(input, version);
       const whole = Math.max(input.needs, input.limit + Math.max(input.grace, version === 2 ? input.limit : 0)) * 1.04;
@@ -82,6 +86,7 @@ const stages = {
     return (version) => {
       const [steps, full] = [+dial.steps.value, dial.full.checked];
       beside.steps.value = full && steps === 4 ? "when the disk has refused it" : moments[steps];
+      dial.steps.setAttribute("aria-valuetext", beside.steps.value);
       const it = save({ before, after, steps, full }, version);
       const wrote = (place, lines) => {
         place.parentElement.classList.toggle("none", lines === null);

@@ -1,6 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: corrections borrowed-constants and function-any of guizo/registry/corrections.toml.
+// Modified by the Guizo project: corrections borrowed-constants, function-any and older-editions of guizo/registry/corrections.toml.
 
 //! Making, reading and unifying types. A method that has no comment is that of `Inference`.
 
@@ -684,11 +684,12 @@ impl Context<'_> {
     {
         self.inference.default_numbers();
         default_to(&mut self.inference, &self.goals.tried, self.common.unit);
-        default_to(
-            &mut self.inference,
-            &self.goals.diverging,
-            self.common.never,
-        );
+        let after_jump = if self.settings().diverging_is_unit {
+            self.common.unit
+        } else {
+            self.common.never
+        };
+        default_to(&mut self.inference, &self.goals.diverging, after_jump);
     }
 }
 

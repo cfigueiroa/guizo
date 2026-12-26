@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml.
 
 //! Checks that a proved build really optimizes whole programs. It measures the executables, and the
 //! MIR that the optimizer gives, since what `build` counts has no contract. The bounds are on
@@ -198,7 +199,7 @@ fn by_steps(
     }
 
     let config = codegen::runtime_config();
-    let Ok(linked) = codegen::link_pieces(
+    let Ok(linked) = program_corpus::link_pieces(
         pieces,
         program.main,
         CompilationConfig::default(),
