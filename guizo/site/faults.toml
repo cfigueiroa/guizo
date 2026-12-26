@@ -237,6 +237,14 @@ files = [
 ]
 
 [[tests]]
+text = "A program can open a socket between a virtual machine and its host, and have a verdict. The base has that family of sockets in its model of Linux, and refused it above. [The record](https://github.com/cfigueiroa/guizo/blob/main/guizo/docs/DECISIONS/0013-sockets-of-virtual-machines.md) says why the fork lets it pass."
+files = [
+  "rattle/compiler/backend/refinement/linux/tests/lemmas/Commands.antt",
+  "rattle/logic/linux/calls/src/SystemCalls.antt",
+  "rattle/logic/linux/signatures/src/Signatures.antt",
+]
+
+[[tests]]
 text = "The sample of the AnTT primer names no import that it does not use, so a check of it prints no warning. By BeastAyyG, in [pull request 250](https://github.com/cfigueiroa/guizo/pull/250)."
 files = [
   "antt/docs/primer/src/Snippets.antt",

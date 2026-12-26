@@ -1668,6 +1668,21 @@ kind = "modified"
 reason = "Correction E307 of guizo/registry/corrections.toml: what the page says of it."
 
 [[divergence]]
+path = "rattle/logic/linux/calls/src/SystemCalls.antt"
+kind = "modified"
+reason = "Record 0013 of guizo/docs/DECISIONS, for issue 242: `is_family` lists AF_VSOCK, the family of the sockets between a virtual machine and its host. The model of Linux in x86-model has it already."
+
+[[divergence]]
+path = "rattle/logic/linux/signatures/src/Signatures.antt"
+kind = "modified"
+reason = "Record 0013 of guizo/docs/DECISIONS, for issue 242: what a crate assumes of `socket` and `socketpair` has the same family. `every_signature` in rattle/logic/linux/host/tests asks that the two be equal."
+
+[[divergence]]
+path = "rattle/compiler/backend/refinement/linux/tests/lemmas/Commands.antt"
+kind = "modified"
+reason = "Record 0013 of guizo/docs/DECISIONS, for issue 242: the test of the families that pass has the fourth one, and one more that does not."
+
+[[divergence]]
 paths = [
   "rattle/bazel/rules.bzl",
   "rattle/compiler/elaborate/src/walk/functions.rt",

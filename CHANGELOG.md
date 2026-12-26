@@ -7,6 +7,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 ### Added
 
 - Scripts that check a program you downloaded, with its proof, against a promise that you choose. They use the checker AnTT and not the compiler that made the program. [The page](rattle/bootstrap/recheck/DOWNLOADS.md) says how, and what it does not show. They work from a checkout, for programs published with their proof, and there is none here yet. Rishi Jindal wrote them, in rattlelang/rattle.
+- A program can open a socket between a virtual machine and its host, `AF_VSOCK`, and have a verdict. The base has the family in its model of Linux, and refused it above ([record 0013](guizo/docs/DECISIONS/0013-sockets-of-virtual-machines.md)). The compiler to download does not have it yet.
 
 ### Changed
 

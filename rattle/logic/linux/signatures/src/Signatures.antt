@@ -1,5 +1,6 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
+-- Modified by the Guizo project: sockets between a virtual machine and its host may be made. Record 0013.
 
 -- What a crate assumes of each call. The link checks it against the table that comes from the x86
 -- model, which crates can't import.
@@ -43,7 +44,7 @@ is_plain_socket argument =
     let is_stream = eqb (argument 1 % 16) 1 && any (eqb (argument 2)) [ 0, 6 ] in
     let has_datagrams = eqb (argument 1 % 16) 2 && any (eqb (argument 2)) [ 0, 17 ] in
     let has_packets = eqb (argument 1 % 16) 5 && eqb (argument 2) 0 && eqb (argument 0) 1 in
-    any (eqb (argument 0)) [ 1, 2, 10 ] && (is_stream || has_datagrams || has_packets)
+    any (eqb (argument 0)) [ 1, 2, 10, 40 ] && (is_stream || has_datagrams || has_packets)
 
 -- PR_SET_DUMPABLE takes only 0.
 abbrev pub stays_closed : Test

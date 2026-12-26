@@ -1,3 +1,4 @@
+-- Modified by the Guizo project: the test of the families has a fourth one. Record 0013.
 -- Calls whose arguments choose their row, or may be null.
 
 from Prim.Native.Nat use ℕ
@@ -35,11 +36,12 @@ a_name_fixes_its_command = refl
 no_name_takes_every_command : takes "fcntl" [ 3, 2, 1 ] ≡ false
 no_name_takes_every_command = refl
 
-only_three_families :
-    map (λ family. takes "socket" [ family, 1, 0 ]) [ 1, 2, 10, 0, 16, 17 ]
-    ≡ [ true, true, true, false, false, false ]
+-- 40 is AF_VSOCK, 16 is AF_NETLINK, 17 is AF_PACKET and 38 is AF_ALG.
+only_four_families :
+    map (λ family. takes "socket" [ family, 1, 0 ]) [ 1, 2, 10, 40, 0, 16, 17, 38 ]
+    ≡ [ true, true, true, true, false, false, false, false ]
 unfolding call_table
-only_three_families = refl
+only_four_families = refl
 
 -- 10 is SOCK_PACKET, 3 is SOCK_RAW and 256 is IPPROTO_SMC.
 only_plain_sockets :
