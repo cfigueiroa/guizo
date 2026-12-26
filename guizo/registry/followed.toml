@@ -154,14 +154,6 @@ why = "Read and not taken. It walks nested let-else blocks without recursion."
 read_on = "2026-12-24"
 
 [[left]]
-repo = "openrattleorg/rattle"
-commit = "763a4b3bc94296f72f275ba44f8c094bd527da34"
-patch_id = "46a4e422a186b37923167833faaa17f5f9e9e204"
-verdict = "declined"
-why = "Read and not taken. It gives the files of older editions more of the rules of their edition."
-read_on = "2026-12-24"
-
-[[left]]
 repo = "rattle-foundation/rattle"
 commit = "499a2892814b67f04a953fa0c4b92b462014bcf9"
 patch_id = "cd95bebd23b5c9a042d5e19f934f28a173b3ae85"

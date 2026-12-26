@@ -1,5 +1,5 @@
 <!-- Modified by the Guizo project: corrections long-tuple-default, array-pattern-drops, derive-order,
-reference-paths, constant-values and function-any of guizo/registry/corrections.toml. -->
+reference-paths, constant-values, function-any, older-editions and passed-over-impls of guizo/registry/corrections.toml. -->
 
 # The Rust dialect
 
@@ -33,9 +33,19 @@ There are no lints, so in any file `allow`, `deny`, `forbid` and the like are er
 
 ## Older editions
 
-A `.rs` file gets the rules of 2024, unless `--edition` or a rule's `crate_edition` names 2015, 2018 or 2021. Then the temporaries of a block's last expression are dropped after the block's variables, and an `if let`'s after its `else`, also in what any macro writes there. A `.rt` file in the dialect keeps the rules of 2024. **Name an older crate's edition,** or a lock whose guard is such a temporary is silently released earlier.
+A `.rs` file gets the rules of 2024, unless `--edition` or a rule's `crate_edition` names 2015, 2018 or 2021. A `.rt` file in the dialect keeps the rules of 2024. **Name an older crate's edition,** or a lock whose guard is a temporary is silently released earlier. These follow it, also in what any macro writes there:
 
-Nothing else changes with it, not even the paths of 2015, and some of the rest differs silently. A closure still captures only the fields that it uses, so the others are dropped at another time than it is. An array's or a boxed slice's `into_iter()` gives its values, an `$e:expr` matches `_` and `const { .. }`, and `panic!` always takes a format string. A closure that only panics returns `!`. `$e:expr_2021` is refused. An `async` block captures as a closure does, a `$p:pat` takes a `|`, and `c"a"` is one token. All of 2024's prelude is in scope, such as `TryInto` and `IntoFuture`, so their methods can run in place of your trait's.
+| Before | In such a file | Test |
+|---|---|---|
+| 2024 | The temporaries of a block's last expression are dropped after the block's variables, and an `if let`'s after its `else`. | `late_temporaries` |
+| | `into_iter()` on a boxed slice gives references. | `edition_2021` |
+| | The prelude has no `Future` and no `IntoFuture`, so their methods need an import. | `edition_2021` |
+| | A type that only a jump or a panic gives is `()`, and not `!`. | `edition_2021` |
+| 2021 | A closure or an `async` block captures all of each variable that it mentions, so the fields that it doesn't use are dropped with it. | `edition_2018` |
+| | `into_iter()` on an array gives references. | `edition_2018` |
+| | The prelude has no `FromIterator`, `TryFrom` or `TryInto`. | `edition_2018` |
+
+Nothing else changes with it, not even the paths of 2015, and some of the rest differs silently. An `$e:expr` matches `_` and `const { .. }`, and `panic!` always takes a format string, so `panic!("{x}")` shows the variable. `$e:expr_2021` is refused. A `$p:pat` takes a `|`, and `c"a"` is one token.
 
 ## Settings
 
@@ -109,7 +119,7 @@ In either dialect, a call takes the first method that fits, by Rattle's types an
 - **Lookup passes over a type that isn't `Any`,** such as one that holds a function pointer, so `type_id` can give the id of its `Deref` target.
 - **It also passes over a type that lacks `Send`, `Sync` or `Unpin`** only since a field is an associated type, and a pointer to a plain Rattle `dyn` that lacks `Debug` or the like.
 - **`type_id` on a `&str`, a `&[T]`, a `&Path` or a `&dyn` without `Any`,** or on a slice such as `ARRAY[..]`, gives the reference's id.
-- **An impl for `Box<P>`, `Rc<P>`, `&P`, `&mut P` or a guard such as `RefMut<P>` doesn't cover a pointer to a `dyn`, text or a slice,** even with `P: ?Sized`. So another trait's method of the same name can run in its place. One for `P` itself takes the reference as `P`.
+- **An impl for `Box<P>`, `Rc<P>`, `&P`, `&mut P` or a guard such as `RefMut<P>` doesn't cover a pointer to a `dyn`, text or a slice,** even with `P: ?Sized`. A method call that would need such an impl of yours is refused. It is allowed where the impl only passes the call on: it is for `&P`, `&mut P`, `Box<P>`, `Rc<P>` or `Arc<P>`, in the same crate, under `P: ?Sized + A` for its own trait `A`, which has no parameter or associated type, and the method is `(**self).name(..)` with its parameters in order. A method that takes `&mut self` must also have a name that no other trait uses. Elsewhere, write `(**value).name()`. One for `P` itself takes the reference as `P`.
 - **`Cow<'_, P>` at a parameter is a `&P` or a `P`,** so it needs `P: Clone`, where `ToOwned` isn't enough, and it doesn't cover `Cow<'_, str>`.
 - **An impl without `?Sized` still applies** to a `?Sized` parameter, to a trait's `Self`, and to an associated type, such as a `Target`.
 - **On a slice, a method that takes `&mut [T]` comes before the library's trait methods,** such as `cmp`. On text, one that takes `&mut str` is never found.

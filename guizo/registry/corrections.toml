@@ -1318,3 +1318,67 @@ tests = "-p antt-elab --lib tests::blocks_scope"
 fails = [
   "tests::blocks_scope::each_case_gets_its_verdict_with_a_cache_and_without",
 ]
+
+[[correction]]
+id = "older-editions"
+fault = "In the base's own list of known faults: rattle/docs/THREAT_MODEL_DETAILS.md, line 339 there."
+title = "Files of an older edition"
+part = "The compiler"
+base = "A crate that says it is of 2018 or 2021 got most rules of 2024. So a closure took one field of a variable where Rust takes all of it, and `into_iter()` on an array gave its items and not references. Such a program could print something else than with Rust."
+here = "What a closure takes, what `into_iter()` gives, what the prelude has and the type of a jump follow the edition that the crate names. What a pattern of a macro matches does not yet."
+credit = "The correction and its tests are by noler-projects, of Open Rattle."
+author = "noler-projects"
+from = [
+  "https://github.com/openrattleorg/rattle/commit/763a4b3bc94296f72f275ba44f8c094bd527da34",
+  "https://github.com/openrattleorg/rattle/commit/ed73495b6071756319c716af16eb9faf0490f10f",
+]
+patch_ids = ["46a4e422a186b37923167833faaa17f5f9e9e204", "e22f55d97b2d1632bd6345167b13c5595bad57c9"]
+changed = "Of the second commit, only what a closure of an older edition does when it writes behind a variable without `mut`."
+commit = "2d78dbe4df526e8a3afd263f8e431fecbdb0101c"
+asks = "bazel"
+tests = "//tests/dialect/edition_2018:edition_2018_test //tests/dialect/edition_2021:edition_2021_test"
+fails = [
+  "//tests/dialect/edition_2018:edition_2018_test expected `u8`, found `&u8`",
+  "//tests/dialect/edition_2021:edition_2021_test this value may have been moved",
+]
+
+[[correction]]
+id = "logarithm-messages"
+fault = "In the list of the Rattle Foundation (rattle-foundation/rattle c0db15ae93c452e3e0ac47df0b83efbc2f5876d6:tools/library/RUST_TESTS.md:23) of the tests of Rust's own library that fail: five of them failed for the words of a panic."
+title = "The words of a logarithm that is not defined"
+part = "The library"
+base = "`ilog`, `ilog2` and `ilog10` of a number that has no logarithm panicked with other words than in Rust. A test that expects Rust's words failed."
+here = "They say what Rust says, of the base first and then of the number."
+credit = "The correction is by Egor Urvanov, in the Rattle Foundation's repository."
+author = "esurvanov"
+from = [
+  "https://github.com/rattle-foundation/rattle/commit/b4cad482a5d462c9357e7720928e2182021ecd86",
+]
+patch_ids = ["f25abe60ff352c94c67808cb42006e0afd339179"]
+changed = "The lines of the test are the fork's. The lists of Rust's tests that the commit changes are not here."
+commit = "079a6dd57d4cd7b73c45e5ad6e48847dd5f28dfe"
+asks = "bazel"
+tests = "//tests/dialect/messages:messages_test"
+fails = [
+  "//tests/dialect/messages:messages_test panicked: the logarithm isn't defined",
+]
+
+[[correction]]
+id = "passed-over-impls"
+fault = "In the base's own list of what differs from Rust: rattle/tests/dialect/README.md, line 109 there."
+title = "An impl that a call went past"
+part = "The compiler"
+base = "An impl for every `Box<T>`, also of a `T` without a size, did not cover a `Box<str>` or a `Box<dyn A>`. A call that Rust gives to that impl went on to another method of the same name, and that one ran without a word."
+here = "Such a call is refused, unless the impl only passes it on to what the box holds. The same goes for `Rc`, `Arc` and references."
+credit = "The correction and its tests are by Rishi Jindal, in the repository rattlelang/rattle."
+author = "raxosiris"
+from = [
+  "https://github.com/rattlelang/rattle/commit/2d08921c30c6ed89913e13401fc3f9c92334fb7b",
+]
+patch_ids = ["87890b6076419a4f6598a7d029fe4cdccb654c62"]
+commit = "4109197976affb478d4224a169b65f094b3d1d7a"
+asks = "bazel"
+tests = "//compiler/typeck/tests:cases_test"
+fails = [
+  "//compiler/typeck/tests:cases_test expected [Unresolved], found []",
+]

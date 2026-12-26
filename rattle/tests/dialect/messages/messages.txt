@@ -19,3 +19,7 @@ panicked at tests/dialect/messages/src/main.rs:27:19:
 range out of bounds
 panicked at tests/dialect/messages/src/main.rs:30:25:
 the size must not be zero
+panicked: base of integer logarithm must be at least 2
+panicked: argument of integer logarithm must be positive
+panicked: argument of integer logarithm must be positive
+panicked: argument of integer logarithm must be positive
