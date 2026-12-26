@@ -1727,6 +1727,11 @@ kind = "modified"
 reason = "Correction passed-over-impls of guizo/registry/corrections.toml: its tests."
 
 [[divergence]]
+path = "antt/docs/primer/src/Snippets.antt"
+kind = "modified"
+reason = "Pull request 250 of this repository, by BeastAyyG, who first proposed it upstream as pull request 51: the sample of the AnTT primer names no import that it does not use."
+
+[[divergence]]
 path = "rattle/bootstrap/recheck/recheck.sh"
 kind = "modified"
 reason = "Two changes by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012. commit eb7b1d6930d766c59d5d03c401fbb6a3e289d3e5, patch id 715dc7b252037512b8ae70f419147ae5670b75ce (git patch-id --stable): a message shows only plain text, so a proof cannot write codes to the terminal, and two lists that could not be made are not equal. commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545: --pack cuts the caches down to what the check of one program needs, and a refusal says which kind it is. The fork's own part: with --pack and a folder that exists it ends at once."

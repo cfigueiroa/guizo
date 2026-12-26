@@ -15,6 +15,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 
 ### Changed
 
+- The sample of the AnTT primer names no import that it does not use, so a check of it prints no warning. By BeastAyyG, in [pull request 250](https://github.com/cfigueiroa/guizo/pull/250).
 - One more fault that the base lists itself is corrected, 65 in all: the type of a function, or of a closure, is `Any`, so a map can have it as a key. The base refused both. The uses of a name in one function share an id, and those in two functions do not yet. noler-projects, of Open Rattle, wrote the correction, its proofs and its tests. The compiler to download does not have it yet.
 
 ### Fixed
