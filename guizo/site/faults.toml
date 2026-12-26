@@ -235,3 +235,16 @@ files = [
   "rattle/bootstrap/for-musl.sh",
   "rattle/bootstrap/steps.sh",
 ]
+
+[[tests]]
+text = "The sample of the AnTT primer names no import that it does not use, so a check of it prints no warning. By BeastAyyG, in [pull request 250](https://github.com/cfigueiroa/guizo/pull/250)."
+files = [
+  "antt/docs/primer/src/Snippets.antt",
+]
+
+[[tests]]
+text = "Two test crates of the refinement carry the copyright and license header that the other sources have. By salch-cred, in [pull request 265](https://github.com/cfigueiroa/guizo/pull/265)."
+files = [
+  "rattle/compiler/backend/refinement/linux/tests/src/lib.rt",
+  "rattle/compiler/backend/refinement/x86/tests/src/lib.rt",
+]
