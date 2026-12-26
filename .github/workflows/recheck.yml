@@ -1,0 +1,66 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# Tests the scripts that check a program again without its compiler, in rattle/bootstrap/recheck: how
+# recheck.sh ends when a proof or a command is bad, that verify.sh never says VERIFIED after a step
+# failed, and pack, which cuts a proof down. Stand-ins take the place of AnTT, so nothing here says
+# anything of a proof. verify_test.sh is not run: it needs a real proof, which takes the compiler.
+name: recheck
+
+on:
+  pull_request:
+    paths:
+      - "rattle/bootstrap/recheck/**"
+      # What the tests copy, or the scripts call.
+      - "rattle/bootstrap/Compiled.antt"
+      - "rattle/bootstrap/imports"
+      - "rattle/bootstrap/modules.sh"
+      - "rattle/bootstrap/mounts/**"
+      # What pack is built from.
+      - "antt/crates/antt-appendvec/**"
+      - "antt/crates/antt-bytes/**"
+      - "antt/Cargo.toml"
+      - "antt/rust-toolchain.toml"
+      - ".github/workflows/recheck.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Syntax of the scripts
+        run: for script in rattle/bootstrap/recheck/*.sh; do bash -n "$script" || exit 1; done
+      - name: How the recheck of a proof fails
+        run: rattle/bootstrap/recheck/recheck_test.sh
+      - name: The check of a download never passes after a failed step
+        run: python3 rattle/bootstrap/recheck/verify_faults.py
+
+  pack:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The toolchain of AnTT
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' antt/rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Test the tool that cuts a proof down
+        working-directory: rattle/bootstrap/recheck/pack
+        run: cargo test --locked
+      - name: Build it as recheck.sh does
+        working-directory: rattle/bootstrap/recheck/pack
+        run: cargo build --release --locked
