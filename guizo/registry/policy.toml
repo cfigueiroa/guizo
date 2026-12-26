@@ -927,12 +927,12 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the pa
 [[divergence]]
 path = "rattle/compiler/syntax/src/literal.rt"
 kind = "modified"
-reason = "Correction float-suffix of guizo/registry/corrections.toml: a decimal number with a float's suffix is read as a float."
+reason = "Correction float-suffix of guizo/registry/corrections.toml: a decimal number with a float's suffix is read as a float. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
 
 [[divergence]]
 path = "rattle/compiler/syntax/specs/Literals.antt"
 kind = "modified"
-reason = "Correction float-suffix of guizo/registry/corrections.toml: the specification that goes with it."
+reason = "Correction float-suffix of guizo/registry/corrections.toml: the specification that goes with it. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
 
 [[divergence]]
 path = "rattle/compiler/syntax/proofs/Answers/Literal.antt"
@@ -942,7 +942,7 @@ reason = "Correction float-suffix of guizo/registry/corrections.toml: the proof 
 [[divergence]]
 path = "rattle/compiler/syntax/tests/src/literals.rt"
 kind = "modified"
-reason = "Correction float-suffix of guizo/registry/corrections.toml: its tests."
+reason = "Correction float-suffix of guizo/registry/corrections.toml: its tests. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
 
 [[divergence]]
 paths = [
@@ -1617,3 +1617,13 @@ reason = "Correction E307 of guizo/registry/corrections.toml: its tests."
 path = "antt/docs/surface-syntax.md"
 kind = "modified"
 reason = "Correction E307 of guizo/registry/corrections.toml: what the page says of it."
+
+[[divergence]]
+path = "rattle/compiler/syntax/src/escapes.rt"
+kind = "modified"
+reason = "Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+
+[[divergence]]
+path = "rattle/compiler/syntax/expand/src/splice/eager.rt"
+kind = "modified"
+reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."

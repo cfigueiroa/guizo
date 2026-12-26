@@ -18,6 +18,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 
 ### Fixed
 
+- A raw tab or line break in a character or byte literal is refused, as in Rust. The correction, its specification and its test are by archclx, in [pull request 246](https://github.com/cfigueiroa/guizo/pull/246).
 - AnTT reads four kinds of text as its own rules say. From each of the four somebody had drawn a proof of a false statement, where the text stands under an axiom that is allowed. manelsen, of Open Rattle, corrected the first three and found the last, which noler-projects, also of Open Rattle, corrected:
   - A line that names a constructor through its type brings the constructor of that name, and not another that a module passed on under it. This is fault R101 of upstream's record.
   - A line that seems to begin with a library, and begins with a name of the same spelling, is refused. This is fault R111 of upstream's record.

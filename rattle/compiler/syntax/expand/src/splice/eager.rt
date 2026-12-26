@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: corrections float-suffix and 261 of guizo/registry/corrections.toml.
 
 //! `concat!` and the macros that format need literals, so they expand a call that stands for one.
 
