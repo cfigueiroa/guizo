@@ -235,3 +235,10 @@ files = [
   "rattle/bootstrap/for-musl.sh",
   "rattle/bootstrap/steps.sh",
 ]
+
+[[tests]]
+text = "A program can open a socket between a virtual machine and its host, and have a verdict. The base has that family of sockets in its model of Linux, and refused it above. [The record](https://github.com/cfigueiroa/guizo/blob/main/guizo/docs/DECISIONS/0012-sockets-of-virtual-machines.md) says why the fork lets it pass."
+files = [
+  "rattle/compiler/backend/refinement/linux/tests/lemmas/Commands.antt",
+  "rattle/logic/linux/calls/src/SystemCalls.antt",
+]

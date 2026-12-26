@@ -1,5 +1,6 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
+-- Modified by the Guizo project: sockets between a virtual machine and its host may be made. Record 0012.
 
 -- Linux's system calls, as MIR sees them. The linker has to prove that Linux does no more.
 
@@ -41,7 +42,7 @@ starts_with (first ∷ start) (n ∷ whole) = eqb n first && starts_with start w
 starts_with _ [] = false
 
 abbrev pub is_family : ℕ → Bool
-is_family family = any (eqb family) [ Abi.AF_UNIX, Abi.AF_INET, Abi.AF_INET6 ]
+is_family family = any (eqb family) [ Abi.AF_UNIX, Abi.AF_INET, Abi.AF_INET6, Abi.AF_VSOCK ]
 
 -- Another type or protocol can give a socket of another family, or start the loader of modules.
 abbrev pub is_plain_socket : (arguments : List ℕ) → Bool
