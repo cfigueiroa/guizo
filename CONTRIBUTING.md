@@ -6,6 +6,8 @@ Guizo is a young fork of Rattle, and a change from you is welcome, whether you w
 
 If you know Rust, write [an everyday program](guizo/everyday/README.md): 30 to 300 lines of ordinary Rust that do something you like. It takes a browser, and nothing to install: a machine with both compilers [opens there too](guizo/everyday/README.md#add-yours). The checks build it with `rustc` and with Guizo, and it stands on [the page of the programs](https://guizo-lang.org/programs/) with your name. If Guizo refuses it, you found a fault, and that is worth as much.
 
+Never proved anything? Take [an everyday program](https://github.com/cfigueiroa/guizo/labels/everyday%20program).
+
 ## Your first pull request
 
 1. **Pick one thing.** A [good first issue](https://github.com/cfigueiroa/guizo/labels/good%20first%20issue) says what happens today, which files to change, and how to see that it is done. Write a comment there, so that nobody does it twice. A mistake that you found yourself is as good.
@@ -49,9 +51,11 @@ If you know Rust, write [an everyday program](guizo/everyday/README.md): 30 to 3
 | Rust | [The everyday programs](guizo/everyday/README.md): one more, of what you like | No |
 | Rust, and you want to prove something | [The programs](guizo/programs/README.md): one more example with a promise and its proof | Yes, the one that installs with one command |
 | Proofs | [What is known to be wrong](guizo/docs/KNOWN_LIMITATIONS.md) with the checker, and what other forks did about it | It depends on the fault |
+| Any of these | Review a merged change, and open an issue with what you would not have accepted | No |
 
 ## Before a larger change
 
+- [Questions that you may have](guizo/docs/QUESTIONS.md) answers doubts about the project, and says how to check its claims yourself.
 - [The status](guizo/docs/STATUS.md) says what exists, what was only documented and what nobody has tried.
 - [guizo/AGENTS.md](guizo/AGENTS.md) has the rules of the fork. They apply to people and to AI agents alike.
 - [The charter](guizo/docs/PROJECT_CHARTER.md) says what the project is for and what it will not claim.

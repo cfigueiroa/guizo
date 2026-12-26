@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from guizo_tools import figures  # noqa: E402
+from guizo_tools import corrections, figures  # noqa: E402
 
 COUNTED = {"name": "changes", "file": "list.toml", "at": "change"}
 PASSED = {"name": "tests", "newest": "suite", "at": "totals.passed"}
@@ -111,12 +112,21 @@ class FiguresTest(unittest.TestCase):
         for words in ("three changes", "{n} and {n} changes", "{n} and {words} changes"):
             with self.subTest(words):
                 self.assertEqual(self.problems("three changes", words),
-                                 [f"changes: “{words}” has to have one of {{n}}, {{words}}, {{Words}}, {{run}}, {{day}}, once"])
+                                 [f"changes: “{words}” has to have one of {{n}}, {{words}}, {{Words}}, {{run}}, {{day}}, {{version}}, once"])
 
     def test_a_day_stands_for_a_day_alone(self) -> None:
         day = {"name": "day", "newest": "suite", "at": "run.createdAt"}
         self.assertEqual(self.problems("3 days", "{n} days", day), ["day: 2026-12-22 cannot stand for {n}"])
         self.assertEqual(self.problems("on 2026-12-22", "on {day}"), ["changes: 3 cannot stand for {day}"])
+
+    def test_a_version_stands_for_a_version_alone(self) -> None:
+        self.write("asked.toml", 'version = "v0.1.0-alpha.3"\n')
+        asked = {"name": "asked", "file": "asked.toml", "at": "version"}
+        self.assertEqual(self.problems("asked v0.1.0-alpha.3.", "asked {version}", asked), [])
+        self.assertEqual(self.problems("asked v0.1.0-alpha.5.", "asked {version}", asked),
+                         ["asked: page.md says v0.1.0-alpha.5 where it has to say v0.1.0-alpha.3: “asked {version}”"])
+        self.assertEqual(self.problems("asked 3", "asked {n}", asked), ["asked: v0.1.0-alpha.3 cannot stand for {n}"])
+        self.assertEqual(self.problems("v0.1.0", "{version}"), ["changes: 3 cannot stand for {version}"])
 
     def test_a_place_without_a_number_is_a_problem(self) -> None:
         for figure in ({"file": "none.toml", "at": "change"}, {"file": "list.toml", "at": "none"},
@@ -154,6 +164,13 @@ class FiguresTest(unittest.TestCase):
             "changes": "3", "changes:words": "three", "changes:Words": "Three",
             "passed": "1,234", "passed:words": "1,234", "passed:Words": "1,234", "day": "2026-12-22",
         })
+
+    def test_the_page_names_each_way_that_is_open(self) -> None:
+        root = Path(__file__).resolve().parents[3]
+        page = (root / "guizo/docs/KNOWN_LIMITATIONS.md").read_text(encoding="utf-8")
+        [row] = [line for line in page.splitlines() if "ways to a false statement that upstream's record lists are open here" in line]
+        named = re.findall(r"\b[A-Z]\d+\b", row.split("|")[1])
+        self.assertEqual(sorted(named), sorted(corrections.open_ways(root)))
 
 
 if __name__ == "__main__":
