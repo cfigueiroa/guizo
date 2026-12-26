@@ -9,6 +9,7 @@ The workflow `guizo-checks` runs these. Each also runs locally with Python 3.11 
 | Check | Command | What it catches |
 |---|---|---|
 | Unit tests of the tools | `python3 -W error -m unittest discover -s guizo/tools/tests` | A guard that stopped guarding. |
+| Tests of the summary of AnTT's benchmarks | `python3 -B -m unittest discover -s antt/bench/cross` | A summary that takes a missing baseline for one of zero. The tests came with the correction, by ranjith053. |
 | Registries | `python3 guizo/tools/run.py registry-check` | A malformed or incomplete upstream entry. A ported component whose entry does not agree with its files: where they came from, its licence, the fork's notice, or the programs that use it. A row of [the list of what works](FEATURES.md) whose file or test is gone, whose test did not pass in the last record, or that says of something here that it is missing. |
 | Provenance guard | `python3 guizo/tools/run.py provenance-check` | An undeclared change to an upstream file, a lost notice, a stale declaration. |
 | Leak scan | `python3 guizo/tools/run.py leak-scan` | Keys, tokens, home directory paths, private addresses and stray e-mail addresses in the fork's files. It reads every file, whatever its name, and in a font of the format WOFF 1.0 it reads the text that the font carries. Any other file that is not text fails the check, because the scan cannot read it, and so does a font with a byte that belongs to nothing that the scan knows. |

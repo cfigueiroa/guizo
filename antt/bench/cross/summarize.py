@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: pull request 289, by ranjith053.
 
 """Summarize run.sh's TSV into the tables the note quotes (bench/cross/README.md).
 
@@ -13,7 +14,9 @@ start-up, library loading and prelude checking cancel. run.sh names that case "b
 run_negpath.sh names it "<system>_base" and its cases "<system>_<form>_<n>", and each case is
 matched to the base of its own kind, so the two runners' files may be summarized together. A row
 where every repetition failed says why instead of giving a number; a row where some failed gives
-the median of the rest and counts the failures. Output: a markdown table per quantity on stdout.
+the median of the rest and counts the failures. If the matching baseline has no successful runs,
+the adjusted time says "no baseline"; the case's raw range and run counts are still shown.
+Output: a markdown table per quantity on stdout.
 """
 
 import csv
@@ -113,10 +116,13 @@ def main():
             else:
                 bs = base_of(s, c)
                 is_base = c == "base" or c.endswith("_base")
-                b = bs["med"] if (bs and bs["med"] is not None and not is_base) else 0.0
-                cell = (
-                    f"{st['med'] - b:.3f} [{st['lo']:.2f}–{st['hi']:.2f}] n={st['n']}"
-                )
+                if is_base:
+                    adjusted = f"{st['med']:.3f}"
+                elif bs is None or bs["med"] is None:
+                    adjusted = "no baseline"
+                else:
+                    adjusted = f"{st['med'] - bs['med']:.3f}"
+                cell = f"{adjusted} [{st['lo']:.2f}–{st['hi']:.2f}] n={st['n']}"
                 if st["bad"]:
                     cell += f" ({len(st['bad'])}× {fail_text(st)})"
                 cells.append(cell)

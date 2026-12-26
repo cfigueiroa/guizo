@@ -278,3 +278,10 @@ files = [
   "rattle/logic/floats/BUILD.bazel",
   "rattle/logic/floats/antt-project.json",
 ]
+
+[[tests]]
+text = "The summary of the cross benchmarks says \"no baseline\" where it gave the raw time as if a baseline had been taken off. By ranjith053, in [pull request 289](https://github.com/cfigueiroa/guizo/pull/289)."
+files = [
+  "antt/bench/cross/summarize.py",
+  "antt/bench/cross/test_summarize.py",
+]

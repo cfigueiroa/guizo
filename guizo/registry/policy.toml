@@ -1839,3 +1839,13 @@ paths = [
 ]
 kind = "modified"
 reason = "Pull request 269 of this repository, by 404khai, who first proposed it upstream as pull request 39: the project of the proofs of floating point names the extensions that its modules need, so the whole folder can be checked. A project file has no room for a comment, so its notice stands in the BUILD.bazel beside it."
+
+[[divergence]]
+path = "antt/bench/cross/summarize.py"
+kind = "modified"
+reason = "Pull request 289 of this repository, by ranjith053: the summary of the cross benchmarks says when there is no baseline, where it gave the raw time as the adjusted one."
+
+[[divergence]]
+path = "antt/bench/cross/test_summarize.py"
+kind = "added"
+reason = "Pull request 289 of this repository, by ranjith053: the summary of the cross benchmarks says when there is no baseline, where it gave the raw time as the adjusted one."

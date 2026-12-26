@@ -42,6 +42,7 @@ Without a terminal: close the pull request, tick "Keep my email addresses privat
 STEPS = (
     Step("tests of the tools", ("-W", "error", "-m", "unittest", "discover", "-s", "guizo/tools/tests"),
          "To run one test alone: python3 -m unittest discover -s guizo/tools/tests -k NAME"),
+    Step("tests of the summary of AnTT's benchmarks", ("-B", "-m", "unittest", "discover", "-s", "antt/bench/cross")),
     Step("registries", (RUN, "registry-check")),
     Step("files that came from Rattle", (RUN, "provenance-check", "--worktree"),
          "A file outside guizo/ and .github/ belongs to Rattle. guizo/docs/DIVERGENCES.md says how to declare a change of one."),
