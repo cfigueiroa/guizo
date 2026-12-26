@@ -35,20 +35,32 @@ jobs:
           du -sh ~/.guizo/toolchain ~/.cache/guizo
           cat ~/.guizo/toolchain/steps/layout
           tail -n +1 ~/.guizo/toolchain/steps/*.args
-      - name: Ask both kernels
+      - name: What the caches hold
         shell: bash
         run: |
-          set -x
           bin=$PWD/antt/target/release
-          find ~/.guizo/toolchain -name '*.oantt' -printf '%h\n' | sort -u > library.txt
           for own in ~/.cache/guizo/*; do
-            mapfile -t caches < <(find "$own" -name '*.oantt' -printf '%h\n' | sort -u)
-            for one in $(find "$own" -name 'Program*.oantt'); do "$bin/antt" print "$one" | grep -oE '^sealed "Program[^"]*"' || true; done | sort -u | tee names.txt
-            theorem=$(grep -oE 'Program[^"]*\.theorem' names.txt | head -n 1)
-            mapfile -t library < library.txt
-            for kernel in new proved; do
-              /usr/bin/time -v "$bin/antt-core" --kernel $kernel -j "$(nproc)" --step-limit 400000000000 --memory-limit 13GiB --arena-nodes 4000000000 \
-                --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --show "$theorem" "${library[@]}" "${caches[@]}" > out.txt 2> err.txt && echo "$own $kernel PASSED" || echo "$own $kernel FAILED"
-              tail -c 3000 out.txt; tail -n 40 err.txt
+            find "$own" -name '*.oantt' -printf '%s %P\n' | sort -k2 | tee "$(basename "$own").list" | head -n 40
+            wc -l "$(basename "$own").list"
+            sed 's|^[0-9]* [^/]*/||; s|-.*||' "$(basename "$own").list" | sort | uniq -c
+          done
+          "$bin/antt-core" --help || true
+          find ~/.guizo/toolchain -size +1M -not -name '*.oantt' -printf '%s %P\n' | sort -rn | head -n 60
+          find ~/.guizo/toolchain/root/bazel-out/k8-fastbuild/bin/library ~/.guizo/toolchain/root/bazel-out/k8-fastbuild/bin/bazel -maxdepth 2 | head -n 200
+          tail -n +1 ~/.guizo/toolchain/steps/verdict.args
+      - name: Ask both kernels, the verdict's folder first
+        shell: bash
+        run: |
+          bin=$PWD/antt/target/release
+          mapfile -t library < <(find ~/.guizo/toolchain -name '*.oantt' -printf '%h\n' | sort -u)
+          for own in ~/.cache/guizo/*; do
+            verdict=$(find "$own" -name '*.verdict.cache'); theorem=$(find "$own" -name '*.theorem.cache')
+            for order in "$verdict" "$verdict $theorem" "$theorem $verdict"; do
+              for kernel in new proved; do
+                echo "== $order $kernel"
+                /usr/bin/time -f '%e s, %M kbytes' "$bin/antt-core" --kernel $kernel -j "$(nproc)" --step-limit 400000000000 --memory-limit 13GiB --arena-nodes 4000000000 \
+                  --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac "${library[@]}" $order > out.txt 2> err.txt && echo PASSED || echo FAILED
+                tail -c 1500 out.txt; tail -n 5 err.txt | cut -c1-900
+              done
             done
           done
