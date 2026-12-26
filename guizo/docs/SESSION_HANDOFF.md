@@ -6,7 +6,7 @@ Last update: 2026-12-24. Dates and times are UTC.
 
 ## Where things stand
 
-- The fork exists and is identical to its base except for the fork's own paths and the changes that [DIVERGENCES.md](DIVERGENCES.md) declares: a section of `AGENTS.md`, and 71 corrections of defects of the base with their tests.
+- The fork exists and is identical to its base except for the fork's own paths and the changes that [DIVERGENCES.md](DIVERGENCES.md) declares: a section of `AGENTS.md`, and 74 corrections of defects of the base with their tests.
 - The foundation is merged: pull request 1 went into `main` on 2026-12-20. Its merge commit was `2638a3b61` and is `4c361a7ff` since the history of `main` was rewritten that day ([VERIFICATION.md](VERIFICATION.md#the-rewrite-of-2026-12-20)). `main`, `upstream-main` and the tags `rattle-base-*` are protected by rules on the forge.
 - The checker was built from source in continuous integration seven times: four times by `antt-build` and three times by `antt-recheck`, twice on Linux on ARM64.
 - The compiler was built from nothing once. [Run 50671801586](https://github.com/cfigueiroa/guizo/actions/runs/50671801586) of `bootstrap-probe` went through the six stages from nothing, without interruption, in 4 hours and 5 minutes on a free hosted machine, and stages 4 and 5 came out equal (MEASURED, one run). The record is [measurements/bootstrap-run-50671801586.json](../measurements/bootstrap-run-50671801586.json) and the page is [BENCHMARKS.md](BENCHMARKS.md#the-bootstrap-of-the-compiler).
