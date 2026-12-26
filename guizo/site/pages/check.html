@@ -32,17 +32,19 @@ script: check.js
 <div class="ruling" id="ruling">
 <div>
 <p class="who">Guizo</p>
-<p class="verdict" id="verdict" data-state="busy" role="status">Loading</p>
+<p class="verdict" id="verdict" data-state="busy">Loading</p>
 <p class="summary" id="summary"></p>
 </div>
 <div class="still">{{rattle_still}}</div>
 </div>
 <progress id="progress" max="1" value="0" aria-label="The checker, as it arrives"></progress>
-<p class="note" id="note" hidden></p>
+<p class="note" id="note" role="status"></p>
+<p class="spoken" id="guizo-announcement" role="status"></p>
+<p class="spoken" id="base-announcement" role="status"></p>
 <div class="ruling other" id="other" hidden>
 <div>
 <p class="who">The base</p>
-<p class="verdict" id="other-verdict" data-state="busy" role="status"></p>
+<p class="verdict" id="other-verdict" data-state="busy"></p>
 <p class="summary" id="other-summary"></p>
 </div>
 </div>

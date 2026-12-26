@@ -38,7 +38,7 @@ records = ["bootstrap-run-50745791588.json", "bootstrap-run-50748933656.json"]
 id = "compiler-to-download"
 name = "The compiler to download"
 label = "MEASURED"
-text = "`{{version}}` has the compiler, with {{corrections_in_it}}, and the library that it proved and compiled. The run that packed it tried it on {{systems}}. On each it did what [its page](https://github.com/cfigueiroa/guizo/blob/main/guizo/toolchain/README.md) says: it ran a program, proved another in {{prove_seconds}} seconds, refused that one with a mistake in it, and made a new one with its proof. Two runs, on two machines, built this compiler and gave the same bytes. It was not built from nothing: the compiler of the base built its first stage."
+text = "`{{version}}` has the compiler, with {{corrections_in_it}}, and the library that it proved and compiled. The run that packed it tried it on {{systems}}. One of them is the hosted machine that packed it, and the others are containers on hosted machines. On each it did what [its page](https://github.com/cfigueiroa/guizo/blob/main/guizo/toolchain/README.md) says: it ran a program, proved another in {{prove_seconds}} seconds, refused that one with a mistake in it, and made a new one with its proof. Two runs, on two machines, built this compiler and gave the same bytes. It was not built from nothing: the compiler of the base built its first stage."
 records = [{ released = "built_again" }, { released = "record" }]
 
 [[evidence]]
@@ -59,9 +59,9 @@ home = true
 
 [[evidence]]
 id = "outside-faults"
-name = "Faults of the base that still show"
+name = "Faults of the base that showed in a published compiler"
 label = "MEASURED"
-text = "The base documents faults of its front end, and [TwinRattle](https://github.com/SuarezPM/RATTLEd) has a small program for {{outside_faults_asked}} of them. {{outside_faults_base}} showed in the compiler of the base, and {{outside_faults_here}} show in the one that you can download. Those are open, and [their numbers](https://github.com/cfigueiroa/guizo/blob/main/guizo/docs/TESTING.md#what-runs-each-week-from-the-tests-of-other-projects) are in the record."
+text = "The base documents faults of its front end, and [TwinRattle](https://github.com/SuarezPM/RATTLEd) has a small program for {{outside_faults_asked}} of them. {{outside_faults_base}} showed in the compiler of the base, and {{outside_faults_here}} showed in `{{outside_faults_version}}`, the build that was asked. The one to download now is `{{version}}`. Those were open in the build that was asked, and [their numbers](https://github.com/cfigueiroa/guizo/blob/main/guizo/docs/TESTING.md#what-runs-each-week-from-the-tests-of-other-projects) are in the record."
 records = [{ newest = "outside-tests", has = "cases.faults" }]
 
 [[evidence]]
@@ -85,9 +85,9 @@ home = true
 
 [[evidence]]
 id = "own-tool"
-name = "A tool written in Guizo guards the changes to Guizo"
+name = "A first tool written in Guizo checks the paths of the tree"
 label = "MEASURED"
-text = "`check_windows_paths` names the paths that Windows cannot check out. Its proof covers what it prints and how it ends, unless a read or a write fails. It gave the answers of the Python version on {{paths_compared}} lists, and with each of {{paths_mistakes:words}} mistakes the compiler refused it. Every change to the repository now passes by it."
+text = "`check_windows_paths` names the paths that Windows cannot check out. Its proof covers what it prints and how it ends, unless a read or a write fails. It gave the answers of the Python version on {{paths_compared}} lists, and with each of {{paths_mistakes:words}} mistakes the compiler refused it. The check of every change asks it about the spelling of each path, next to the Python version. A change that alters the program or the library under it is checked by the Python version alone, until a run has proved the program again. The other checks are still in Python."
 records = [{ newest = "programs" }]
 home = true
 

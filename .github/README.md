@@ -7,7 +7,7 @@
 </picture></a>
 </p>
 
-**Guizo is a language close to Rust in which a program carries its own proof, checked down to the machine code.** It is an independent fork of [Rattle](https://github.com/anthropics/rattle), which Anthropic published as a research preview and does not maintain. Guizo does: 74 faults corrected so far, and a compiler that installs with one command.
+**Guizo is a language close to Rust in which a program carries its own proof, checked from the compiler's intermediate form down to a model of the machine code** ([what is trusted](../guizo/docs/TRUSTED_COMPUTING_BASE.md)). It is an independent fork of [Rattle](https://github.com/anthropics/rattle), which Anthropic published as a research preview and does not maintain. Guizo does: 74 faults corrected so far, and a compiler that installs with one command.
 
 <p>
 <a href="https://guizo-lang.org/#statement"><picture><source media="(prefers-color-scheme: dark)" srcset="try-dark.svg"><img src="try.svg" height="42" alt="Try it in your browser"></picture></a>
@@ -37,6 +37,8 @@ guizo run --proved ~/.guizo/examples/installments 10000 3
 
 For Linux on x86-64, with AVX2: 314 MB to download, 3.4 GB on disk, no password. [About the install](https://guizo-lang.org/install/)
 
+Rather check first? [Verify the signed statement of who made the archive](https://guizo-lang.org/install/#first) before anything runs.
+
 The example splits 100.00 in three: 33.34, 33.33 and 33.33. Proving it, writing the program and running it took 4 to 8 seconds on four systems. Its promises hold for every price, and not only for those that a test tried:
 
 ```rust
@@ -50,6 +52,7 @@ fn split(total: u64, count: u64) -> Vec<u64>
 
 > [!WARNING]
 > This is an [alpha](https://github.com/cfigueiroa/guizo/releases). No person has audited it, and its checker [can still be fooled](../guizo/docs/KNOWN_LIMITATIONS.md) in seven known ways. Do not use it to protect anyone.
+> Most of the text and code of this fork was written by AI agents under the owner's direction, and [no second person reviews changes](../guizo/docs/THREAT_MODEL.md#not-mitigated-yet).
 
 ## Now break it
 
@@ -78,7 +81,7 @@ This makes a small program that gives change, with a promise and its proof, for 
 
 ## Put a program of yours here
 
-You know Rust? Write 30 to 300 lines that do something you like: a game, a parser, a report. It is ordinary Rust, with no contract and no proof. The checks build it with `rustc` and with Guizo, which has to prove first that it is safe on every input, and it stands on [the page of the programs](https://guizo-lang.org/programs/#everyday) with your name. If Guizo refuses it, you found a fault, and that is worth as much.
+You know Rust? Write 30 to 300 lines that do something you like: a game, a parser, a report. It is ordinary Rust, with no contract and no proof. The checks build it with `rustc` and with Guizo, which has to prove first that it is safe on every input, if [what is taken on trust](../guizo/docs/GUARANTEES.md#taken-on-trust) is right. It stands on [the page of the programs](https://guizo-lang.org/programs/#everyday) with your name. If Guizo refuses it, you found a fault, and that is worth as much.
 
 It takes a browser, and nothing to install: [the five steps](../guizo/everyday/README.md), [ideas that wait for someone](https://github.com/cfigueiroa/guizo/labels/everyday%20program), and [a machine in the browser](https://codespaces.new/cfigueiroa/guizo?quickstart=1) with both compilers on it.
 
@@ -117,14 +120,16 @@ A row counts as working only when a test in this repository uses it and passed i
 
 ## Do not take our word for it
 
-- **The same bytes, twice.** Two machines built the compiler that you download, and it came out equal. [Both runs, and what they began with](https://guizo-lang.org/install/#before)
-- **None failed.** The compiler that you download passed all 4,493 of Rattle's own tests, in [a public run](../guizo/docs/TESTING.md#what-runs-when-someone-asks-for-the-original-tests). The checker has 9,866 more, and passed them too.
-- **It guards itself.** [A tool proved in Guizo](../guizo/programs/README.md) checks every change made to Guizo.
+- **The same bytes, twice.** Two machines built the compiler that you download, both from the same earlier compiler, and it came out equal. No one outside the project has built it yet. [Both runs, and what they began with](https://guizo-lang.org/install/#before)
+- **None failed.** The compiler that you download passed all 4,493 of Rattle's own tests, in [a public run](../guizo/docs/TESTING.md#what-runs-when-someone-asks-for-the-original-tests). The checker has 9,866 more, and passed them too. That is a test and not a proof: no theorem covers the compiler, and [faults are known to be open](../guizo/docs/GUARANTEES.md#known-to-be-false).
+- **A first tool of its own.** [A program proved in Guizo](../guizo/programs/README.md) reads the paths of the tree and names those that Windows cannot check out. The other checks are still in Python.
 - **Every claim has a receipt.** [The status](../guizo/docs/STATUS.md) gives its evidence and a label, down to "unknown".
 
 Right now: [![guizo-checks](https://github.com/cfigueiroa/guizo/actions/workflows/guizo-checks.yml/badge.svg?branch=main)](https://github.com/cfigueiroa/guizo/actions/workflows/guizo-checks.yml) The compiler to install is [v0.1.0-alpha.5](https://github.com/cfigueiroa/guizo/releases/tag/v0.1.0-alpha.5), of 25 December 2026, with 64 of the 74 corrections. The last correction came in on 26 December 2026.
 
 ## Fair questions
+
+Was it made with AI, who reviews, how do you check this without trusting us? [Questions that you may have](../guizo/docs/QUESTIONS.md) answers these and more.
 
 **What does a proof cover?** The promises, down to a model of Linux on x86-64. [Not time, and not the hardware itself](../guizo/toolchain/README.md#what-a-verdict-says).
 

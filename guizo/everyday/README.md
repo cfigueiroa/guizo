@@ -64,4 +64,4 @@ Without `--guizo` it only looks at the files. Without a name it takes all of the
 
 ## What a pass says
 
-It says that the program is safe on every input: no access to memory that is not its own, and none of what Rust calls undefined behaviour. It does not say that the program prints the right thing for other inputs, that it ends, or that it never panics. For that, a program needs [a contract](../examples/installments/README.md), and [the project's own programs](../programs/README.md) have theirs.
+It says that the program is safe on every input: no access to memory that is not its own, and none of what Rust calls undefined behaviour. That is what the proof says about the program that the compiler read. The front end that reads it is trusted, and is [known to be wrong in places](../docs/GUARANTEES.md#known-to-be-false). It does not say that the program prints the right thing for other inputs, that it ends, or that it never panics. For that, a program needs [a contract](../examples/installments/README.md), and [the project's own programs](../programs/README.md) have theirs.
