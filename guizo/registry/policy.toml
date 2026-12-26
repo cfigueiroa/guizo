@@ -1730,3 +1730,11 @@ reason = "Correction passed-over-impls of guizo/registry/corrections.toml: its t
 path = "antt/docs/primer/src/Snippets.antt"
 kind = "modified"
 reason = "Pull request 250 of this repository, by BeastAyyG, who first proposed it upstream as pull request 51: the sample of the AnTT primer names no import that it does not use."
+
+[[divergence]]
+paths = [
+  "rattle/compiler/backend/refinement/linux/tests/src/lib.rt",
+  "rattle/compiler/backend/refinement/x86/tests/src/lib.rt",
+]
+kind = "modified"
+reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have."
