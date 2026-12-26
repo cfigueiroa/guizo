@@ -27,6 +27,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
   - A library that stands behind a name gets the arguments that the name was given. This is fault R131 of upstream's record.
   - A record that is opened inside a block lends no name that a later line of the block takes. Upstream's record does not have this one. In that of Open Rattle it is fault E307.
 - The compiler refuses an `#[inline]` that is malformed or that a function has twice. By anudeep2710, in [pull request 210](https://github.com/cfigueiroa/guizo/pull/210).
+- The Tab key can leave the proof editor of [the page that checks a proof](https://guizo-lang.org/check/): press Escape first. By Thisismeyassine, in [pull request 234](https://github.com/cfigueiroa/guizo/pull/234). The text there is drawn on the line on which it is typed again.
 
 ## 0.1.0-alpha.5, of 2026-12-25
 

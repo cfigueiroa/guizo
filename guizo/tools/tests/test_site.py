@@ -112,6 +112,14 @@ class Pages(unittest.TestCase):
         # Built on 2026-12-23, and to be read for less than a year.
         self.assertIn(["Expires", "2027-12-22T00:00:00Z"], said)
 
+    def test_the_editor_says_how_to_leave_it(self) -> None:
+        page = self.pages["check/index.html"]
+        described = page.values("aria-describedby", "textarea")
+        self.assertEqual(len(described), 1)
+        self.assertTrue(described[0])
+        self.assertIn(described[0], page.values("id"))
+        self.assertIn("Press Escape, then Tab, to leave the editor", (self.output / "check/index.html").read_text(encoding="utf-8"))
+
     def test_every_element_is_closed(self) -> None:
         for name, page in self.pages.items():
             with self.subTest(page=name):

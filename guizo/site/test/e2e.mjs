@@ -227,7 +227,53 @@ async function check() {
   const page = await chrome.page();
   await page.look(LOOKS.wide);
   await page.open(at("check/"));
+  // The letters of the textarea are transparent, so the drawing has to be exactly where they are.
+  const [typed, drawn] = await page.evaluate(`["#editor textarea", "#editor .paint .lines"].map((it) => {
+    const style = getComputedStyle(document.querySelector(it));
+    return style.fontSize + " " + style.lineHeight + " " + style.fontFamily;
+  })`);
+  hold("check: the proof is drawn in the size in which it is typed", typed === drawn, `${typed}, and drawn ${drawn}`);
   const state = (id, wanted) => `document.getElementById("${id}").dataset.state === "${wanted}"`;
+  // The editor's keyboard navigation works even in a preview without the checkers.
+  async function keyboard() {
+    const field = 'document.querySelector("#editor textarea")';
+    const value = () => page.evaluate(`${field}.value`);
+    const focused = () => page.evaluate(`document.activeElement === ${field}`);
+    const focus = () => page.evaluate(`((it) => { it.focus(); it.setSelectionRange(it.value.length, it.value.length); })(${field})`);
+    await focus();
+    const before = await value();
+    hold("check: the hint for leaving the editor is visible", await page.evaluate(`document.getElementById(${field}.getAttribute("aria-describedby"))?.checkVisibility() === true`));
+    await page.evaluate(`window.editorInputs = 0; ${field}.addEventListener("input", () => { window.editorInputs += 1; });`);
+    await page.key("Escape", 27);
+    await page.key("Tab", 9);
+    hold("check: Escape and Tab leave the editor, and the proof is unchanged",
+      await page.evaluate('document.activeElement.id === "also" && window.editorInputs === 0') && (await value()) === before,
+      `focus: ${await page.evaluate("document.activeElement.tagName")}, unchanged: ${(await value()) === before}, edits: ${await page.evaluate("window.editorInputs")}`);
+
+    await focus();
+    const after = await value();
+    await page.key("Tab", 9);
+    hold("check: Tab indents again after leaving", (await focused()) && (await value()) === after + "  ");
+    const indented = await value();
+    await page.key("Escape", 27);
+    await page.key("x", 88, { text: "x" });
+    await page.key("Tab", 9);
+    hold("check: typing after Escape restores indentation", (await focused()) && (await value()) === indented + "x  ");
+    const typed = await value();
+    await page.key("Escape", 27);
+    await page.key("Tab", 9, { modifiers: 8 }); // Shift + Tab
+    hold("check: Shift and Tab still leave backwards", !(await focused()) && (await value()) === typed);
+    await focus();
+    await page.key("Tab", 9);
+    hold("check: a backward exit also restores indentation", (await focused()) && (await value()) === typed + "  ");
+  }
+  if (option) {
+    await page.until(state("verdict", "unsure"), 30);
+    await page.evaluate('document.querySelector("#editor textarea").value = document.getElementById("claim-text").content.textContent');
+    await keyboard();
+    await page.close();
+    return;
+  }
   const open = (id) => page.evaluate(`document.querySelector('#tabs [data-id="${id}"]').click()`);
   const read = (id) => page.evaluate(`document.getElementById("${id}").textContent`);
   const answered = async (what, id, wanted, seconds) => {
@@ -272,6 +318,7 @@ async function check() {
     await answered(`${id} is accepted`, "verdict", "accepted", 300);
   }
   sound(page, "check used");
+  await keyboard();
   await page.close();
 }
 
@@ -292,10 +339,8 @@ try {
   await look();
   await rattle();
   await demos();
-  if (!option) {
-    await home();
-    await check();
-  }
+  if (!option) await home();
+  await check();
   await card();
 } finally {
   await chrome.close();

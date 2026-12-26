@@ -230,10 +230,10 @@ main > .demo { padding-top: clamp(2.4rem, 5vw, 4.2rem); }
 .byte { min-width: 1.85rem; padding: 0.2rem 0; border: 2px solid currentColor; background: var(--leaf); color: var(--text); border-color: var(--print); font: 0.84rem/1.35 var(--code); cursor: pointer; }
 .byte.size { background: none; color: inherit; }
 .byte[aria-pressed="true"] { background: var(--print); color: var(--paper); text-decoration: line-through; }
-.lines { min-height: 7.4rem; font: 0.8rem/1.55 var(--code); overflow-wrap: anywhere; }
-.lines li { padding: 0.15rem 0 0.15rem 0.7rem; border-left: 3px solid currentColor; }
-.lines li + li { margin-top: 0.3rem; }
-.lines .bad { background: var(--print); color: var(--paper); }
+ol.lines { min-height: 7.4rem; font: 0.8rem/1.55 var(--code); overflow-wrap: anywhere; }
+ol.lines li { padding: 0.15rem 0 0.15rem 0.7rem; border-left: 3px solid currentColor; }
+ol.lines li + li { margin-top: 0.3rem; }
+ol.lines .bad { background: var(--print); color: var(--paper); }
 
 /* The programs hang from a cord, as the booklets do at a fair */
 

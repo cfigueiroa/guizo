@@ -128,6 +128,12 @@ export async function browser() {
         await Promise.race([done, wait(30_000).then(() => Promise.reject(new Error(`${url} did not load in 30 s`)))]);
         await evaluate("document.fonts.ready.then(() => true)");
       },
+      /** Sends a key through Chrome, with its usual action in the page. */
+      async key(key, windowsVirtualKeyCode, { modifiers = 0, text } = {}) {
+        const event = { key, code: key.length === 1 ? `Key${key.toUpperCase()}` : key, windowsVirtualKeyCode, modifiers };
+        await tell("Input.dispatchKeyEvent", { ...event, type: "keyDown", ...(text ? { text } : {}) });
+        await tell("Input.dispatchKeyEvent", { ...event, type: "keyUp" });
+      },
       /** Waits until the expression holds. */
       async until(expression, seconds) {
         const began = Date.now();
