@@ -40,13 +40,11 @@ jobs:
         run: |
           bin=$PWD/antt/target/release
           for own in ~/.cache/guizo/*; do
-            find "$own" -name '*.oantt' -printf '%s %P\n' | sort -k2 | tee "$(basename "$own").list" | head -n 40
+            find "$own" -name '*.oantt' -printf '%s %P\n' | sort -k2 > "$(basename "$own").list"
             wc -l "$(basename "$own").list"
             sed 's|^[0-9]* [^/]*/||; s|-.*||' "$(basename "$own").list" | sort | uniq -c
           done
-          "$bin/antt-core" --help || true
-          find ~/.guizo/toolchain -size +1M -not -name '*.oantt' -printf '%s %P\n' | sort -rn | head -n 60
-          find ~/.guizo/toolchain/root/bazel-out/k8-fastbuild/bin/library ~/.guizo/toolchain/root/bazel-out/k8-fastbuild/bin/bazel -maxdepth 2 | head -n 200
+          grep -v Quoted hello-*.list
           tail -n +1 ~/.guizo/toolchain/steps/verdict.args
       - name: Ask both kernels, the verdict's folder first
         shell: bash
