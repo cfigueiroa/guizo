@@ -26,7 +26,7 @@ Think of a program of 30 to 300 lines that does something, and that is not on [t
    python3 guizo/tools/run.py everyday --guizo guizo YOUR_PROGRAM
    ```
 
-5. **Send it.** The commit asks if it may link the machine to a fork of yours, new or old: answer `y`. The push prints an address, and that one opens the pull request.
+5. **Send it.** The commit asks if it may link the machine to a fork of yours, new or old: answer `y`. Then open `https://github.com/cfigueiroa/guizo/compare/main...YOUR-NAME:FORK:my-program?expand=1`, with your account and the name of your fork in it, `guizo` or `rattle`. If you had a fork of Rattle already, the address that the push prints leads to Rattle, which takes no contributions.
 
    ```sh
    git switch -c my-program

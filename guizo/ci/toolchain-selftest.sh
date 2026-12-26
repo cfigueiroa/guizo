@@ -135,6 +135,8 @@ case $1 in
     goal println!change-requires, line 14 : ⟦price ≤ paid⟧'
     fi
     if grep -qF 'Command::new' "$word" && [ "$wrong" != proves-a-command ]; then
+      grep -qF '#[unconfined]' "$word" || refuse 1 'error: the function around this uses `std::process::launch::impl-Command::output`, which may do any IO
+    mark the function `#[unconfined]`'
       refuse 1 'error: a call that no proof covers
     `Command` starts another program, which no proof covers yet, so only `rattle build --unproved` can build it'
     fi

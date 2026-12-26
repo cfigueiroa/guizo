@@ -28,6 +28,40 @@ commit_email_domains = ["users.noreply.github.com"]
 # Whole addresses a commit may carry besides those: the forge signs with this one when it creates
 # a merge commit itself.
 commit_addresses = ["noreply@github.com"]  # leakscan:allow email
+# Commits that may keep the address they have, each by its whole hash. Their authors published them on
+# Rattle with that address before this project invited them, and the invitation, whose issue is named here,
+# says that the address stays visible. Nothing else is excused, and no address is written down.
+commits_public_before = [
+  "87950e26ef1df70e58dd414fc2330f3b0ca6d1ba",  # issue 161
+  "07fc33393bdc73a2bbd6cbf738fdb031e3d757f9",  # issue 161
+  "0a6e65d1e3594b6bc60cf15780e1a21397b47977",  # issue 161
+  "630f5838618eb88dc8a1b9ae9804bc234e765454",  # issue 162
+  "3f804409ec89ec59ec30a517f74329126255f2c7",  # issue 162
+  "1995e8fc062195643a34d8474bab1ce4bc1263db",  # issue 162
+  "4b04c4e90cde38b21dd458291d8ddffd106831d0",  # issue 163
+  "abf5bcb846f5570673998846a07ae67255f30d02",  # issue 164
+  "c793d965d8b7fdfe688c67a584d44ed856d2bc64",  # issue 167
+  "6dcfd6011b5f2ddf7b91f0d4913303c350bceb91",  # issue 168
+  "f7d64787455bd7a9226eddd869affe92d5c51cc9",  # issue 169
+  "a3ea327fd8bde4d9bc99ed23292e89742daafb1e",  # issue 170
+  "690196ff8fc0053a66786a950174fecae3202fdc",  # issue 175
+  "262290d69281dec880152565dd36344197a6bf46",  # issue 175
+  "4dec2e3190d909907956265a5e512d19521757aa",  # issue 178
+  "66d44066f787251bc75687106f90bc7ff6c1a7c9",  # issue 179
+  "ad2591f40aeb7642a2fe3476dc8081e7289f3b75",  # issue 180
+  "6bce05d225657631b2f1f69d24e20de6182bd099",  # issue 182
+  "b4db967d5e0355992740f276b303403ed7292546",  # issue 186
+  "f76440722a231e0c8ea76fb5a4c98fa964d08fca",  # issue 186
+  "bde155547f802dc1774cb26c7b7cc78b432812c1",  # issue 186
+  "f34d93083bdeea1687cc835c2be9db7bcba12e7f",  # issue 186
+  "1ee3749250c74d916c048ea134e1dd2c914f0132",  # issue 186
+  "54efb6aade41263867eafb54d5ad321a4ec6838d",  # issue 187
+  "92a2406ef6e681cbc887a6510d3483356d5794bf",  # issue 189
+  "5567c1e18011221f858c0ff927d27234e74af7c8",  # issue 193
+  "02b5f49b0478db8c8b7af5e302f1f1088a234700",  # issue 194
+  "5fe3759089c6a93b02bd53123575278f04203f1a",  # issue 257
+  "9a02f4c030f33c6001ff2f9f5068cf5b2e1d6b74",  # issue 262
+]
 
 [[divergence]]
 path = "AGENTS.md"

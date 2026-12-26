@@ -219,13 +219,16 @@ def cmd_identity_check(args: argparse.Namespace) -> int:
     addresses = tuple(address.lower() for address in document.get("commit_addresses", []))
     if not domains:
         return _fail("commit identities", ["the policy has no commit_email_domains"])
+    public_before = document.get("commits_public_before", [])
+    if malformed := identity.not_hashes(public_before):
+        return _fail("commit identities", [f"commits_public_before has an entry that is no whole hash: {entry!r}" for entry in malformed])
     base = args.base if args.base is not None else document.get("base_commit", "")
     try:
         commits = identity.git_commits(args.root, base, args.head)
     except subprocess.CalledProcessError as error:
         detail = error.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no output"]
         return _fail("commit identities", [f"git log failed: {detail[0]}"])
-    code = _fail("commit identities", identity.check(commits, domains, addresses))
+    code = _fail("commit identities", identity.check(commits, domains, addresses, frozenset(public_before)))
     if code == 0:
         print(f"  {len(commits)} commit(s) checked")
     else:
