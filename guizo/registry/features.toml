@@ -770,10 +770,10 @@ shows = "thread_local!"
 [[feature]]
 area = "system"
 name = "Starting another program"
-state = "not yet"
+state = "partly"
 file = "rattle/library/std/README.md"
 shows = "No verdict covers a program that uses `Command`"
-note = "`Command` is in the sources, and not yet in a compiler to download. It takes a build with `--unproved`. `run_with_limit` starts a program by calling C, and has a verdict."
+note = "`Command` works, and takes a build with `--unproved`: no proof covers a second process. `run_with_limit` starts a program by calling C, and has a verdict."
 
 [[feature]]
 area = "system"
