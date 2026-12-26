@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: a test of a folder for --pack that exists (see guizo/docs/DIVERGENCES.md).
 
 # recheck_test.sh: tests how recheck.sh ends if the proof or a command is bad. Stand-ins take the place of AnTT, so this
 # says nothing of a proof. It takes seconds and builds nothing. It runs on Linux, and on a Mac with Bash 4.4 or later.
@@ -79,6 +80,11 @@ PACK=$tmp/packed recheck
 [ $status != 0 ] && grep -q '^PACK is ignored' "$tmp/said" || fail "with PACK set, a proof with other specs is accepted, or nothing is said"
 recheck "--pack=$tmp/packed"
 [ $status = 10 ] && [ -d "$tmp/packed" ] && grep -q '^NOT CHECKED: ' "$tmp/said" || fail "it doesn't cut a proof down, or doesn't say that it checked nothing"
+# The folder exists now. That has to be said before any work is done, and what is in it has to stay.
+touch "$tmp/packed/mine"
+recheck "--pack=$tmp/packed"
+[ $status = 1 ] && grep -q '^error: .*/packed exists' "$tmp/said" && ! grep -q '^the claim' "$tmp/said" && [ -e "$tmp/packed/mine" ] ||
+  fail "with --pack and a folder that exists, it goes to work, or says nothing of the folder"
 
 # The first list is made, and sort fails for the later ones. Two empty lists are the same, but nothing was compared.
 real=$(command -v sort)

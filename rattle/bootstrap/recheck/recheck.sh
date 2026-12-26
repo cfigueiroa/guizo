@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: three changes, two of them by Rishi Jindal (see guizo/docs/DIVERGENCES.md).
 
 # recheck.sh PROGRAM OUTPUT CACHE...: makes an executable that meets claims/PROGRAM.antt, with only antt.
 #
@@ -32,6 +33,8 @@ output=$(realpath -- "${2#--pack=}")
 for cache in "${@:3}"; do caches+=("$(realpath "$cache")"); done
 verdict=${caches[-1]}
 [ "$2" = - ] || [ "$pack" ] || rm -f "$output"
+# To find this out only when the caches are cut would cost all the work before it.
+[ -z "$pack" ] || [ ! -e "$output" ] || { echo "error: $output exists, and --pack makes a new folder" >&2; exit 1; }
 [ -z "$(find "${caches[@]}" ! -type f ! -type d -print -quit)" ] || { echo "error: a cache has a link or a special file" >&2; exit 1; }
 [ -z "${MIR:-}" ] || : "${LISTING:?}" "${RUN_UNDER?names what runs LISTING, and may be empty only for a faithful build}"
 export LC_ALL=C ANTT=${ANTT:-$root/build/cargo/release/antt} JOBS=${JOBS:-8}
