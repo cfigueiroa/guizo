@@ -1636,17 +1636,17 @@ reason = "Correction E307 of guizo/registry/corrections.toml: what the page says
 [[divergence]]
 path = "rattle/logic/linux/calls/src/SystemCalls.antt"
 kind = "modified"
-reason = "Record 0012 of guizo/docs/DECISIONS, for issue 242: `is_family` lists AF_VSOCK, the family of the sockets between a virtual machine and its host. The model of Linux in x86-model has it already."
+reason = "Record 0013 of guizo/docs/DECISIONS, for issue 242: `is_family` lists AF_VSOCK, the family of the sockets between a virtual machine and its host. The model of Linux in x86-model has it already."
 
 [[divergence]]
 path = "rattle/logic/linux/signatures/src/Signatures.antt"
 kind = "modified"
-reason = "Record 0012 of guizo/docs/DECISIONS, for issue 242: what a crate assumes of `socket` and `socketpair` has the same family. `every_signature` in rattle/logic/linux/host/tests asks that the two be equal."
+reason = "Record 0013 of guizo/docs/DECISIONS, for issue 242: what a crate assumes of `socket` and `socketpair` has the same family. `every_signature` in rattle/logic/linux/host/tests asks that the two be equal."
 
 [[divergence]]
 path = "rattle/compiler/backend/refinement/linux/tests/lemmas/Commands.antt"
 kind = "modified"
-reason = "Record 0012 of guizo/docs/DECISIONS, for issue 242: the test of the families that pass has the fourth one, and one more that does not."
+reason = "Record 0013 of guizo/docs/DECISIONS, for issue 242: the test of the families that pass has the fourth one, and one more that does not."
 
 [[divergence]]
 paths = [
@@ -1747,14 +1747,49 @@ kind = "modified"
 reason = "Pull request 250 of this repository, by BeastAyyG, who first proposed it upstream as pull request 51: the sample of the AnTT primer names no import that it does not use."
 
 [[divergence]]
+path = "rattle/bootstrap/recheck/recheck.sh"
+kind = "modified"
+reason = "Two changes by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012. commit eb7b1d6930d766c59d5d03c401fbb6a3e289d3e5, patch id 715dc7b252037512b8ae70f419147ae5670b75ce (git patch-id --stable): a message shows only plain text, so a proof cannot write codes to the terminal, and two lists that could not be made are not equal. commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545: --pack cuts the caches down to what the check of one program needs, and a refusal says which kind it is. The fork's own part: with --pack and a folder that exists it ends at once."
+
+[[divergence]]
+path = "rattle/bootstrap/recheck/README.md"
+kind = "modified"
+reason = "Two paragraphs by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: on --pack, of commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545, and on verify.sh, of commit 3f475134dd99b3718d1fd017b50cc9f86ccdce8e, patch id ffe84796993a0c5ae2210fbd5cd5da324c23849e (git patch-id --stable)."
+
+[[divergence]]
+path = "rattle/bootstrap/recheck/recheck_test.sh"
+kind = "added"
+reason = "The test of recheck.sh by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: commit eb7b1d6930d766c59d5d03c401fbb6a3e289d3e5, patch id 715dc7b252037512b8ae70f419147ae5670b75ce, and commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545 (git patch-id --stable). The fork added the case of a folder for --pack that exists."
+
+[[divergence]]
+paths = [
+  "rattle/bootstrap/recheck/pack/Cargo.lock",
+  "rattle/bootstrap/recheck/pack/Cargo.toml",
+  "rattle/bootstrap/recheck/pack/src/main.rs",
+]
+kind = "added"
+reason = "The tool that cuts a proof down to what a recheck needs, by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545 (git patch-id --stable). Nobody has to trust it. The fork's own part, in main.rs: a module's name that verify.sh would not take, such as a path to another folder, gives no file its name, and no file is written over."
+
+[[divergence]]
+paths = [
+  "rattle/bootstrap/recheck/DOWNLOADS.md",
+  "rattle/bootstrap/recheck/verify.sh",
+  "rattle/bootstrap/recheck/verify_faults.py",
+  "rattle/bootstrap/recheck/verify_test.sh",
+  "rattle/bootstrap/recheck/written.sh",
+]
+kind = "added"
+reason = "The check of a downloaded program against a promise that the reader chooses, with its page and its tests, by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: commit 3f475134dd99b3718d1fd017b50cc9f86ccdce8e, patch id ffe84796993a0c5ae2210fbd5cd5da324c23849e (git patch-id --stable). The fork added the section In Guizo to the page. The other files are as their author wrote them."
+
+[[divergence]]
 path = "rattle/compiler/backend/refinement/x86/tests/src/lib.rt"
 kind = "modified"
-reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have."
 
 [[divergence]]
 path = "rattle/compiler/backend/refinement/linux/tests/src/lib.rt"
 kind = "modified"
-reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have."
 
 [[divergence]]
 path = "rattle/compiler/syntax/src/escapes.rt"
@@ -1764,4 +1799,20 @@ reason = "Correction 261 of guizo/registry/corrections.toml: a raw tab, line fee
 [[divergence]]
 path = "rattle/compiler/syntax/expand/src/splice/eager.rt"
 kind = "modified"
-reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does."
+
+[[divergence]]
+paths = [
+  "rattle/README.md",
+  "rattle/reference/stage0/README.md",
+]
+kind = "modified"
+reason = "By Fernand0Devel0per, who first proposed it upstream as pull request 1605 and allowed it in issue 261 of this repository: the README says how much memory the bootstrap takes, as measured, and that 16 GiB are enough with fewer jobs. The sentence on imports is left out, because it is about a change of code that did not come with it."
+
+[[divergence]]
+paths = [
+  "rattle/logic/floats/BUILD.bazel",
+  "rattle/logic/floats/antt-project.json",
+]
+kind = "modified"
+reason = "Pull request 269 of this repository, by 404khai, who first proposed it upstream as pull request 39: the project of the proofs of floating point names the extensions that its modules need, so the whole folder can be checked. A project file has no room for a comment, so its notice stands in the BUILD.bazel beside it."

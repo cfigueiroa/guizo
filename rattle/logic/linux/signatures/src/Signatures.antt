@@ -1,6 +1,6 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
--- Modified by the Guizo project: sockets between a virtual machine and its host may be made. Record 0012.
+-- Modified by the Guizo project: sockets between a virtual machine and its host may be made. Record 0013.
 
 -- What a crate assumes of each call. The link checks it against the table that comes from the x86
 -- model, which crates can't import.

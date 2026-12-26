@@ -1,9 +1,12 @@
 # Copyright 2026 Caio Figueirôa
 # SPDX-License-Identifier: Apache-2.0
 
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -120,8 +123,10 @@ class ProvenanceTest(unittest.TestCase):
         base |= {"t/b/src/main.rt": "fn a() {}\n", "t/b/expected.txt": "1\n"}
         base |= {"t/c/check.sh": "diff said.txt -\n", "t/c/said.txt": "1\n"}
         base |= {"t/d/BUILD.bazel": "golden_test()\n", "t/d/stdout": "1\n"}
+        base |= {"t/e/BUILD.bazel": "antt_library()\n", "t/e/antt-project.json": "{}\n"}
         for output, program in (("t/a.txt", "t/a.rt"), ("t/a.stdout", "t/a.rt"), ("t/b/expected.txt", "t/b/src/main.rt"),
-                                ("t/c/said.txt", "t/c/check.sh"), ("t/d/stdout", "t/d/BUILD.bazel")):
+                                ("t/c/said.txt", "t/c/check.sh"), ("t/d/stdout", "t/d/BUILD.bazel"),
+                                ("t/e/antt-project.json", "t/e/BUILD.bazel")):
             changes = {output: "modified", program: "modified"}
             told = {output: "2\n", program: f"fn a() {{}}\n// {MARKER}\n"}
             untold = told | {program: "fn a() { }\n"}
@@ -181,6 +186,41 @@ class ProvenanceTest(unittest.TestCase):
                 parsed, errors = provenance.parse_policy(broken)
                 self.assertIsNone(parsed)
                 self.assertIn(words, "\n".join(errors))
+
+    def test_a_repository_is_read_with_few_processes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            def git(*arguments):
+                command = ["git", "-C", folder, "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "core.autocrlf=false"]
+                return subprocess.run([*command, *arguments], capture_output=True, check=True, text=True).stdout.strip()
+
+            def write(path, text):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes(text.encode("utf-8"))
+
+            git("init", "--quiet")
+            for index in range(20):
+                write(f"src/{index}.rs", UPSTREAM["src/a.rs"])
+            git("add", "."), git("commit", "--quiet", "-m", "base"), git("tag", "base")
+            for index in range(20):
+                write(f"src/{index}.rs", UPSTREAM["src/a.rs"] + (f"// {MARKER}\n" if index else "// é\n"))
+            write("src/new.rs", "fn new() {}\n")
+            git("add", "."), git("commit", "--quiet", "-m", "changed")
+            document = {
+                "schema": 1, "base_tag": "base", "base_commit": git("rev-parse", "base"), "owned": ["ours/"],
+                "modification_marker": MARKER,
+                "divergence": [{"paths": [f"src/{index}.rs" for index in range(20)], "kind": "modified", "reason": "because"},
+                               {"path": "src/new.rs", "kind": "added", "reason": "because"}],
+            }
+            parsed, errors = provenance.parse_policy(document)
+            self.assertIsNotNone(parsed, errors)
+            for head in ("HEAD", None):
+                with self.subTest(head=head), mock.patch.object(subprocess, "Popen", wraps=subprocess.Popen) as started:
+                    problems = provenance.run(root, parsed, head)
+                    self.assertTrue(any("src/0.rs" in problem and "without the notice" in problem for problem in problems), problems)
+                    self.assertFalse([problem for problem in problems if "src/1" in problem], problems)
+                    self.assertLess(started.call_count, 6)
 
     def test_helpers(self):
         self.assertTrue(provenance.is_protected("x/LICENSE-MIT"))

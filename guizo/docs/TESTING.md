@@ -118,7 +118,7 @@ Later that day [run 51763445580](https://github.com/cfigueiroa/guizo/actions/run
 
 [Run 51919169767](https://github.com/cfigueiroa/guizo/actions/runs/51919169767) asked for the compiler with all 71 ([raw data](../measurements/compiler-correction-run-51919169767.json)). Bazel tests 32 of them: the 30, the one of a malformed `#[inline]`, and the one that lets a program start another. All 54 targets pass with that compiler, and with that of the base each of the 32 shows its own fault. This compiler has 112,113,856 bytes.
 
-[Run 51973514760](https://github.com/cfigueiroa/guizo/actions/runs/51973514760) asked for the compiler whose logic has the sockets of [record 0012](DECISIONS/0012-sockets-of-virtual-machines.md) too ([raw data](../measurements/compiler-correction-run-51973514760.json)). The same 54 targets pass with it, and the same 32 faults show with that of the base.
+[Run 51973514760](https://github.com/cfigueiroa/guizo/actions/runs/51973514760) asked for the compiler whose logic has the sockets of [record 0013](DECISIONS/0013-sockets-of-virtual-machines.md) too ([raw data](../measurements/compiler-correction-run-51973514760.json)). The same 54 targets pass with it, and the same 32 faults show with that of the base.
 
 Until that day the script had one correction, that of upstream's item 21. Its half `without` built a compiler too, and its half `with` ran the proof of the crate that the correction changes.
 
@@ -137,6 +137,16 @@ The three builds took 2,935, 2,391 and 1,971 seconds, each on another model of p
 The third run, [run 51362889221](https://github.com/cfigueiroa/guizo/actions/runs/51362889221) of the same day, had only the half `with`, on `main` with the eight corrections of [record 0007](DECISIONS/0007-corrections-in-a-lot.md) on top (MEASURED, one run, [raw data](../measurements/compiler-correction-run-51362889221.json)). Stages 4 and 5 came out equal, and the compiler, of 111,887,856 bytes, passed the test and the proof. The build took 2,152 seconds, the test 498 and the proof 56, and the least memory available in a step after the build was 6.1 GiB of 15.6.
 
 A later run, [run 51413503744](https://github.com/cfigueiroa/guizo/actions/runs/51413503744) of that evening, had only the half `with` too, on the branch with the nineteen corrections (MEASURED, one run, [raw data](../measurements/compiler-correction-run-51413503744.json)). Stages 4 and 5 came out equal, and the compiler passed the test and the proof. On 2026-12-24 [run 51471456184](https://github.com/cfigueiroa/guizo/actions/runs/51471456184) built it again from `main`, on another machine, and it came out the same, byte for byte (MEASURED, [raw data](../measurements/compiler-correction-run-51471456184.json)).
+
+## What runs when the check of a download changes
+
+The workflow `recheck` tests the scripts of `rattle/bootstrap/recheck`, which check a program again without the compiler that made it ([record 0012](DECISIONS/0012-check-a-downloaded-program.md)). It asks for three things:
+
+- `recheck_test.sh`: `recheck.sh` refuses a proof with other specs, also when a command fails, and shows only plain text.
+- `verify_faults.py`: `verify.sh` never says `VERIFIED` after one of its commands failed. It makes each command fail once before it did anything and once after, gives wrong answers with the exit status 0, and puts false commands and messages around the check.
+- The tests of `pack`, the tool that cuts a proof down, which are about the names of the files that it writes.
+
+Stand-ins take the place of AnTT, so none of this says anything of a proof. `verify_test.sh`, in the same folder, does it with a real proof and with false ones. It needs the compiler to make them, and nobody has run it here yet.
 
 ## What runs when the example changes
 

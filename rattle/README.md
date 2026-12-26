@@ -1,3 +1,4 @@
+<!-- Modified by the Guizo project: issue 261, by Fernand0Devel0per. -->
 # Rattle
 
 This folder contains the Rattle language: its compiler, program logic, standard library and examples. If you are new to Rattle, build the compiler below and then read [the guide](docs/GUIDE.md).
@@ -60,6 +61,8 @@ Bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of me
 ```
 
 This builds AnTT with Cargo, uses AnTT to build a first compiler, and then rebuilds the compiler with itself four times, checking that the last two builds match byte for byte. The result is in `build/rattle`. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled. After editing the compiler or the logic, run `./bootstrap.sh build/rattle` to rebuild from your existing compiler in about 45 minutes.
+
+A machine with 16 GiB of memory is enough if fewer jobs run at once. `JOBS=4 JOB_MEMORY=2 ./bootstrap.sh` took three and a half hours on a laptop with 12 threads, and its processes held under 8 GiB together. The largest single process takes 7.3 GiB, whatever those two are. Without `JOBS`, the first compiler is built by as many jobs of 4 GiB as the free memory fits.
 
 ## Testing
 

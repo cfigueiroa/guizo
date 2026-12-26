@@ -11,7 +11,7 @@ Never proved anything? Take [an everyday program](https://github.com/cfigueiroa/
 ## Your first pull request
 
 1. **Pick one thing.** A [good first issue](https://github.com/cfigueiroa/guizo/labels/good%20first%20issue) says what happens today, which files to change, and how to see that it is done. Write a comment there, so that nobody does it twice. A mistake that you found yourself is as good.
-2. **Get the project.** Fork it on the forge, and put your fork's name in the third line. The download is about 160 MB. On Windows, do this inside WSL.
+2. **Get the project.** Fork it on the forge, and put your fork's name in the third line. If you have a fork of Rattle already, there is nothing to fork: GitHub keeps one for both, so write `YOUR-NAME/rattle` there. The download is about 160 MB. On Windows, do this inside WSL.
 
    ```sh
    git clone https://github.com/cfigueiroa/guizo

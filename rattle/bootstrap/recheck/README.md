@@ -1,12 +1,18 @@
+<!-- Modified by the Guizo project: two paragraphs by Rishi Jindal, on pack and on verify.sh (see guizo/docs/DIVERGENCES.md). -->
+
 # Rechecking a verdict
 
 A verdict is normally checked by the compiler's own binary. `recheck.sh` checks it again with only AnTT, and then has the small backend compile the MIR that was proved. So the executable meets its claim even if the compiler that made the proofs was wrong. If you don't trust the proofs' author, or the compiler that made their caches, set `KERNEL=both`. A hostile compiler also must not be able to change this tree or AnTT, so run it in a sandbox, or recheck in a fresh checkout that is given only its caches.
+
+If someone gave you an executable and its proof, [`verify.sh`](DOWNLOADS.md) makes the same check and compares the result with what you have. It has its own copy of the steps that decide, in one file, and also runs on a Mac.
 
 1. AnTT checks the claim, from `claims/` and the crates' `specs/`.
 2. The verdict's MIR is written out as modules, with search trees for the backend.
 3. AnTT checks the logic, the model of x86, the backend's proof, those modules and `Result.antt`, whose `Wanted` is the statement.
 4. `antt-core` checks all of that and the compiler's files again, and then a term of that type. The compiler's copies of what the claim cites have to print as those of step 1 do.
 5. `../assemble.sh` runs the backend on the modules.
+
+With `--pack=FOLDER` in place of `OUTPUT`, it cuts the caches down to the items that step 4 needs, with [`pack/`](pack/src/main.rs), and stops without a check, with the exit status 10. That new folder can then stand in for all of them. `pack` isn't trusted.
 
 With `MIR` and `LISTING` set, step 2 takes the modules from a file of MIR. That shows that the proofs are of the MIR that a given front end makes, and leaves the proved part of the file in `cut.mir`.
 
