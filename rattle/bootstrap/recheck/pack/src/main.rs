@@ -1,5 +1,6 @@
 // Copyright 2026 Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: a checked file cannot choose where its part is written (see guizo/docs/DIVERGENCES.md).
 
 //! `pack OUTPUT FINAL MADE... -- CACHE...`: cuts a proof down to what a recipient needs.
 //!
@@ -18,6 +19,8 @@ use antt_bytes::checksum::Xxh64;
 use antt_bytes::items::{MAGIC, itag, rtag, tag::*};
 use antt_bytes::wire::{Bytes, put};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs::File as NewFile;
+use std::io::Write;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -318,6 +321,18 @@ fn modules(folder: &str) -> Result<Vec<(String, PathBuf)>, Error> {
     Ok(all)
 }
 
+/// The name of the file for a module. The name of a module from the folder `long` is what its file says, so it can be a path to
+/// another folder. A name that is no plain one, or that is too long, is told by the module line alone.
+fn file_name(module: &str, number: usize) -> String {
+    let is_plain = |it: char| it.is_ascii_alphanumeric() || "-_.'".contains(it);
+    let begins_well = module.starts_with(|it: char| it.is_ascii_alphanumeric());
+    if begins_well && module.len() <= 128 && module.chars().all(is_plain) {
+        format!("{module}.oantt")
+    } else {
+        format!("long-{number}.oantt")
+    }
+}
+
 fn main() -> Result<(), Error> {
     let arguments = Vec::from_iter(std::env::args().skip(1));
     let middle = arguments.iter().position(|it| it == "--").filter(|&it| it >= 2);
@@ -387,9 +402,8 @@ fn main() -> Result<(), Error> {
             return Err(format!("the module {module} has two files that are both needed").into());
         }
         let cut = file.cut(keep).map_err(|e| format!("{module}: {e}"))?;
-        // A name that is too long for a file is told by the module line alone.
-        let name = if module.len() > 128 { format!("long-{}", written.len()) } else { module.to_string() };
-        std::fs::write(Path::new(&arguments[0]).join(name + ".oantt"), &cut)?;
+        // This fails if the file is there, since that is the one of another module.
+        NewFile::create_new(Path::new(&arguments[0]).join(file_name(module, written.len())))?.write_all(&cut)?;
         (kept, bytes) = (kept + keep.len(), bytes + cut.len());
     }
     eprintln!(
@@ -399,4 +413,23 @@ fn main() -> Result<(), Error> {
         bytes / 1_000_000
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::file_name;
+
+    /// verify.sh takes only files with such names, and refuses the whole proof for another one.
+    #[test]
+    fn a_plain_name_stays() {
+        assert_eq!(file_name("Rattle-cat-crate-proofs.Guarantee_1.It's", 7), "Rattle-cat-crate-proofs.Guarantee_1.It's.oantt");
+    }
+
+    #[test]
+    fn a_module_cannot_choose_the_folder() {
+        let long = "a".repeat(129);
+        for name in ["../../Other", "/tmp/Other", "a/b", "a\\b", "..", ".hidden", "-x", "", "a b", "a\n", "\u{2115}", long.as_str()] {
+            assert_eq!(file_name(name, 7), "long-7.oantt", "{name:?}");
+        }
+    }
 }
