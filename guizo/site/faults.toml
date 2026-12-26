@@ -271,3 +271,10 @@ files = [
   "rattle/README.md",
   "rattle/reference/stage0/README.md",
 ]
+
+[[tests]]
+text = "The project of the proofs of floating point names the extensions that its modules need, so AnTT can check the whole folder. By 404khai, in [pull request 269](https://github.com/cfigueiroa/guizo/pull/269)."
+files = [
+  "rattle/logic/floats/BUILD.bazel",
+  "rattle/logic/floats/antt-project.json",
+]
