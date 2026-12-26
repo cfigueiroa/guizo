@@ -18,7 +18,9 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 
 ### Fixed
 
-- A raw tab or line break in a character or byte literal is refused, as in Rust. The correction, its specification and its test are by archclx, in [pull request 246](https://github.com/cfigueiroa/guizo/pull/246).
+- A crate that says it is of 2015, 2018 or 2021 gets more of the rules of its edition: what a closure captures, what `into_iter()` gives on an array and on a boxed slice, what the prelude has, and the type of what only jumps. noler-projects, of Open Rattle, wrote it.
+- A method call that Rust gives to an `impl<T: ?Sized> A for Box<T>`, or to one for a reference, is refused where it ran another method of the same name. An impl that only passes the call on is no reason to refuse. Rishi Jindal wrote it, in rattlelang/rattle.
+- `ilog`, `ilog2` and `ilog10` panic with Rust's words. By Egor Urvanov, in the Rattle Foundation's repository.
 - AnTT reads four kinds of text as its own rules say. From each of the four somebody had drawn a proof of a false statement, where the text stands under an axiom that is allowed. manelsen, of Open Rattle, corrected the first three and found the last, which noler-projects, also of Open Rattle, corrected:
   - A line that names a constructor through its type brings the constructor of that name, and not another that a module passed on under it. This is fault R101 of upstream's record.
   - A line that seems to begin with a library, and begins with a name of the same spelling, is refused. This is fault R111 of upstream's record.
@@ -26,6 +28,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
   - A record that is opened inside a block lends no name that a later line of the block takes. Upstream's record does not have this one. In that of Open Rattle it is fault E307.
 - The compiler refuses an `#[inline]` that is malformed or that a function has twice. By anudeep2710, in [pull request 210](https://github.com/cfigueiroa/guizo/pull/210).
 - The Tab key can leave the proof editor of [the page that checks a proof](https://guizo-lang.org/check/): press Escape first. By Thisismeyassine, in [pull request 234](https://github.com/cfigueiroa/guizo/pull/234). The text there is drawn on the line on which it is typed again.
+- A raw tab or line break in a character or byte literal is refused, as in Rust. The correction, its specification and its test are by archclx, in [pull request 246](https://github.com/cfigueiroa/guizo/pull/246).
 
 ## 0.1.0-alpha.5, of 2026-12-25
 

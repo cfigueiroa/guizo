@@ -145,6 +145,14 @@ Three of the compiler and four of AnTT came together after them. The four are of
 | R131 of upstream's record | `antt/crates/antt-elab/src/scope/imports.rs`, `antt/crates/antt-elab/src/scope/means.rs`; added: `antt/crates/antt-elab/tests/mounted_behind_applied_module.rs` | A library behind a name that is given arguments got none of them, so its type was another. They are kept, and a use that lacks them is refused. | manelsen, in Open Rattle |
 | E307 of the record of Open Rattle, which upstream's does not have | `antt/crates/antt-elab/src/scope/decls.rs`, `antt/crates/antt-elab/src/tests/blocks_scope.rs`, `antt/docs/surface-syntax.md` | In a block with a name, `open … use *` lent a name that a later line takes, so a line below changed what a statement above it says. It lends no such name. | noler-projects, in Open Rattle; found by manelsen |
 
+Three more of the compiler and its library came after those:
+
+| Correction | Files | What was wrong, and what changed | Whose work |
+|---|---|---|---|
+| `older-editions`, on the base's list of known faults | what [the policy](../registry/policy.toml) names | A file of an older edition got most rules of 2024 without a word: what a closure captures, what `into_iter()` gives, what the prelude has. These follow the edition now, and what an `$e:expr` matches does not yet. | noler-projects, in Open Rattle |
+| `logarithm-messages` | what [the policy](../registry/policy.toml) names | A logarithm that is not defined panicked with other words than in Rust. | Egor Urvanov, in the Rattle Foundation's repository |
+| `passed-over-impls`, on the base's list of what differs from Rust | what [the policy](../registry/policy.toml) names | A method call went past an impl for a `Box<T>` or a reference with a `?Sized` parameter, and another method ran. It is refused, unless the impl only passes the call on. | Rishi Jindal, in rattlelang/rattle |
+
 Three more commits have tests and no correction:
 
 | Commit | What it holds | Whose work |
