@@ -18,7 +18,7 @@
 
 - A program can open such a socket and have a verdict. `bind`, `listen`, `connect` and `accept4` already take an address of any bytes, so they need no change.
 - The backend's proof has to hold with the longer list, because it shows that each call that passes is one that the model describes. It does not rest on this record.
-- A compiler has the logic that it was built with inside, and refuses to prove with another: `this compiler was built with another logic; RattleLinux differs` (MEASURED, 2026-12-26, [run 51971333110](https://github.com/cfigueiroa/guizo/actions/runs/51971333110)). So the change is of use with the next compiler, and no published one can be told of it.
+- A compiler has the logic that it was built with inside, and refuses to prove with another: "this compiler was built with another logic; `RattleLinux` differs" (MEASURED, 2026-12-26, [run 51971333110](https://github.com/cfigueiroa/guizo/actions/runs/51971333110)). So the change is of use with the next compiler, and no published one can be told of it.
 - More is claimed of Linux than before: that it treats this family as the model says. The base's authors wrote that part of the model, and the fork did not compare it with the kernel.
 - `x86-run`, which runs a program on the model, makes no sockets of this family, as [its page](../../../x86-model/x86-run/docs/DETAILS.md) says. So a program with one cannot be tried there.
 - `AF_NETLINK` and `AF_PACKET` stay out. Through them a program changes the network of the machine, and nobody asked for them.
