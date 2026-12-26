@@ -1,3 +1,4 @@
+<!-- Modified by the Guizo project: issue 261, by Fernand0Devel0per. -->
 # Rattle
 
 This folder contains the Rattle language: its compiler, program logic, standard library and examples. If you are new to Rattle, build the compiler below and then read [the guide](docs/GUIDE.md).

@@ -1769,12 +1769,12 @@ reason = "The check of a downloaded program against a promise that the reader ch
 [[divergence]]
 path = "rattle/compiler/backend/refinement/x86/tests/src/lib.rt"
 kind = "modified"
-reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have."
 
 [[divergence]]
 path = "rattle/compiler/backend/refinement/linux/tests/src/lib.rt"
 kind = "modified"
-reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have."
 
 [[divergence]]
 path = "rattle/compiler/syntax/src/escapes.rt"
@@ -1784,4 +1784,12 @@ reason = "Correction 261 of guizo/registry/corrections.toml: a raw tab, line fee
 [[divergence]]
 path = "rattle/compiler/syntax/expand/src/splice/eager.rt"
 kind = "modified"
-reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does."
+
+[[divergence]]
+paths = [
+  "rattle/README.md",
+  "rattle/reference/stage0/README.md",
+]
+kind = "modified"
+reason = "By Fernand0Devel0per, who first proposed it upstream as pull request 1605 and allowed it in issue 261 of this repository: the README says how much memory the bootstrap takes, as measured, and that 16 GiB are enough with fewer jobs. The sentence on imports is left out, because it is about a change of code that did not come with it."

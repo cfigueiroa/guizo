@@ -264,3 +264,10 @@ files = [
   "rattle/compiler/backend/refinement/linux/tests/src/lib.rt",
   "rattle/compiler/backend/refinement/x86/tests/src/lib.rt",
 ]
+
+[[tests]]
+text = "The README of the language says how much memory a build of the compiler from nothing takes, as it was measured, and that a machine with 16 GiB is enough if fewer jobs run at once. By Fernand0Devel0per, who allowed it in [issue 261](https://github.com/cfigueiroa/guizo/issues/261)."
+files = [
+  "rattle/README.md",
+  "rattle/reference/stage0/README.md",
+]
