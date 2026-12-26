@@ -923,12 +923,12 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the pa
 [[divergence]]
 path = "rattle/compiler/syntax/src/literal.rt"
 kind = "modified"
-reason = "Correction float-suffix of guizo/registry/corrections.toml: a decimal number with a float's suffix is read as a float."
+reason = "Correction float-suffix of guizo/registry/corrections.toml: a decimal number with a float's suffix is read as a float. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
 
 [[divergence]]
 path = "rattle/compiler/syntax/specs/Literals.antt"
 kind = "modified"
-reason = "Correction float-suffix of guizo/registry/corrections.toml: the specification that goes with it."
+reason = "Correction float-suffix of guizo/registry/corrections.toml: the specification that goes with it. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
 
 [[divergence]]
 path = "rattle/compiler/syntax/proofs/Answers/Literal.antt"
@@ -938,7 +938,7 @@ reason = "Correction float-suffix of guizo/registry/corrections.toml: the proof 
 [[divergence]]
 path = "rattle/compiler/syntax/tests/src/literals.rt"
 kind = "modified"
-reason = "Correction float-suffix of guizo/registry/corrections.toml: its tests."
+reason = "Correction float-suffix of guizo/registry/corrections.toml: its tests. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
 
 [[divergence]]
 paths = [
@@ -1732,9 +1732,21 @@ kind = "modified"
 reason = "Pull request 250 of this repository, by BeastAyyG, who first proposed it upstream as pull request 51: the sample of the AnTT primer names no import that it does not use."
 
 [[divergence]]
-paths = [
-  "rattle/compiler/backend/refinement/linux/tests/src/lib.rt",
-  "rattle/compiler/backend/refinement/x86/tests/src/lib.rt",
-]
+path = "rattle/compiler/backend/refinement/x86/tests/src/lib.rt"
 kind = "modified"
-reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have."
+reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+
+[[divergence]]
+path = "rattle/compiler/backend/refinement/linux/tests/src/lib.rt"
+kind = "modified"
+reason = "Pull request 265 of this repository, by salch-cred, who first proposed it upstream as pull request 286: two test crates of the refinement carry the copyright and license header that the other sources have. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+
+[[divergence]]
+path = "rattle/compiler/syntax/src/escapes.rt"
+kind = "modified"
+reason = "Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
+
+[[divergence]]
+path = "rattle/compiler/syntax/expand/src/splice/eager.rt"
+kind = "modified"
+reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does. Correction 261 of guizo/registry/corrections.toml: a raw tab, line feed or carriage return in a character or byte literal is refused."
