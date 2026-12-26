@@ -371,7 +371,6 @@ reason = "Correction long-tuple-default of guizo/registry/corrections.toml: its 
 
 [[divergence]]
 paths = [
-  "rattle/compiler/resolve/src/resolver.rt",
   "rattle/compiler/resolve/src/resolver/stages.rt",
 ]
 kind = "modified"
@@ -527,7 +526,7 @@ reason = "Correction borrowed-constants of guizo/registry/corrections.toml: a bo
 [[divergence]]
 path = "rattle/compiler/typeck/src/context/terms.rt"
 kind = "modified"
-reason = "Correction borrowed-constants of guizo/registry/corrections.toml: a borrowed constant has a static in a function that has a raw pointer. Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`."
+reason = "Correction borrowed-constants of guizo/registry/corrections.toml: a borrowed constant has a static in a function that has a raw pointer. Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
 
 [[divergence]]
 paths = [
@@ -683,7 +682,6 @@ reason = "Correction empty-texts of guizo/registry/corrections.toml: its tests. 
 paths = [
   "rattle/compiler/traits/src/mixing.rt",
   "rattle/compiler/typeck/src/checker/goals/named_impls.rt",
-  "rattle/compiler/typeck/src/context/solver.rt",
   "rattle/compiler/typeck/src/error.rt",
   "rattle/compiler/typeck/src/message.rt",
 ]
@@ -880,7 +878,6 @@ paths = [
   "rattle/compiler/cli/rattle/src/build/jobs.rt",
   "rattle/compiler/cli/src/steps.rt",
   "rattle/compiler/driver/src/modules.rt",
-  "rattle/compiler/syntax/expand/src/conditions.rt",
 ]
 kind = "modified"
 reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof."
@@ -888,7 +885,6 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps 
 [[divergence]]
 paths = [
   "rattle/bazel/proofs.bzl",
-  "rattle/compiler/cli/src/arguments.rt",
 ]
 kind = "modified"
 reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction untyped-theorems of guizo/registry/corrections.toml: the theorem of a library asks for `--then-typing`."
@@ -896,7 +892,7 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps 
 [[divergence]]
 path = "rattle/compiler/resolve/src/collect/options.rt"
 kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value."
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
 
 [[divergence]]
 paths = [
@@ -1056,12 +1052,12 @@ reason = "Tests by AlxcBTW, of two programs that the compiler refuses, and that 
 [[divergence]]
 path = "rattle/docs/THREAT_MODEL_DETAILS.md"
 kind = "modified"
-reason = "Corrections contract-patterns, long-tuple-default, deref-move, builtin-tail, array-pattern-drops, generic-future-constants, derive-order, macro-names, borrowed-constants, renamed-derive, named-impl-lifetimes, names-in-constants, hidden-alternatives, pointer-casts, empty-texts, own-nth, reference-paths, constant-patterns, transmuted-signatures, test-names, closure-results and derived-projections of guizo/registry/corrections.toml: the faults are off the list, or the page says what is left of them. Tests by AlxcBTW, of two programs that the compiler refuses, and that the list of known faults had as faults. They were taken from https://github.com/openrattleorg/rattle/commit/0a76f90d0f78e3d441ce2582e5befb1b955104df and https://github.com/rattle-foundation/rattle/commit/1936d5fac450c7b0734eacdba587b99b8d65c5c0. One of the two lines is back, and narrower: the compiler refuses the impls of the test, `AsRef<[u8]>` and `AsRef<str>`, but not `AsRef<[u8]>` and `AsRef<&[u8]>`. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction untyped-theorems of guizo/registry/corrections.toml: what the page says of it. Correction axiom-lists of guizo/registry/corrections.toml: what the page says of it."
+reason = "Corrections contract-patterns, long-tuple-default, deref-move, builtin-tail, array-pattern-drops, generic-future-constants, derive-order, macro-names, borrowed-constants, renamed-derive, named-impl-lifetimes, names-in-constants, hidden-alternatives, pointer-casts, empty-texts, own-nth, reference-paths, constant-patterns, transmuted-signatures, test-names, closure-results and derived-projections of guizo/registry/corrections.toml: the faults are off the list, or the page says what is left of them. Tests by AlxcBTW, of two programs that the compiler refuses, and that the list of known faults had as faults. They were taken from https://github.com/openrattleorg/rattle/commit/0a76f90d0f78e3d441ce2582e5befb1b955104df and https://github.com/rattle-foundation/rattle/commit/1936d5fac450c7b0734eacdba587b99b8d65c5c0. One of the two lines is back, and narrower: the compiler refuses the impls of the test, `AsRef<[u8]>` and `AsRef<str>`, but not `AsRef<[u8]>` and `AsRef<&[u8]>`. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction untyped-theorems of guizo/registry/corrections.toml: what the page says of it. Correction axiom-lists of guizo/registry/corrections.toml: what the page says of it. Correction older-editions of guizo/registry/corrections.toml: what the page says of it."
 
 [[divergence]]
 path = "rattle/tests/dialect/README.md"
 kind = "modified"
-reason = "Corrections long-tuple-default, array-pattern-drops, derive-order and reference-paths of guizo/registry/corrections.toml: what the page says of them. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction function-any of guizo/registry/corrections.toml: what holds of such an id."
+reason = "Corrections long-tuple-default, array-pattern-drops, derive-order and reference-paths of guizo/registry/corrections.toml: what the page says of them. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction function-any of guizo/registry/corrections.toml: what holds of such an id. Correction older-editions of guizo/registry/corrections.toml: what the page says of it. Correction passed-over-impls of guizo/registry/corrections.toml: what the page says of it."
 
 [[divergence]]
 path = "rattle/compiler/elaborate/proofs/Invariants.antt"
@@ -1197,7 +1193,7 @@ reason = "Correction 41 of guizo/registry/corrections.toml: its test."
 [[divergence]]
 path = "rattle/compiler/resolve/src/names/lookup.rt"
 kind = "modified"
-reason = "Correction super-in-paths of guizo/registry/corrections.toml: `super` goes on only behind a module that the path stands in."
+reason = "Correction super-in-paths of guizo/registry/corrections.toml: `super` goes on only behind a module that the path stands in. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
 
 [[divergence]]
 paths = [
@@ -1229,7 +1225,6 @@ paths = [
   "rattle/compiler/types/src/item.rt",
   "rattle/compiler/types/src/item/fits.rt",
   "rattle/compiler/types/src/item/rewrite.rt",
-  "rattle/compiler/types/src/settings.rt",
   "rattle/third_party/rust/compiler/elaborate/src/exhaustive.rt",
 ]
 kind = "modified"
@@ -1616,3 +1611,96 @@ reason = "Correction E307 of guizo/registry/corrections.toml: its tests."
 path = "antt/docs/surface-syntax.md"
 kind = "modified"
 reason = "Correction E307 of guizo/registry/corrections.toml: what the page says of it."
+
+[[divergence]]
+paths = [
+  "rattle/bazel/rules.bzl",
+  "rattle/compiler/elaborate/src/walk/functions.rt",
+  "rattle/compiler/resolve/src/definitions/named_traits.rt",
+  "rattle/compiler/resolve/src/names.rt",
+  "rattle/compiler/typeck/src/checker/methods/search.rt",
+  "rattle/third_party/rust/compiler/elaborate/src/closures/captures.rt",
+]
+kind = "modified"
+reason = "Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+
+[[divergence]]
+path = "rattle/compiler/cli/src/arguments.rt"
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction untyped-theorems of guizo/registry/corrections.toml: the theorem of a library asks for `--then-typing`. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+
+[[divergence]]
+path = "rattle/compiler/resolve/src/names/ages.rt"
+kind = "added"
+reason = "Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+
+[[divergence]]
+path = "rattle/compiler/syntax/expand/src/conditions.rt"
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+
+[[divergence]]
+path = "rattle/compiler/types/src/settings.rt"
+kind = "modified"
+reason = "Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+
+[[divergence]]
+paths = [
+  "rattle/tests/dialect/edition_2018/BUILD.bazel",
+  "rattle/tests/dialect/edition_2018/expected.txt",
+  "rattle/tests/dialect/edition_2018/src/main.rs",
+  "rattle/tests/dialect/edition_2021/BUILD.bazel",
+  "rattle/tests/dialect/edition_2021/expected.txt",
+  "rattle/tests/dialect/edition_2021/src/main.rs",
+]
+kind = "added"
+reason = "Correction older-editions of guizo/registry/corrections.toml: its tests."
+
+[[divergence]]
+paths = [
+  "rattle/library/third_party/rust/core/src/num/signed/powers.rt",
+  "rattle/library/third_party/rust/core/src/num/unsigned/powers.rt",
+]
+kind = "modified"
+reason = "Correction logarithm-messages of guizo/registry/corrections.toml: a logarithm that is not defined panics with Rust's words."
+
+[[divergence]]
+paths = [
+  "rattle/tests/dialect/messages/check.sh",
+  "rattle/tests/dialect/messages/messages.txt",
+  "rattle/tests/dialect/messages/src/main.rs",
+]
+kind = "modified"
+reason = "Correction logarithm-messages of guizo/registry/corrections.toml: its tests."
+
+[[divergence]]
+paths = [
+  "rattle/compiler/resolve/src/body.rt",
+  "rattle/compiler/resolve/src/definitions.rt",
+  "rattle/compiler/resolve/src/update/file.rt",
+  "rattle/compiler/traits/src/sizes.rt",
+  "rattle/compiler/typeck/src/checker/methods.rt",
+  "rattle/compiler/typeck/src/checker/sizes.rt",
+]
+kind = "modified"
+reason = "Correction passed-over-impls of guizo/registry/corrections.toml: a call that would go past an impl with a `?Sized` parameter that Rust takes is refused, unless that impl only passes the call on."
+
+[[divergence]]
+path = "rattle/compiler/resolve/src/resolver.rt"
+kind = "modified"
+reason = "Correction deref-move of guizo/registry/corrections.toml: `DerefMove` is refused outside the library for any type. Correction passed-over-impls of guizo/registry/corrections.toml: a call that would go past an impl with a `?Sized` parameter that Rust takes is refused, unless that impl only passes the call on."
+
+[[divergence]]
+path = "rattle/compiler/resolve/src/resolver/passing_on.rt"
+kind = "added"
+reason = "Correction passed-over-impls of guizo/registry/corrections.toml: a call that would go past an impl with a `?Sized` parameter that Rust takes is refused, unless that impl only passes the call on."
+
+[[divergence]]
+path = "rattle/compiler/typeck/src/context/solver.rt"
+kind = "modified"
+reason = "Correction own-nth of guizo/registry/corrections.toml: a type with its own `nth` is refused as a `dyn Iterator`. Correction passed-over-impls of guizo/registry/corrections.toml: a call that would go past an impl with a `?Sized` parameter that Rust takes is refused, unless that impl only passes the call on."
+
+[[divergence]]
+path = "rattle/compiler/typeck/tests/cases/sizes.rt"
+kind = "modified"
+reason = "Correction passed-over-impls of guizo/registry/corrections.toml: its tests."

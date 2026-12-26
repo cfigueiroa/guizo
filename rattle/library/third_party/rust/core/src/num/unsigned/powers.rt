@@ -1,4 +1,5 @@
 // Modified by Anthropic, 2026-12-14
+// Modified by the Guizo project: correction logarithm-messages of guizo/registry/corrections.toml.
 
 //! Powers, and logarithms and roots, which round down.
 

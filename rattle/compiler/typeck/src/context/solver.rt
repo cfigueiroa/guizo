@@ -1,6 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: correction own-nth of guizo/registry/corrections.toml.
+// Modified by the Guizo project: corrections own-nth and passed-over-impls of guizo/registry/corrections.toml.
 
 //! Questions for the trait solver. Each method is that of `Solver`.
 

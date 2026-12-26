@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: correction older-editions of guizo/registry/corrections.toml.
 
 """Rules for the crates that this compiler builds.
 

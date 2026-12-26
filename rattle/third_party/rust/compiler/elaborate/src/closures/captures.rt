@@ -1,4 +1,5 @@
 // Modified by Anthropic, 2026-12-14
+// Modified by the Guizo project: correction older-editions of guizo/registry/corrections.toml.
 
 //! What a closure captures, read off what its draft does with each outer variable.
 //!

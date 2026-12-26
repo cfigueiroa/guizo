@@ -36,3 +36,5 @@ fn main() {
     };
     println!("{value}");
 }
+
+// Modified by the Guizo project: correction logarithm-messages of guizo/registry/corrections.toml.
