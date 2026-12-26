@@ -1518,8 +1518,11 @@ reason = "Correction inline-words of guizo/registry/corrections.toml: a malforme
 [[divergence]]
 paths = [
   "rattle/compiler/backend/abi/ffi/README.md",
+  "rattle/compiler/backend/build/specializing/src/lib.rt",
+  "rattle/compiler/backend/build/specializing/src/linked.rt",
   "rattle/compiler/backend/codegen/src/program.rt",
   "rattle/compiler/backend/runtime/src/lib.rt",
+  "rattle/compiler/cli/rattle/src/build/whole.rt",
   "rattle/compiler/cli/rattle/src/sources.rt",
   "rattle/compiler/cli/src/messages.rt",
   "rattle/library/std/BUILD.bazel",
@@ -1561,6 +1564,23 @@ paths = [
 ]
 kind = "added"
 reason = "Correction process-command of guizo/registry/corrections.toml: its tests."
+
+[[divergence]]
+paths = [
+  "rattle/compiler/backend/build/tests/executables/corpus/BUILD.bazel",
+  "rattle/compiler/backend/build/tests/executables/corpus/src/lib.rt",
+  "rattle/compiler/backend/build/tests/executables/floor/src/main.rt",
+  "rattle/compiler/backend/build/tests/executables/sizes/BUILD.bazel",
+  "rattle/compiler/backend/build/tests/executables/sizes/src/extras.rt",
+  "rattle/compiler/backend/build/tests/executables/sizes/src/samples.rt",
+  "rattle/compiler/backend/build/tests/executables/sizes/src/steps.rt",
+  "rattle/compiler/backend/build/tests/executables/sizes/stdout",
+  "rattle/compiler/backend/passes/quick-specialize/tests/apart/BUILD.bazel",
+  "rattle/compiler/backend/passes/quick-specialize/tests/apart/src/main.rt",
+  "rattle/compiler/backend/passes/quick-specialize/tests/apart/src/steps.rt",
+]
+kind = "modified"
+reason = "Correction process-command of guizo/registry/corrections.toml: four tests link all of `std`, so they need the routines that only a build without a theorem has."
 
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/late_lines.rs"

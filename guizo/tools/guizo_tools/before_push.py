@@ -31,6 +31,14 @@ class Step:
     help: str = ""
 
 
+# How to give the commits of a branch the address that the forge gives to each account.
+ADDRESS = """The forge gives you an address that is not private: https://github.com/settings/emails. Then, on your branch:
+    git config user.email "NUMBER+NAME@users.noreply.github.com"
+    git fetch https://github.com/cfigueiroa/guizo main
+    git rebase --exec "git commit --amend --no-edit --reset-author" FETCH_HEAD
+    git push --force-with-lease
+Without a terminal: close the pull request, tick "Keep my email addresses private" there, and make the files again."""
+
 STEPS = (
     Step("tests of the tools", ("-W", "error", "-m", "unittest", "discover", "-s", "guizo/tools/tests"),
          "To run one test alone: python3 -m unittest discover -s guizo/tools/tests -k NAME"),
@@ -39,10 +47,7 @@ STEPS = (
          "A file outside guizo/ and .github/ belongs to Rattle. guizo/docs/DIVERGENCES.md says how to declare a change of one."),
     Step("secrets and paths, in the files", (RUN, "leak-scan", "--worktree")),
     Step("secrets and paths, in the commits", (RUN, "leak-scan", "--commits")),
-    Step("addresses of the commits", (RUN, "identity-check"),
-         "The forge gives you an address that is not private: https://github.com/settings/emails. Then:\n"
-         '    git config user.email "NUMBER+NAME@users.noreply.github.com"\n'
-         "    git commit --amend --no-edit --reset-author"),
+    Step("addresses of the commits", (RUN, "identity-check")),
     Step("links and numbers of the pages", (RUN, "docs-check", "--worktree"),
          "If a page fell behind: python3 guizo/tools/run.py refresh, and commit what it wrote."),
     Step("names that Windows refuses", (RUN, "windows-paths", "--worktree")),

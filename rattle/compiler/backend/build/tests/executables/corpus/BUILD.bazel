@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml.
 
 load("//bazel:rules.bzl", "rattle_library")
 
@@ -13,7 +14,10 @@ rattle_library(
         "//compiler/backend/codegen",
         "//compiler/backend/codegen/baseline/tests/programs:test_programs",
         "//compiler/backend/codegen/optimizing/worker:o3_worker",
+        "//compiler/backend/object",
         "//compiler/backend/passes/optimize:mir_optimizer",
+        "//compiler/backend/runtime",
+        "//compiler/base",
         "//compiler/driver/tests/programs:whole_programs",
         "//compiler/limits",
         "//compiler/pool",

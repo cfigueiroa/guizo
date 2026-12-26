@@ -1,0 +1,44 @@
+{
+ "schema": 1,
+ "what": "the checker built by a contributor on a machine of their own, and by this repository on two hosted ones, with the same bytes",
+ "date": "2026-12-25",
+ "outside": {
+  "by": "4lxn",
+  "reported": "https://github.com/cfigueiroa/guizo/pull/205",
+  "commit": "d193f8fd41b3a79b6b321efb36ac20c357cfbac5",
+  "built_at": "57080c8ef5b1, which 4lxn says has the same tree, and another message",
+  "command": "rattle/bootstrap/antt.sh",
+  "machine": {
+   "system": "Linux on x86-64",
+   "processor": "AMD Ryzen 7 9700X"
+  },
+  "builds": 2,
+  "how": "two checkouts in folders of different depth, with different homes for Cargo, and one folder for the toolchain"
+ },
+ "here": {
+  "run": "https://github.com/cfigueiroa/guizo/actions/runs/51877084573",
+  "workflow": "antt-alone",
+  "date": "2026-12-26",
+  "commit": "1e028c9bea9e9811716014ed56d7f900e045fa7d",
+  "machines": [
+   {
+    "job": "here",
+    "processor": "AMD EPYC 7763 64-Core Processor",
+    "logical_processors": 4
+   },
+   {
+    "job": "elsewhere",
+    "processor": "AMD EPYC 9V74 80-Core Processor",
+    "logical_processors": 4
+   }
+  ]
+ },
+ "antt_sha256": "6f8ab6fbb9517287d5c2dcc465abec308fc3c0305ad939f65a89a870ad4dac05",
+ "antt_core_sha256": "71fe7abc10cc9bdb4a320b983e5b74542073aaa9340dea0706800428133d0e2e",
+ "compared": "the sums in the pull request with those in the log of the run",
+ "not_shown": [
+  "the build on the contributor's machine, which the fork did not see",
+  "that the checker is right",
+  "a build of the sources as they are after this commit"
+ ]
+}

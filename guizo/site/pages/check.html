@@ -18,11 +18,12 @@ script: check.js
 <button class="plain" id="break" hidden></button>
 <button class="plain" id="share" disabled>Copy link</button>
 <button class="act" id="check" disabled><span id="action">Check</span> <kbd id="shortcut"></kbd></button>
+<p id="editor-hint">Press Escape, then Tab, to leave the editor.</p>
 </div>
 <div class="editor" id="editor">
 <pre class="gutter" aria-hidden="true"></pre>
 <div class="field">
-<textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Proof source" placeholder="Paste an AnTT proof here."></textarea>
+<textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Proof source" aria-describedby="editor-hint" placeholder="Paste an AnTT proof here."></textarea>
 <pre class="paint" aria-hidden="true"></pre>
 </div>
 </div>
@@ -31,17 +32,19 @@ script: check.js
 <div class="ruling" id="ruling">
 <div>
 <p class="who">Guizo</p>
-<p class="verdict" id="verdict" data-state="busy" role="status">Loading</p>
+<p class="verdict" id="verdict" data-state="busy">Loading</p>
 <p class="summary" id="summary"></p>
 </div>
 <div class="still">{{rattle_still}}</div>
 </div>
 <progress id="progress" max="1" value="0" aria-label="The checker, as it arrives"></progress>
-<p class="note" id="note" hidden></p>
+<p class="note" id="note" role="status"></p>
+<p class="spoken" id="guizo-announcement" role="status"></p>
+<p class="spoken" id="base-announcement" role="status"></p>
 <div class="ruling other" id="other" hidden>
 <div>
 <p class="who">The base</p>
-<p class="verdict" id="other-verdict" data-state="busy" role="status"></p>
+<p class="verdict" id="other-verdict" data-state="busy"></p>
 <p class="summary" id="other-summary"></p>
 </div>
 </div>

@@ -20,7 +20,7 @@ This project has measured five things: the build of the AnTT checker, five times
 | The same, as far as a small program needs it, on a free hosted machine | 645 and 509 seconds with upstream's `cat`, and 769 with the fork's `installments`, in three runs | MEASURED | [SMALL_PROGRAM.md](SMALL_PROGRAM.md#what-else-was-proved-on-the-way) |
 | The compiler's tests | About 90 and 45 minutes on 12 cores | DOCUMENTED UPSTREAM | `rattle/README.md:66` |
 
-The inventory found thin evidence for upstream's claims about the speed of compiled code: one suite with results labelled preliminary and no committed raw timings ([inventory/03-backend-bootstrap-tcb.md](inventory/03-backend-bootstrap-tcb.md), not reviewed yet).
+The inventory found thin evidence for upstream's claims about the speed of compiled code: one suite with results labelled preliminary and no committed raw timings ([inventory/03-backend-bootstrap-tcb.md](inventory/03-backend-bootstrap-tcb.md), reviewed on 2026-12-21).
 
 ## The build of the checker
 

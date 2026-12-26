@@ -32,7 +32,7 @@ The lines of code of the parts above, counted in this tree, without comments and
 | AnTT: what reads the text of a statement, and the tactics | Yes | 692 | 434,988 |
 | The front end, from source to MIR | Yes | 810 | 202,987 |
 | What makes a statement of a contract | Yes | 182 | 48,187 |
-| The driver, the command line and the interface to AnTT | Yes | 186 | 36,903 |
+| The driver, the command line and the interface to AnTT | Yes | 186 | 36,930 |
 | What MIR means | Yes | 54 | 4,360 |
 | What a verdict claims, and how Linux's calls are described | Yes | 35 | 4,884 |
 | The contracts of the library | Yes | 393 | 29,280 |
@@ -40,8 +40,8 @@ The lines of code of the parts above, counted in this tree, without comments and
 | The rules of the build | Yes | 21 | 1,454 |
 | The borrow checker | No | 82 | 25,216 |
 | What writes the proofs | No | 487 | 109,114 |
-| The backend, which has a theorem | No | 1,664 | 347,500 |
-| All that is trusted here | | 2,896 | 852,331 |
+| The backend, which has a theorem | No | 1,664 | 347,499 |
+| All that is trusted here | | 2,896 | 852,358 |
 <!-- End of what is written. -->
 
 Read the sum with care:
@@ -69,6 +69,12 @@ The compiler that the fork publishes was built with one that the fork had built 
 | [martinshane/rattle-toolchain](https://github.com/martinshane/rattle-toolchain/blob/bc2e80fbd911/README.md) | In a container |
 
 VERIFIED on 2026-12-23 that their pages say so. The fork saw none of these builds. What they give is that the bytes come from the sources of the base, unless all of those machines were wrong in the same way. They do not give that the compiler is right. No one outside the project has built the compiler that it publishes, with the corrections in it.
+
+### The checker of the fork, built by someone else
+
+On 2026-12-25 4lxn built AnTT from the fork's sources on a machine of their own, twice, with the script that they had written for it, and [published the sums](https://github.com/cfigueiroa/guizo/pull/205). [Run 51877084573](https://github.com/cfigueiroa/guizo/actions/runs/51877084573) built it on two hosted machines, and `antt` and `antt-core` have the same SHA-256 there ([record](../measurements/antt-built-outside-2026-12-25.json)). So the bytes of that checker do not hang on the machines of this project. It does not show that the checker is right, and it is about the sources of that day.
+
+Anyone can do the same: `rattle/bootstrap/antt.sh` takes about 12 minutes and prints the two sums, and [each run of `antt-alone`](https://github.com/cfigueiroa/guizo/actions/workflows/antt-alone.yml) shows those of its commit.
 
 ## For a claim about the fork itself
 

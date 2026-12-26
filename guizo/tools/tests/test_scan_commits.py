@@ -224,6 +224,12 @@ class TheCommand(unittest.TestCase):
         merge = self.commit("a merge with a file of its own", {"guizo/d.md": f"{TOKEN}\n".encode()})
         self.assertEqual(self.scan_commits(), (1, f"leak scan of commits: 1 problem(s)\n  {merge}: {scan.MANY_BRANCHES}\n"))
 
+    def test_what_a_tool_signs_a_commit_with_is_no_persons_address(self) -> None:
+        signed = "Say it\n\nCo-Authored-By: A tool <noreply@anthropic.com>\n"  # leakscan:allow email
+        self.assertEqual(scan.scan_messages(f"{scan.COMMIT_MARK}{'a' * 40}\n{signed}", ["example.com"]), [])
+        other = scan.scan_messages(f"{scan.COMMIT_MARK}{'a' * 40}\n{signed.replace('noreply', 'someone')}", ["example.com"])
+        self.assertEqual(len(other), 1, other)
+
     def test_a_secret_in_a_message_even_of_a_commit_that_changes_no_file_of_the_fork(self) -> None:
         changed = self.commit(f"a title\n\nthe token {TOKEN}", {"outside.md": b"x\n"})
         code, errors = self.scan_commits()

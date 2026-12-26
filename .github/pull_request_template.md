@@ -1,3 +1,11 @@
+<!--
+An everyday program? Delete all of this, and write only
+- what your program does, in a sentence,
+- the number of the issue, if you took one,
+- whether an AI wrote it with you.
+You do not have to run anything first: the checks do. The rest is for other changes.
+-->
+
 ## What changes and why
 
 <!-- One or two sentences. Link the decision record if there is one. -->

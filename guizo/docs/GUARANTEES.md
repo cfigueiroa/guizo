@@ -31,7 +31,7 @@ If one of these is wrong, a proof can be accepted and the program still be wrong
 | What one may think | What is known | More |
 |---|---|---|
 | A proof that is accepted is always right. | Upstream's own record lists ways to a false statement that are open here too. | [Known limitations](KNOWN_LIMITATIONS.md#inherited-from-the-base) |
-| The compiler reads the source as Rust does. | The base documents faults where it does not. Of the 67 that another project has a program for, 29 show in the compiler that Guizo publishes. | [The tests of other projects](TESTING.md#what-runs-each-week-from-the-tests-of-other-projects) |
+| The compiler reads the source as Rust does. | The base documents faults where it does not. Of the 67 that another project has a program for, 29 showed in the build that was asked, `v0.1.0-alpha.3`. | [The tests of other projects](TESTING.md#what-runs-each-week-from-the-tests-of-other-projects) |
 | A proved program always ends as it should. | It may run out of stack, heap or threads. | [Not claimed by anyone](SECURITY_PROPERTIES.md#not-claimed-by-anyone) |
 
 ## Not known

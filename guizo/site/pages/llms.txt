@@ -1,8 +1,8 @@
 # Guizo
 
-> Guizo is an independent fork of Rattle, a language close to Rust whose programs carry proofs, checked down to x86-64 Linux executables. Contracts and proofs are written in AnTT, a proof assistant. Guizo takes the base as it was published, corrects its faults one at a time, and keeps the evidence for each one. It is not affiliated with Anthropic, which publishes Rattle.
+> Guizo is an independent fork of Rattle, a language close to Rust whose programs carry proofs, checked from the compiler's intermediate form down to a model of x86-64 and Linux. Contracts and proofs are written in AnTT, a proof assistant. Guizo takes the base as it was published, corrects its faults one at a time, and keeps the evidence for each one. It is not affiliated with Anthropic, which publishes Rattle.
 
-It is experimental. No person has audited it, the only build is the early {{version}}, and known false statements can still pass its checker. Do not rely on it for anyone's safety.
+It is experimental. No person has audited it, the only build is the early {{version}}, and known false statements can still pass its checker. Most of the text and code of this fork was written by AI agents under the owner's direction, and no second person reviews changes. Do not rely on it for anyone's safety.
 
 ## Pages
 

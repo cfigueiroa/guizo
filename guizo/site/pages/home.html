@@ -7,7 +7,7 @@ script: home.js copy.js demos.js
 <div class="poster">
 <h1>A false statement walks into two checkers</h1>
 <div class="lead">
-<p>Guizo is an independent fork of Rattle, a language close to Rust in which a program carries its own proof, checked down to the machine code.</p>
+<p>Guizo is an independent fork of Rattle, a language close to Rust in which a program carries its own proof, checked from the compiler’s intermediate form down to a model of the machine code.</p>
 <p>It takes the base as it was published, corrects its faults one at a time, and keeps the evidence for each one.</p>
 <div class="start">
 <fieldset class="ways"><legend>Set it up with</legend><label><input type="radio" name="start" value="agent" checked> <span>Agent</span></label><label><input type="radio" name="start" value="terminal"> <span>Terminal</span></label></fieldset>
@@ -28,13 +28,13 @@ script: home.js copy.js demos.js
 <p>The last two lines claim that 2 + 2 equals 2 + 2. The plus signs are not the same one. The first is declared in this file and always answers 5. The second is the library’s. So the claim is that 5 equals 4.</p>
 <pre class="code" id="claim" data-file="play/src/Main.antt">{{claim}}</pre>
 </div>
-<div class="answers" aria-live="polite">
-<article class="answer" id="says-base">
+<div class="answers">
+<article class="answer" id="says-base" aria-live="polite">
 <h3>The base</h3>
 <p class="verdict">Accepted</p>
 <pre>{{base_said}}</pre>
 </article>
-<article class="answer ours" id="says-guizo">
+<article class="answer ours" id="says-guizo" aria-live="polite">
 <div>
 <h3>Guizo</h3>
 <p class="verdict">Rejected</p>
@@ -65,7 +65,7 @@ script: home.js copy.js demos.js
 <div class="stage" hidden>
 <div class="dials">
 <label><span>Price, in cents</span> <input type="number" name="total" min="0" max="9999999" step="1" value="10000" inputmode="numeric"></label>
-<label><span>Parts <output name="count">3</output></span> <input type="range" name="parts" min="1" max="12" value="3"></label>
+<label for="cent-parts"><span>Parts <output name="count">3</output></span> <input type="range" id="cent-parts" name="parts" min="1" max="12" value="3"></label>
 </div>
 <ol class="slips"></ol>
 <p class="told" aria-live="polite"></p>
@@ -84,9 +84,9 @@ script: home.js copy.js demos.js
 <div class="play">
 <div class="stage" hidden>
 <div class="dials">
-<label><span>The command needs <output name="needs">9.0 s</output></span> <input type="range" name="needs" min="500" max="12000" step="500" value="9000"></label>
-<label><span>Limit <output name="limit">5.0 s</output></span> <input type="range" name="limit" min="500" max="8000" step="500" value="5000"></label>
-<label><span>Grace <output name="grace">2.0 s</output></span> <input type="range" name="grace" min="500" max="4000" step="500" value="2000"></label>
+<label for="limit-needs"><span>The command needs <output name="needs">9.0 s</output></span> <input type="range" id="limit-needs" name="needs" min="500" max="12000" step="500" value="9000"></label>
+<label for="limit-time"><span>Limit <output name="limit">5.0 s</output></span> <input type="range" id="limit-time" name="limit" min="500" max="8000" step="500" value="5000"></label>
+<label for="limit-grace"><span>Grace <output name="grace">2.0 s</output></span> <input type="range" id="limit-grace" name="grace" min="500" max="4000" step="500" value="2000"></label>
 <label class="switch"><input type="checkbox" name="refuses" checked> <span>It ignores <code>SIGTERM</code></span></label>
 </div>
 <div class="time" aria-hidden="true"><div class="flag up">SIGTERM</div><div class="ran"></div><div class="flag down">SIGKILL</div></div>
@@ -106,7 +106,7 @@ script: home.js copy.js demos.js
 <div class="play">
 <div class="stage" hidden>
 <div class="dials">
-<label class="broad"><span><code>kill -9</code> comes <output name="steps"></output></span> <input type="range" name="steps" min="0" max="5" value="2"></label>
+<label class="broad" for="save-steps"><span><code>kill -9</code> comes <output name="steps"></output></span> <input type="range" id="save-steps" name="steps" min="0" max="5" value="2"></label>
 <label class="switch"><input type="checkbox" name="full"> <span>The disk is full</span></label>
 </div>
 <div class="sheets"><figure><figcaption><code>registry</code></figcaption><ol data-of="registry"></ol></figure><figure><figcaption><code>registry.new</code></figcaption><ol data-of="draft"></ol></figure></div>
@@ -150,7 +150,7 @@ script: home.js copy.js demos.js
 <h2 id="yours">Your turn</h2>
 <div>
 <p>The people who wrote a compiler wrote most of its tests too, and they did not think of what you will think of. So write 30 lines of ordinary Rust or more, that do something you like, on the page of the forge. There is nothing to install.</p>
-<p>Two compilers build it, <code>rustc</code> and Guizo, and both have to print the same. Guizo proves first that it is safe, with no work of yours. If it refuses your program, you found a fault, and that is worth as much.</p>
+<p>Two compilers build it, <code>rustc</code> and Guizo, and both have to print the same. Guizo proves first that it is safe, with no work of yours. The proof is about the program as its front end read it, and that part is trusted. If it refuses your program, you found a fault, and that is worth as much.</p>
 <p class="acts"><a class="act" href="{{forge}}/blob/main/guizo/everyday/README.md">Add your program</a> <a class="plain" href="programs/#everyday">See who did</a></p>
 </div>
 </section>
@@ -165,6 +165,7 @@ script: home.js copy.js demos.js
 <h2 id="limits">What does not</h2>
 <ul>
 <li><strong>No person has audited it.</strong> Do not rely on it for anyone’s safety. The base calls itself a research preview with known holes, and Guizo has every one that it has not corrected.</li>
+<li><strong>AI agents wrote it.</strong> Most of the text and code of the fork was written by them under the owner’s direction, and no second person reviews changes.</li>
 <li><strong>Known false statements can still pass.</strong> The base’s own record lists the ways, and {{open_ways:words}} of them are open here too.</li>
 <li><strong>It is an early build.</strong> The one that you can install is {{version}}, with {{corrections_in_it}}, and anything may change before a first release.</li>
 <li><strong>Programs run on Linux on x86-64.</strong> The proofs end at a model of that machine and its kernel. The match with real ones is tested and not proved.</li>

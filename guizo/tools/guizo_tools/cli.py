@@ -10,6 +10,7 @@ import datetime
 import importlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -227,6 +228,8 @@ def cmd_identity_check(args: argparse.Namespace) -> int:
     code = _fail("commit identities", identity.check(commits, domains, addresses))
     if code == 0:
         print(f"  {len(commits)} commit(s) checked")
+    else:
+        print(before_push.ADDRESS, file=sys.stderr)
     return code
 
 
@@ -618,6 +621,20 @@ def cmd_outside_tests(args: argparse.Namespace) -> int:
 
 
 def cmd_everyday(args: argparse.Namespace) -> int:
+    if args.write or args.guizo is not None:
+        for command in (args.rustc,) if args.write else (args.rustc, args.guizo):
+            if not command or shutil.which(command) is None:
+                return _fail("everyday programs", [
+                    f"there is no command {command!r} here. A new machine in the browser needs some minutes to install it: "
+                    "wait until `guizo version` answers in the terminal, and ask again"])
+    if args.write:
+        if not args.program:
+            return _fail("everyday programs", ["--write needs the name of a program"])
+        with tempfile.TemporaryDirectory() as work:
+            wrong = [it for name in args.program for it in everyday.write(args.root / everyday.FOLDER / name, args.rustc, Path(work))]
+        if not wrong:
+            print("expected.txt has what the program prints now. Read it: whether that is right, only you can say")
+        return _fail("everyday programs", wrong)
     programs, wrong = everyday.read(args.root)
     if unknown := set(args.program) - {it.name for it in programs}:
         wrong += [f"there is no program {it} that can be read" for it in sorted(unknown)]
@@ -896,6 +913,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("program", nargs="*", help="the names of the programs, or none for all of them")
     sub.add_argument("--guizo", help="the command guizo of an installed compiler")
     sub.add_argument("--rustc", default="rustc", help="the compiler of Rust")
+    sub.add_argument("--write", action="store_true", help="build the program with rustc, and write what it prints into its expected.txt")
     sub.add_argument("--markdown", type=Path, help="add a table of the answers to this file")
     sub.set_defaults(run=cmd_everyday)
 

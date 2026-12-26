@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: correction process-command of guizo/registry/corrections.toml.
 
 load("//compiler/test-harness:defs.bzl", "printing_test")
 
@@ -14,8 +15,10 @@ printing_test(
         "//compiler/backend/build/specializing",
         "//compiler/backend/codegen",
         "//compiler/backend/codegen/baseline/tests/programs:test_programs",
+        "//compiler/backend/object",
         "//compiler/backend/passes/quick-specialize/tests/programs:specializer_programs",
         "//compiler/backend/passes/quick-specialize:specializer",
+        "//compiler/backend/runtime",
         "//compiler/base",
         "//compiler/limits",
         "//compiler/mir",

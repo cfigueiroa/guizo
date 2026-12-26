@@ -7,7 +7,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 ### Added
 
 - [The everyday programs](guizo/everyday/README.md): ordinary Rust that anyone can add from a browser. A workflow builds each one with `rustc` and with the published compiler, and both have to print the same. [The site](https://guizo-lang.org/programs/) shows them with the names of who wrote them.
-- A machine that opens in the browser, with `rustc` and the published compiler on it, so that nobody has to install anything to [write a program](guizo/everyday/README.md#try-it-with-both-compilers-first).
+- A machine that opens in the browser, with `rustc` and the published compiler on it, so that nobody has to install anything to [write a program](guizo/everyday/README.md#add-yours).
 - The checker AnTT can be built on a Mac with Apple silicon and on Linux on ARM64, and [a page](guizo/docs/ANTT_ON_A_MAC.md) says how. A workflow asks for it on Linux on each change of the checker, and on macOS by hand. [TESTING.md](guizo/docs/TESTING.md#antt-on-arm64) says what it has shown: all tests pass on Linux on ARM64, and on macOS some failed and some are not measured yet. The proved kernel runs on macOS too. The changes for this are by noler-projects, Liam Harris and Alec Fritsch, of [Open Rattle](https://github.com/openrattleorg/rattle), and [policy.toml](guizo/registry/policy.toml) names the commit of each. The compiler still runs on x86-64 Linux alone.
 - `rattle/bootstrap/antt.sh`, which builds the checker by itself, without the compiler, and prints the sums of its bytes. They are the same from any folder, so anyone can build the checker of a commit again and compare. 4lxn wrote it. The workflow `antt-alone` builds it in two folders, on two machines, and compares the bytes.
 - `std::process::Command`, with `Child`, `Stdio`, `Output` and `ExitStatus`: a program can start another one, give it an input, read what it writes, wait for it and end it. It takes a build with `--unproved`, because the model of Linux says nothing about a second process, and a build that asks for a verdict refuses such a program and says why. AlxcBTW and Justin Leitgeb, of the Rattle Foundation, wrote it. The next compiler to download will have it.
@@ -29,6 +29,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
   - A record that is opened inside a block lends no name that a later line of the block takes. Upstream's record does not have this one. In that of Open Rattle it is fault E307.
 - `recheck.sh`, which checks a proof again without the compiler, shows only plain text, so a proof cannot write codes to the terminal. And it no longer takes two lists that could not be made for equal ones. Rishi Jindal wrote it, in rattlelang/rattle.
 - The compiler refuses an `#[inline]` that is malformed or that a function has twice. By anudeep2710, in [pull request 210](https://github.com/cfigueiroa/guizo/pull/210).
+- The Tab key can leave the proof editor of [the page that checks a proof](https://guizo-lang.org/check/): press Escape first. By Thisismeyassine, in [pull request 234](https://github.com/cfigueiroa/guizo/pull/234). The text there is drawn on the line on which it is typed again.
 
 ## 0.1.0-alpha.5, of 2026-12-25
 

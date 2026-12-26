@@ -34,24 +34,31 @@ jobs:
         run: git rev-parse --verify 'rattle-base-3237c149^{commit}'
       - name: Tool tests
         run: python3 -W error -m unittest discover -s guizo/tools/tests -v
+      # These run also after a step that failed: whoever sends a change learns of all that is wrong at once.
       - name: Upstream registry
+        if: ${{ !cancelled() }}
         run: python3 guizo/tools/run.py registry-check
       - name: Provenance guard
+        if: ${{ !cancelled() }}
         run: python3 guizo/tools/run.py provenance-check --head HEAD
       - name: Leak scan
+        if: ${{ !cancelled() }}
         run: python3 guizo/tools/run.py leak-scan
       - name: Leak scan of each commit
+        if: ${{ !cancelled() }}
         env:
           # As for the identities below: the head of the pull request, not the forge's merge commit.
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 guizo/tools/run.py leak-scan --commits --head "$HEAD_SHA"
       - name: Commit identities
+        if: ${{ !cancelled() }}
         env:
           # On a pull request the checkout is a merge commit that the forge made for the run. The
           # head of the pull request is what would be merged, so that is what is checked.
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 guizo/tools/run.py identity-check --head "$HEAD_SHA"
       - name: Documentation links
+        if: ${{ !cancelled() }}
         run: python3 guizo/tools/run.py docs-check
       - name: Name of the proved programs
         id: programs

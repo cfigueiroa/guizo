@@ -34,6 +34,8 @@ RULES: dict[str, re.Pattern[str]] = {
 _EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]*[A-Za-z0-9_%+-]@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)\b")
 _ALLOW = re.compile(r"leakscan:allow\s+([a-z0-9-]+)")
 _LINK = re.compile(r"(?<!\!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+# What a tool signs the message of a commit with. It is no person's address.
+OF_A_TOOL = "<noreply@anthropic.com>"  # leakscan:allow email
 NOT_TEXT = "not a text file, so the scan cannot read it"
 MANY_BRANCHES = "a merge of more than two branches, so git does not show the lines that only the merge brings"
 
@@ -152,7 +154,7 @@ def scan_messages(log: str, allowed_email_domains: Iterable[str]) -> list[str]:
     findings: list[str] = []
     for record in log.split(COMMIT_MARK)[1:]:
         commit, _, message = record.partition("\n")
-        findings += scan_text(f"{commit[:12]}:message", message, domains)
+        findings += scan_text(f"{commit[:12]}:message", message.replace(OF_A_TOOL, ""), domains)
     return findings
 
 

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // From web/editor.js of rattle-tab (https://github.com/yacinealloul/rattle-tab, commit
-// f4e40b5d5bb717b08b466a4e8f861cec04992873, Apache-2.0), as its author wrote it.
+// f4e40b5d5bb717b08b466a4e8f861cec04992873, Apache-2.0). Modified by the Guizo project:
+// Escape frees the next Tab so that the reader can leave the editor.
 
 // The proof editor: a plain textarea takes the typing, and the same text is drawn in colour
 // over it, line for line. The textarea's own letters are transparent, and the drawing lets every
@@ -21,6 +22,7 @@ export function createEditor(root, onEdit) {
   const painted = root.querySelector(".paint");
   const input = root.querySelector("textarea");
   let marked = new Set();
+  let leaveByTab = false;
 
   const follow = () => {
     painted.scrollTop = input.scrollTop;
@@ -41,12 +43,19 @@ export function createEditor(root, onEdit) {
 
   input.addEventListener("scroll", follow);
   input.addEventListener("input", (event) => {
+    leaveByTab = false;
     marked = new Set();
     draw();
     onEdit({ pasted: event.inputType === "insertFromPaste" || event.inputType === "insertFromDrop" });
   });
+  input.addEventListener("blur", () => { leaveByTab = false; });
   input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") leaveByTab = true;
     if (event.key === "Tab" && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (leaveByTab) {
+        leaveByTab = false;
+        return; // the browser moves focus and does not change the proof
+      }
       event.preventDefault();
       // `execCommand` keeps the change in the textarea's undo history, which `setRangeText` does not.
       if (!document.execCommand("insertText", false, "  ")) input.setRangeText("  ", input.selectionStart, input.selectionEnd, "end");

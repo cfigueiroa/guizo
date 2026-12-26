@@ -182,6 +182,35 @@ async function demos() {
   const out = await page.evaluate(`(${wide})()`);
   hold("demos: nothing is wider than a screen of 360", out.length === 0, out.join(", "));
   await page.look(LOOKS.wide);
+  const sliderLabels = await page.evaluate(`[...document.querySelectorAll('.demo input[type="range"]')].map((it) =>
+    [...it.labels].map((label) => label.textContent.trim()))`);
+  const sliderNames = ["Parts", "The command needs", "Limit", "Grace", "kill -9 comes"];
+  hold("demos: every slider has its own label", sliderLabels.length === sliderNames.length
+    && sliderLabels.every((labels, k) => labels.length === 1 && labels[0].startsWith(sliderNames[k])),
+    JSON.stringify(sliderLabels));
+  const saidBySliders = `[...document.querySelectorAll('.demo input[type="range"]')].map((it) => it.getAttribute("aria-valuetext"))`;
+  const initial = await page.evaluate(saidBySliders);
+  await page.evaluate(`(() => {
+    const set = (name, value) => {
+      const dial = document.querySelector('.demo input[type="range"][name="' + name + '"]');
+      dial.value = value;
+      dial.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    set("parts", 4);
+    set("needs", 8500);
+    set("limit", 4500);
+    set("grace", 1500);
+    set("steps", 4);
+  })()`);
+  const changed = await page.evaluate(saidBySliders);
+  await page.evaluate(`document.querySelector('#save input[name="full"]').click()`);
+  const refused = await page.evaluate(saidBySliders);
+  hold("demos: every slider says its value in words",
+    String(initial) === "3,9.0 s,5.0 s,2.0 s,when half of it is written"
+    && String(changed) === "4,8.5 s,4.5 s,1.5 s,when the disk has it"
+    && refused.at(-1) === "when the disk has refused it",
+    JSON.stringify({ initial, changed, refused }));
+  await page.open(at(""));
   const ask = async (code) => JSON.parse(await page.evaluate(`import(${JSON.stringify(at("js/models.js"))}).then((it) => JSON.stringify(${code}))`));
   for (const { program, arguments: given, printed, exit_status: status } of measured("installments").outputs) {
     if (status !== 0) continue;
@@ -227,13 +256,77 @@ async function check() {
   const page = await chrome.page();
   await page.look(LOOKS.wide);
   await page.open(at("check/"));
+  // The letters of the textarea are transparent, so the drawing has to be exactly where they are.
+  const [typed, drawn] = await page.evaluate(`["#editor textarea", "#editor .paint .lines"].map((it) => {
+    const style = getComputedStyle(document.querySelector(it));
+    return style.fontSize + " " + style.lineHeight + " " + style.fontFamily;
+  })`);
+  hold("check: the proof is drawn in the size in which it is typed", typed === drawn, `${typed}, and drawn ${drawn}`);
   const state = (id, wanted) => `document.getElementById("${id}").dataset.state === "${wanted}"`;
+  const summaryIsQuiet = await page.evaluate(`["summary", "other-summary", "progress"].every((id) =>
+    !document.getElementById(id).closest('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"], [role="log"]'))`);
+  hold("check: the running summaries and progress are outside live regions", summaryIsQuiet);
+  hold("check: the note and answer announcements are always live", await page.evaluate(`["note", "guizo-announcement", "base-announcement"].every((id) => {
+    const it = document.getElementById(id);
+    return it?.getAttribute("role") === "status" && !it.closest("[hidden]");
+  })`));
+
+  // The editor's keyboard navigation works even in a preview without the checkers.
+  async function keyboard() {
+    const field = 'document.querySelector("#editor textarea")';
+    const value = () => page.evaluate(`${field}.value`);
+    const focused = () => page.evaluate(`document.activeElement === ${field}`);
+    const focus = () => page.evaluate(`((it) => { it.focus(); it.setSelectionRange(it.value.length, it.value.length); })(${field})`);
+    await focus();
+    const before = await value();
+    hold("check: the hint for leaving the editor is visible", await page.evaluate(`document.getElementById(${field}.getAttribute("aria-describedby"))?.checkVisibility() === true`));
+    await page.evaluate(`window.editorInputs = 0; ${field}.addEventListener("input", () => { window.editorInputs += 1; });`);
+    await page.key("Escape", 27);
+    await page.key("Tab", 9);
+    hold("check: Escape and Tab leave the editor, and the proof is unchanged",
+      await page.evaluate('document.activeElement.id === "also" && window.editorInputs === 0') && (await value()) === before,
+      `focus: ${await page.evaluate("document.activeElement.tagName")}, unchanged: ${(await value()) === before}, edits: ${await page.evaluate("window.editorInputs")}`);
+
+    await focus();
+    const after = await value();
+    await page.key("Tab", 9);
+    hold("check: Tab indents again after leaving", (await focused()) && (await value()) === after + "  ");
+    const indented = await value();
+    await page.key("Escape", 27);
+    await page.key("x", 88, { text: "x" });
+    await page.key("Tab", 9);
+    hold("check: typing after Escape restores indentation", (await focused()) && (await value()) === indented + "x  ");
+    const typed = await value();
+    await page.key("Escape", 27);
+    await page.key("Tab", 9, { modifiers: 8 }); // Shift + Tab
+    hold("check: Shift and Tab still leave backwards", !(await focused()) && (await value()) === typed);
+    await focus();
+    await page.key("Tab", 9);
+    hold("check: a backward exit also restores indentation", (await focused()) && (await value()) === typed + "  ");
+  }
+  if (option) {
+    await page.until(state("verdict", "unsure"), 30);
+    hold("check: a failed load is announced with its final summary", await page.evaluate(`(() => {
+      const summary = document.getElementById("summary").textContent;
+      return Boolean(summary) && document.getElementById("guizo-announcement")?.textContent === "Guizo: Could not load. " + summary;
+    })()`));
+    await page.evaluate('document.querySelector("#editor textarea").value = document.getElementById("claim-text").content.textContent');
+    await keyboard();
+    await page.close();
+    return;
+  }
   const open = (id) => page.evaluate(`document.querySelector('#tabs [data-id="${id}"]').click()`);
   const read = (id) => page.evaluate(`document.getElementById("${id}").textContent`);
   const answered = async (what, id, wanted, seconds) => {
     await page.until(["accepted", "rejected", "unsure"].map((it) => state(id, it)).join(" || "), seconds);
     const seen = `${await read(id)}. ${await read(id.replace("verdict", "summary"))} ${await read("facts")}`;
     hold(`check: ${what}`, await page.evaluate(state(id, wanted)), seen);
+    const announcement = await read(id === "verdict" ? "guizo-announcement" : "base-announcement");
+    const summary = await read(id.replace("verdict", "summary"));
+    const title = await read(id);
+    const checker = id === "verdict" ? "Guizo" : "The base";
+    hold(`check: ${what} is announced with its final summary`,
+      announcement === `${checker}: ${title}${summary ? ". " + summary : ""}`, announcement);
     console.log(`     ${seen}`);
   };
   await answered("2 + 2 = 4 is accepted", "verdict", "accepted", 300);
@@ -267,11 +360,13 @@ async function check() {
 
   // Files of the library, asked of the fork alone.
   await page.evaluate(`document.getElementById("also").click()`);
+  hold("check: the hidden base answer is no longer in its live region", (await read("base-announcement")) === "");
   for (const id of ["toy", "nat", "integral"]) {
     await open(id);
     await answered(`${id} is accepted`, "verdict", "accepted", 300);
   }
   sound(page, "check used");
+  await keyboard();
   await page.close();
 }
 
@@ -292,10 +387,8 @@ try {
   await look();
   await rattle();
   await demos();
-  if (!option) {
-    await home();
-    await check();
-  }
+  if (!option) await home();
+  await check();
   await card();
 } finally {
   await chrome.close();

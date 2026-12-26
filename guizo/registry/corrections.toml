@@ -1207,8 +1207,12 @@ from = [
   "https://github.com/rattle-foundation/rattle/commit/bafb06196094afd72203184bce833b2e6fa8bea8",
   "https://github.com/rattle-foundation/rattle/commit/41893afd245de58593f12c62be05a1e14e1b9751",
   "https://github.com/rattle-foundation/rattle/commit/40a57ea2ab28330f2b3af53f0e91d3257828302d",
+  "https://github.com/rattle-foundation/rattle/commit/6b3d7ab255bc01462db4a387fcdd21e1997aab16",
+  "https://github.com/rattle-foundation/rattle/commit/37d9c8f28bc14ee34f66e8534589095f93fd6a1a",
+  "https://github.com/rattle-foundation/rattle/commit/d6411fce27545cd67719af523b1a11f96e8b2174",
+  "https://github.com/rattle-foundation/rattle/commit/491be7fa72afe09e3c672d9b76f84bebfa84221a",
 ]
-patch_ids = ["1ac427f2f10f30f024d3535c2a635c1ab9fb0a57", "51c914d4f501c89eda71e3138ababf542b2c32eb", "4f110dbd36863024a5125704a532b482a677605a", "4c1136c77791db98ca88ac48f0c7618a0222ce80", "99681c282263ee42d2d2e0ebc4d84c06946b1d21", "a8843087109e7d7e2dcf2c4d5b718735c49c9fb8"]
+patch_ids = ["1ac427f2f10f30f024d3535c2a635c1ab9fb0a57", "51c914d4f501c89eda71e3138ababf542b2c32eb", "4f110dbd36863024a5125704a532b482a677605a", "4c1136c77791db98ca88ac48f0c7618a0222ce80", "99681c282263ee42d2d2e0ebc4d84c06946b1d21", "a8843087109e7d7e2dcf2c4d5b718735c49c9fb8", "070acfb4ee0f183c9bb417624f9da333e14b432e", "4e89e523161295d5355f56dc72f498d8ce245a52", "276f377fc28859ba5873fe041db4c30065e96f2d", "c03afa570bc99ffa7874bc2f019f353f332b82e5"]
 changed = "Without the files for Windows, which this repository has no library for."
 commit = "da07fc37279c41d2cc309cb20e12afede36ac1f4"
 asks = "bazel"
@@ -1338,8 +1342,8 @@ commit = "2d78dbe4df526e8a3afd263f8e431fecbdb0101c"
 asks = "bazel"
 tests = "//tests/dialect/edition_2018:edition_2018_test //tests/dialect/edition_2021:edition_2021_test"
 fails = [
-  "//tests/dialect/edition_2018:edition_2018_test differ",
-  "//tests/dialect/edition_2021:edition_2021_test differ",
+  "//tests/dialect/edition_2018:edition_2018_test expected `u8`, found `&u8`",
+  "//tests/dialect/edition_2021:edition_2021_test this value may have been moved",
 ]
 
 [[correction]]

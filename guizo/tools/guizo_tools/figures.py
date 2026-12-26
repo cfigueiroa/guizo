@@ -21,14 +21,17 @@ FILE = "guizo/registry/figures.toml"
 SMALL = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
          "seventeen eighteen nineteen twenty").split()
 DIGITS = r"[0-9]+(?:,[0-9]{3})*"
+# The name of a release, as `v1.2.3` or `v0.1.0-alpha.3`.
+VERSION = r"v[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z]+\.[0-9]+)?"
 # What stands for the number in the words of a page: digits, a word where there is one, the number of a run as it stands
-# in its address, or a day.
+# in its address, a day, or the version of a release.
 SHAPES = {
     "{n}": DIGITS,
     "{words}": "|".join([*SMALL, DIGITS]),
     "{Words}": "|".join([*(it.capitalize() for it in SMALL), DIGITS]),
     "{run}": r"[0-9]{6,}",
     "{day}": r"[0-9]{4}-[0-9]{2}-[0-9]{2}",
+    "{version}": VERSION,
 }
 # What only a program can count or find, by the name that `counts` gives.
 COUNTS = {"open ways": lambda root: len(corrections.open_ways(root)), "last day": records.last_day}
@@ -50,11 +53,13 @@ def in_words(number: int) -> str:
 
 
 def written(number: int | str, shape: str) -> str:
-    """The number as it stands in a page. A day is a text, and only a day can stand where a page has one."""
-    if isinstance(number, str) != (shape == "{day}"):
-        raise ValueError(f"{number} cannot stand for {shape}")
+    """The number as it stands in a page. A day and a version are texts, and each stands only where a page has one."""
     if isinstance(number, str):
+        if shape != ("{version}" if re.fullmatch(VERSION, number) else "{day}"):
+            raise ValueError(f"{number} cannot stand for {shape}")
         return number
+    if shape in ("{day}", "{version}"):
+        raise ValueError(f"{number} cannot stand for {shape}")
     return {"{n}": f"{number:,}", "{run}": str(number), "{words}": in_words(number), "{Words}": in_words(number).capitalize()}[shape]
 
 
@@ -76,7 +81,7 @@ def _counted(found: list, figure: dict) -> int:
 
 
 def value(root: Path, figure: dict) -> int | str:
-    """The number of a figure, or a day. A list at the place is counted: `where` says which of its entries count, and one
+    """The number of a figure, or a day or a version. A list at the place is counted: `where` says which of its entries count, and one
     with a list under the name that `each` gives counts for each item of that list. Of a list of lines, those are counted
     in which `adds` is found, or the numbers are added that it finds there. A table is counted by its keys. With `places`,
     it is the sum of what each of them has."""
@@ -97,6 +102,8 @@ def value(root: Path, figure: dict) -> int | str:
         return _counted(found, figure)
     if isinstance(found, str) and re.match(r"\d{4}-\d{2}-\d{2}T", found):
         return found[:10]
+    if isinstance(found, str) and re.fullmatch(VERSION, found):
+        return found
     if type(found) is not int:
         raise ValueError(f"{figure['at']} is {found!r}, which is no number")
     return found
