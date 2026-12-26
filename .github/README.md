@@ -76,6 +76,12 @@ guizo run --proved change
 
 This makes a small program that gives change, with a promise and its proof, for you to edit. It proves the program and prints 750. While you work, `guizo check change` names what is not proved yet, in 1 to 3 seconds.
 
+## Put a program of yours here
+
+You know Rust? Write 30 to 300 lines that do something you like: a game, a parser, a report. It is ordinary Rust, with no contract and no proof. The checks build it with `rustc` and with Guizo, which has to prove first that it is safe on every input, and it stands on [the page of the programs](https://guizo-lang.org/programs/#everyday) with your name. If Guizo refuses it, you found a fault, and that is worth as much.
+
+It takes a browser, and nothing to install: [the five steps](../guizo/everyday/README.md), [ideas that wait for someone](https://github.com/cfigueiroa/guizo/labels/everyday%20program), and [a machine in the browser](https://codespaces.new/cfigueiroa/guizo?quickstart=1) with both compilers on it.
+
 ## What works today
 
 A row counts as working only when a test in this repository uses it and passed in a public run. Most of it came with Rattle. [The whole list](../guizo/docs/FEATURES.md) has 136 rows, and says for each what shows it and who wrote it.
@@ -112,7 +118,7 @@ A row counts as working only when a test in this repository uses it and passed i
 ## Do not take our word for it
 
 - **The same bytes, twice.** Two machines built the compiler that you download, and it came out equal. [Both runs, and what they began with](https://guizo-lang.org/install/#before)
-- **None failed.** The compiler that you download passed all 4,493 of Rattle's own tests, in [a public run](../guizo/docs/TESTING.md#what-runs-when-someone-asks-for-the-original-tests). The checker has 9,841 more, and passed them too.
+- **None failed.** The compiler that you download passed all 4,493 of Rattle's own tests, in [a public run](../guizo/docs/TESTING.md#what-runs-when-someone-asks-for-the-original-tests). The checker has 9,866 more, and passed them too.
 - **It guards itself.** [A tool proved in Guizo](../guizo/programs/README.md) checks every change made to Guizo.
 - **Every claim has a receipt.** [The status](../guizo/docs/STATUS.md) gives its evidence and a label, down to "unknown".
 
@@ -148,7 +154,7 @@ Most of what is open needs no compiler, only Python. One command, `python3 guizo
 | You know | Start with |
 |---|---|
 | Python, shell, HTML or how to write | [A good first issue](https://github.com/cfigueiroa/guizo/labels/good%20first%20issue): each one says which files to change, and how to see that it is done |
-| Rust | [One more small program](../guizo/programs/README.md) with a promise and its proof |
+| Rust | [An everyday program](../guizo/everyday/README.md) of what you like, or [one with a promise and its proof](../guizo/programs/README.md) |
 | Proofs | [The ways in which the checker can still be fooled](../guizo/docs/KNOWN_LIMITATIONS.md) |
 | None of this, but you have an AI agent | Give it [the rules](../guizo/AGENTS.md) and [the skills](../skills). The checks are the same for you and for it |
 

@@ -70,6 +70,12 @@ The compiler that the fork publishes was built with one that the fork had built 
 
 VERIFIED on 2026-12-23 that their pages say so. The fork saw none of these builds. What they give is that the bytes come from the sources of the base, unless all of those machines were wrong in the same way. They do not give that the compiler is right. No one outside the project has built the compiler that it publishes, with the corrections in it.
 
+### The checker of the fork, built by someone else
+
+On 2026-12-25 4lxn built AnTT from the fork's sources on a machine of their own, twice, with the script that they had written for it, and [published the sums](https://github.com/cfigueiroa/guizo/pull/205). [Run 51877084573](https://github.com/cfigueiroa/guizo/actions/runs/51877084573) built it on two hosted machines, and `antt` and `antt-core` have the same SHA-256 there ([record](../measurements/antt-built-outside-2026-12-25.json)). So the bytes of that checker do not hang on the machines of this project. It does not show that the checker is right, and it is about the sources of that day.
+
+Anyone can do the same: `rattle/bootstrap/antt.sh` takes about 12 minutes and prints the two sums, and [each run of `antt-alone`](https://github.com/cfigueiroa/guizo/actions/workflows/antt-alone.yml) shows those of its commit.
+
 ## For a claim about the fork itself
 
 Claims such as "no upstream notice was removed" or "the build of AnTT took this long" rest on a different base:
