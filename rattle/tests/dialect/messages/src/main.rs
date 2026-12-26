@@ -28,7 +28,13 @@ fn main() {
             0
         }
         "zero" => bytes.chunks_exact(0).len() as u8,
+        "base" => bytes[0].ilog(bytes[1]) as u8,
+        "logarithm" => i32::from(bytes[1]).ilog(3) as u8,
+        "logarithm_two" => bytes[1].ilog2() as u8,
+        "logarithm_ten" => bytes[1].ilog10() as u8,
         _ => 0,
     };
     println!("{value}");
 }
+
+// Modified by the Guizo project: correction logarithm-messages of guizo/registry/corrections.toml.
