@@ -5,7 +5,7 @@ Guizo keeps the history, the licence and every notice of Rattle. This page says 
 ## The model
 
 - **Base.** The fork is built on commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` of `anthropics/rattle`, tagged `rattle-base-3237c149`.
-- **Owned paths.** The fork's own material lives in `guizo/`, in `.github/` and in four community files at the root: `CHANGELOG.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` and `SECURITY.md`. None of these paths existed upstream.
+- **Owned paths.** The fork's own material lives in `guizo/`, in `.github/`, in `.devcontainer/` and in four community files at the root: `CHANGELOG.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` and `SECURITY.md`. None of these paths existed upstream.
 - **Everything else is upstream's.** A change there is a divergence. It needs an entry in [registry/policy.toml](../registry/policy.toml) with the reason.
 
 The repository page shows `.github/README.md`, so the upstream `README.md` did not have to change.

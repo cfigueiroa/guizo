@@ -4,7 +4,7 @@ Guizo is a young fork of Rattle, and a change from you is welcome, whether you w
 
 ## The shortest way in
 
-If you know Rust, write [an everyday program](guizo/everyday/README.md): 30 to 300 lines of ordinary Rust that do something you like. It takes a browser, and nothing to install. The checks build it with `rustc` and with Guizo, and it stands on [the page of the programs](https://guizo-lang.org/programs/) with your name. If Guizo refuses it, you found a fault, and that is worth as much.
+If you know Rust, write [an everyday program](guizo/everyday/README.md): 30 to 300 lines of ordinary Rust that do something you like. It takes a browser, and nothing to install: a machine with both compilers [opens there too](guizo/everyday/README.md#try-it-with-both-compilers-first). The checks build it with `rustc` and with Guizo, and it stands on [the page of the programs](https://guizo-lang.org/programs/) with your name. If Guizo refuses it, you found a fault, and that is worth as much.
 
 ## Your first pull request
 

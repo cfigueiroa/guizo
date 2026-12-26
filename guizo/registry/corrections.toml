@@ -1299,7 +1299,7 @@ fails = [
 
 [[correction]]
 id = "E307"
-fault = "Fault E307 of the record of Open Rattle, which goes on from upstream's. Upstream's own does not have it."
+fault = "Fault E307 of the record of Open Rattle (openrattleorg/rattle af0c248a4cde768296428e99c3b4f8e154d216b6:antt/docs/soundness-record.md:734), which goes on from upstream's. Upstream's own does not have it."
 title = "A name that was taken further down"
 anchor = "taken-below"
 part = "The checker"
@@ -1344,7 +1344,7 @@ fails = [
 
 [[correction]]
 id = "logarithm-messages"
-fault = "Found by the Rattle Foundation with the tests of Rust's own library: five of them failed for the words of a panic."
+fault = "In the list of the Rattle Foundation (rattle-foundation/rattle c0db15ae93c452e3e0ac47df0b83efbc2f5876d6:tools/library/RUST_TESTS.md:23) of the tests of Rust's own library that fail: five of them failed for the words of a panic."
 title = "The words of a logarithm that is not defined"
 part = "The library"
 base = "`ilog`, `ilog2` and `ilog10` of a number that has no logarithm panicked with other words than in Rust. A test that expects Rust's words failed."

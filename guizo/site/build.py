@@ -69,6 +69,11 @@ def written_down(fault: str) -> tuple[str, str]:
         return it[0], f"{UPSTREAM}/{'issues' if it[1] == 'issue' else 'pull'}/{it[2]}"
     if it := re.match(r"Issue (\d+) of this repository", fault):
         return f"Issue {it[1]} of Guizo", f"{FORGE}/issues/{it[1]}"
+    if it := re.match(r"In the base's own list of what differs from Rust: ([\w./-]+), lines? (\d+)", fault):
+        return "On the base's own list of what differs from Rust", f"{file}/{it[1]}?plain=1#L{it[2]}"
+    # A list that another fork keeps, by the commit that it was read at.
+    if it := re.match(r"((?:Fault \w+ of|In) the \w+ of [\w' ]+) \(([\w-]+/[\w-]+) ([0-9a-f]{40}):([\w./-]+):(\d+)\)", fault):
+        return it[1].replace("In the", "On the", 1), f"https://github.com/{it[2]}/blob/{it[3]}/{it[4]}?plain=1#L{it[5]}"
     raise Unfit(f"a correction does not begin to say where its fault is written down in a form that the site knows: {fault}")
 
 

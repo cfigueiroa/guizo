@@ -459,6 +459,9 @@ class Sources(unittest.TestCase):
             "Upstream issue 12: x.": ("Upstream issue 12", "https://github.com/anthropics/rattle/issues/12"),
             "Upstream pull request 13 by x.": ("Upstream pull request 13", "https://github.com/anthropics/rattle/pull/13"),
             "Issue 14 of this repository.": ("Issue 14 of Guizo", "https://github.com/cfigueiroa/guizo/issues/14"),
+            "In the base's own list of what differs from Rust: a/b.md, line 7 there.": ("On the base's own list of what differs from Rust", f"{base}/a/b.md?plain=1#L7"),
+            f"Fault E9 of the record of A Fork (a-fork/rattle {'c' * 40}:a/b.md:8), which x.": ("Fault E9 of the record of A Fork", f"https://github.com/a-fork/rattle/blob/{'c' * 40}/a/b.md?plain=1#L8"),
+            f"In the list of A Fork (a-fork/rattle {'c' * 40}:a.md:8) of x.": ("On the list of A Fork", f"https://github.com/a-fork/rattle/blob/{'c' * 40}/a.md?plain=1#L8"),
         }.items():
             with self.subTest(fault=fault):
                 self.assertEqual(build.written_down(fault), link)

@@ -1,0 +1,14 @@
+// Copyright 2026 Caio Figueirôa
+// SPDX-License-Identifier: Apache-2.0
+//
+// A machine in the browser with rustc and with the compiler that the site offers, for whoever wants to
+// write a program without installing anything. guizo/everyday/README.md says how to open it.
+{
+  "name": "Guizo",
+  "image": "mcr.microsoft.com/devcontainers/rust:2.1.7-1-bookworm",
+  "postCreateCommand": "curl -fsSL --retry 3 https://guizo-lang.org/install.sh | sh",
+  "remoteEnv": { "PATH": "${containerEnv:PATH}:/home/vscode/.guizo/bin" }, // leakscan:allow unix-home-path
+  "customizations": {
+    "codespaces": { "openFiles": ["guizo/everyday/README.md"] }
+  }
+}

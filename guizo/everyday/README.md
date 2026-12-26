@@ -29,7 +29,17 @@ You need no compiler and no Linux. All of it can be done on the page of the forg
 
 The program has to be your own work, or work that you may share under Apache-2.0. Say in the pull request if an AI wrote it with you: that is allowed, and it has to do what it says all the same.
 
-## Run them yourself
+## Try it with both compilers first
+
+[Open a machine in the browser](https://codespaces.new/cfigueiroa/guizo?quickstart=1). It has `rustc` and Guizo on it, and takes some minutes to be ready the first time. The forge gives each account some hours a month of these for nothing. Write your two files there, and ask in its terminal:
+
+```sh
+python3 guizo/tools/run.py everyday --guizo "$(command -v guizo)" YOUR_PROGRAM
+```
+
+It says what the check of the pull request will say. The same machine takes your change to a pull request: it makes the fork for you.
+
+## Run them on your own machine
 
 On x86-64 Linux, with `rustc` 1.85 or later and [Guizo installed](https://guizo-lang.org/install/):
 

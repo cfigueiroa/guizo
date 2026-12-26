@@ -1,0 +1,44 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# Opens the machine of .devcontainer/devcontainer.json as a person's browser would, and builds an everyday
+# program in it with both compilers.
+name: devcontainer
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - ".devcontainer/**"
+      - "guizo/toolchain/released.toml"
+      - ".github/workflows/devcontainer.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devcontainer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  open:
+    # The runner is chosen by a repository variable, so that it can move without a code change.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    env:
+      CLI: "@devcontainers/cli@0.93.0"  # leakscan:allow email
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open the machine
+        run: npx --yes "$CLI" up --workspace-folder .
+      - name: Leave it what the smallest machine of the forge has
+        run: docker update --cpus 2 --memory 8g --memory-swap 8g "$(docker ps --quiet)"
+      - name: Build a program in it with both compilers
+        run: >-
+          npx --yes "$CLI" exec --workspace-folder . bash -c
+          'rustc --version && python3 --version && nproc && cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max && python3 guizo/tools/run.py everyday --guizo "$(command -v guizo)" && cat /sys/fs/cgroup/memory.peak'
