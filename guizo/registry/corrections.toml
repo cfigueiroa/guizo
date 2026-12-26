@@ -1338,8 +1338,8 @@ commit = "2d78dbe4df526e8a3afd263f8e431fecbdb0101c"
 asks = "bazel"
 tests = "//tests/dialect/edition_2018:edition_2018_test //tests/dialect/edition_2021:edition_2021_test"
 fails = [
-  "//tests/dialect/edition_2018:edition_2018_test differ",
-  "//tests/dialect/edition_2021:edition_2021_test differ",
+  "//tests/dialect/edition_2018:edition_2018_test expected `u8`, found `&u8`",
+  "//tests/dialect/edition_2021:edition_2021_test this value may have been moved",
 ]
 
 [[correction]]
