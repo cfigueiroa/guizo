@@ -1,0 +1,54 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+# An experiment for issue 120, on a branch of its own. It asks both kernels about the proof that
+# `guizo prove` left behind, with a checker built from the sources and not the one in the compiler.
+name: try-recheck
+
+on:
+  push:
+    branches: [guizo/try-recheck]
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The checker, from the sources
+        run: cargo build --manifest-path antt/Cargo.toml --release --locked -p antt -p antt-core
+      - name: The published compiler
+        run: curl -fsSL https://guizo-lang.org/install.sh | sh
+      - name: Prove, and look at what is left
+        shell: bash
+        run: |
+          for program in installments hello.rt; do
+            ~/.guizo/bin/guizo prove ~/.guizo/examples/$program
+          done
+          ls -la ~/.cache/guizo ~/.cache/guizo/*
+          find ~/.guizo -name '*.oantt' | sed 's|/[^/]*$||' | sort | uniq -c
+          du -sh ~/.guizo/toolchain ~/.cache/guizo
+          cat ~/.guizo/toolchain/steps/layout
+          tail -n +1 ~/.guizo/toolchain/steps/*.args
+      - name: Ask both kernels
+        shell: bash
+        run: |
+          set -x
+          bin=$PWD/antt/target/release
+          find ~/.guizo/toolchain -name '*.oantt' -printf '%h\n' | sort -u > library.txt
+          for own in ~/.cache/guizo/*; do
+            mapfile -t caches < <(find "$own" -name '*.oantt' -printf '%h\n' | sort -u)
+            for one in $(find "$own" -name 'Program*.oantt'); do "$bin/antt" print "$one" | grep -oE '^sealed "Program[^"]*"' || true; done | sort -u | tee names.txt
+            theorem=$(grep -oE 'Program[^"]*\.theorem' names.txt | head -n 1)
+            mapfile -t library < library.txt
+            for kernel in new proved; do
+              /usr/bin/time -v "$bin/antt-core" --kernel $kernel -j "$(nproc)" --step-limit 400000000000 --memory-limit 13GiB --arena-nodes 4000000000 \
+                --allow-native-ext nat,char,string --allow-axioms Prim.Axiom.lem,Prim.Axiom.ac --show "$theorem" "${library[@]}" "${caches[@]}" > out.txt 2> err.txt && echo "$own $kernel PASSED" || echo "$own $kernel FAILED"
+              tail -c 3000 out.txt; tail -n 40 err.txt
+            done
+          done
