@@ -11,7 +11,7 @@ Never proved anything? Take [an everyday program](https://github.com/cfigueiroa/
 ## Your first pull request
 
 1. **Pick one thing.** A [good first issue](https://github.com/cfigueiroa/guizo/labels/good%20first%20issue) says what happens today, which files to change, and how to see that it is done. Write a comment there, so that nobody does it twice. A mistake that you found yourself is as good.
-2. **Get the project.** Fork it on the forge, and put your fork's name in the third line. If you have a fork of Rattle already, there is nothing to fork: GitHub keeps one for both, so write `YOUR-NAME/rattle` there. The download is about 160 MB. On Windows, do this inside WSL.
+2. **Get the project.** Fork it on GitHub, which these pages also call the forge, and put your fork's name in the third line. If you have a fork of Rattle already, there is nothing to fork: GitHub keeps one for both, so write `YOUR-NAME/rattle` there. The download is about 160 MB. On Windows, do this inside WSL.
 
    ```sh
    git clone https://github.com/cfigueiroa/guizo
@@ -27,7 +27,7 @@ Never proved anything? Take [an everyday program](https://github.com/cfigueiroa/
    git config user.email "NUMBER+YOUR-NAME@users.noreply.github.com"
    ```
 
-4. **Make the change, commit it, and run the checks.** They need Python 3.11 or later and nothing else, and take about a minute on Linux. Each one that fails says what to do.
+4. **Make the change, commit it, and run the checks.** They need git and Python 3.11 or later, not the compiler, and take about a minute on Linux. Each one that fails says what to do.
 
    ```sh
    git add --all
@@ -35,11 +35,17 @@ Never proved anything? Take [an everyday program](https://github.com/cfigueiroa/
    python3 guizo/tools/run.py check
    ```
 
-5. **Push it, and open the pull request into `main`.** Put the last line of the checks in it. A person starts the public checks, which can take some hours, and reads the change. If something has to be different, you are told what and why.
+5. **Push it, and open the pull request into `main` of `cfigueiroa/guizo`.** Open it at the address below, with your account, the name of your fork (`guizo` or `rattle`) and your branch in it. If your fork is one of Rattle, the address that `git push` prints leads to Rattle, which takes no contributions.
+
+   `https://github.com/cfigueiroa/guizo/compare/main...YOUR-NAME:FORK:my-change?expand=1`
+
+   Put the last line of the checks in the pull request. A person starts the public checks, which can take some hours, and reads the change. If something has to be different, you are told what and why.
 
    ```sh
    git push mine my-change
    ```
+
+   The push does not take the password of your account. If it asks for one, sign in first with [`gh auth login`](https://cli.github.com/).
 
 ## Good places to help
 
