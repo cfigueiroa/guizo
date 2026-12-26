@@ -375,6 +375,9 @@ kbd { margin-left: 0.4rem; font-size: 0.78rem; opacity: 0.75; }
 .verdicts[data-stale] > :not(.also) { opacity: 0.4; }
 .note { font-weight: 600; }
 .verdicts .note { order: 2; margin-top: 0.8rem; }
+.verdicts .note:empty { margin: 0; }
+/* Live answers are read without drawing a second copy of the verdict and summary. */
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .also { order: 3; display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.8rem; font-weight: 600; cursor: pointer; }
 .also input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--text); translate: 0 0.15rem; }
 .also span { font-weight: 400; color: var(--quiet); font-size: 0.93rem; }

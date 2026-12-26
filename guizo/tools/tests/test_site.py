@@ -51,6 +51,8 @@ class Page(HTMLParser):
     def __init__(self, text: str):
         super().__init__()
         self.open: list[str] = []
+        self.open_live: list[bool] = []
+        self.in_live_region: dict[str, bool] = {}
         self.unclosed: list[str] = []
         self.elements: list[tuple[str, dict[str, str]]] = []
         self.title = ""
@@ -59,9 +61,15 @@ class Page(HTMLParser):
         self.unclosed += self.open
 
     def handle_starttag(self, tag, attrs):
-        self.elements.append((tag, {key: value or "" for key, value in attrs}))
+        attributes = {key: value or "" for key, value in attrs}
+        self.elements.append((tag, attributes))
+        live = (any(self.open_live) or attributes.get("aria-live") in ("polite", "assertive")
+                or attributes.get("role") in ("alert", "log", "status"))
+        if "id" in attributes:
+            self.in_live_region[attributes["id"]] = live
         if tag not in VOID:
             self.open.append(tag)
+            self.open_live.append(live)
 
     def handle_startendtag(self, tag, attrs):
         self.elements.append((tag, {key: value or "" for key, value in attrs}))
@@ -69,6 +77,7 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if self.open and self.open[-1] == tag:
             self.open.pop()
+            self.open_live.pop()
         else:
             self.unclosed.append(f"{'/'.join(self.open)} at </{tag}>")
 
@@ -119,6 +128,31 @@ class Pages(unittest.TestCase):
         self.assertTrue(described[0])
         self.assertIn(described[0], page.values("id"))
         self.assertIn("Press Escape, then Tab, to leave the editor", (self.output / "check/index.html").read_text(encoding="utf-8"))
+
+    def test_the_progress_is_in_no_live_region(self) -> None:
+        home = self.pages["index.html"].in_live_region
+        self.assertFalse(home["ask-note"])
+        self.assertTrue(home["says-base"])
+        self.assertTrue(home["says-guizo"])
+        check = self.pages["check/index.html"].in_live_region
+        for name in ("progress", "summary", "other-summary"):
+            self.assertFalse(check[name])
+
+    def test_the_note_and_final_answers_are_live(self) -> None:
+        check = self.pages["check/index.html"]
+        for name in ("note", "guizo-announcement", "base-announcement"):
+            self.assertTrue(check.in_live_region.get(name, False), name)
+            attrs = next(attrs for _, attrs in check.elements if attrs.get("id") == name)
+            self.assertNotIn("hidden", attrs)
+
+    def test_every_slider_has_a_label(self) -> None:
+        home = self.pages["index.html"]
+        labels = set(home.values("for", "label"))
+        sliders = [attrs for tag, attrs in home.elements if tag == "input" and attrs.get("type") == "range"]
+        self.assertTrue(sliders)
+        for slider in sliders:
+            with self.subTest(slider=slider.get("name")):
+                self.assertTrue(slider.get("aria-label", "").strip() or slider.get("id") in labels)
 
     def test_every_element_is_closed(self) -> None:
         for name, page in self.pages.items():
@@ -195,6 +229,7 @@ class Pages(unittest.TestCase):
                 abouts.append(page.meta("description"))
                 self.assertEqual(page.meta("og:title"), page.title)
                 self.assertEqual(page.meta("og:image"), HERE + "card.png")
+                self.assertTrue(page.meta("og:image:alt").strip())
                 hidden = any(attrs.get("name") == "robots" for _, attrs in page.elements)
                 self.assertEqual(hidden, name in ("404.html", "card.html"))
                 if not hidden:
