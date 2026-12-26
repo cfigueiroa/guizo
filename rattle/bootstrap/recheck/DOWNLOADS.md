@@ -1,5 +1,6 @@
 <!-- Copyright 2026 Rattle contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by the Guizo project: the section "In Guizo" was added. -->
 
 # Check a program that you downloaded
 
@@ -10,6 +11,16 @@ It works for small x86-64 Linux programs that are published this way. There is o
 | Program | What it does | Its promise |
 | --- | --- | --- |
 | `cat` | Copies its input to its output | [Below](#what-cat-promises) |
+
+## In Guizo
+
+Rishi Jindal wrote this page and its scripts for rattlelang/rattle, another fork of Rattle. The rest of the page is as he wrote it. In Guizo:
+
+- **Nobody has published a program this way yet.** To try the check, make `cat` and its proof yourself, [as below](#publish-a-program-this-way).
+- **No real proof has been checked here yet.** The tests with stand-ins pass. The sizes and the times below were measured in that repository.
+- **A program that `guizo build` or `guizo prove` writes can't be checked.** The check compares with what the small compiler makes, and that is another file. [Issue 120](https://github.com/cfigueiroa/guizo/issues/120) is about a command for this.
+- **`sha256sum`, which `verify_test.sh` names, isn't here.**
+- **On a Mac,** Guizo's `antt-core` runs the proved checker too. `verify.sh` doesn't know that, and still asks for `--kernel=new`.
 
 ## Run it
 

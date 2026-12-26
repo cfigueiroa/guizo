@@ -80,5 +80,10 @@ antt/crates/antt-elab/tests/qualified_operators_in_one_sequence.rs
   From Open Rattle, under Apache-2.0, as their authors wrote them. guizo/registry/policy.toml names the author
   and the commit of each.
 
+rattle/bootstrap/recheck: DOWNLOADS.md, verify.sh, written.sh, verify_faults.py, verify_test.sh, recheck_test.sh and
+the folder pack
+  From rattlelang/rattle (https://github.com/rattlelang/rattle), a modified version of Rattle, under Apache-2.0,
+  Copyright 2026 Rattle contributors. Rishi Jindal wrote them. Each file that the fork changed says so.
+
 The corrections that the fork takes into files of Rattle were written by other people. The files
 guizo/registry/policy.toml and guizo/docs/DIVERGENCES.md name the author and the source of each.

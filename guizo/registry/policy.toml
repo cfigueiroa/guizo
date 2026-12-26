@@ -1705,3 +1705,38 @@ reason = "Correction own-nth of guizo/registry/corrections.toml: a type with its
 path = "rattle/compiler/typeck/tests/cases/sizes.rt"
 kind = "modified"
 reason = "Correction passed-over-impls of guizo/registry/corrections.toml: its tests."
+
+[[divergence]]
+path = "rattle/bootstrap/recheck/recheck.sh"
+kind = "modified"
+reason = "Two changes by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012. commit eb7b1d6930d766c59d5d03c401fbb6a3e289d3e5, patch id 715dc7b252037512b8ae70f419147ae5670b75ce (git patch-id --stable): a message shows only plain text, so a proof cannot write codes to the terminal, and two lists that could not be made are not equal. commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545: --pack cuts the caches down to what the check of one program needs, and a refusal says which kind it is. The fork's own part: with --pack and a folder that exists it ends at once."
+
+[[divergence]]
+path = "rattle/bootstrap/recheck/README.md"
+kind = "modified"
+reason = "Two paragraphs by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: on --pack, of commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545, and on verify.sh, of commit 3f475134dd99b3718d1fd017b50cc9f86ccdce8e, patch id ffe84796993a0c5ae2210fbd5cd5da324c23849e (git patch-id --stable)."
+
+[[divergence]]
+path = "rattle/bootstrap/recheck/recheck_test.sh"
+kind = "added"
+reason = "The test of recheck.sh by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: commit eb7b1d6930d766c59d5d03c401fbb6a3e289d3e5, patch id 715dc7b252037512b8ae70f419147ae5670b75ce, and commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545 (git patch-id --stable). The fork added the case of a folder for --pack that exists."
+
+[[divergence]]
+paths = [
+  "rattle/bootstrap/recheck/pack/Cargo.lock",
+  "rattle/bootstrap/recheck/pack/Cargo.toml",
+  "rattle/bootstrap/recheck/pack/src/main.rs",
+]
+kind = "added"
+reason = "The tool that cuts a proof down to what a recheck needs, by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: commit 71189c3518c93bce156b07ca36a21f1807dd1fdd, patch id 6d309fa2db4e7862922ba1e196be38eec3101545 (git patch-id --stable). Nobody has to trust it. The fork's own part, in main.rs: a module's name that verify.sh would not take, such as a path to another folder, gives no file its name, and no file is written over."
+
+[[divergence]]
+paths = [
+  "rattle/bootstrap/recheck/DOWNLOADS.md",
+  "rattle/bootstrap/recheck/verify.sh",
+  "rattle/bootstrap/recheck/verify_faults.py",
+  "rattle/bootstrap/recheck/verify_test.sh",
+  "rattle/bootstrap/recheck/written.sh",
+]
+kind = "added"
+reason = "The check of a downloaded program against a promise that the reader chooses, with its page and its tests, by Rishi Jindal in rattlelang/rattle (https://github.com/rattlelang/rattle), taken by record 0012: commit 3f475134dd99b3718d1fd017b50cc9f86ccdce8e, patch id ffe84796993a0c5ae2210fbd5cd5da324c23849e (git patch-id --stable). The fork added the section In Guizo to the page. The other files are as their author wrote them."

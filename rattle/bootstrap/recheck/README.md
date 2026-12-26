@@ -1,3 +1,5 @@
+<!-- Modified by the Guizo project: two paragraphs by Rishi Jindal, on pack and on verify.sh (see guizo/docs/DIVERGENCES.md). -->
+
 # Rechecking a verdict
 
 A verdict is normally checked by the compiler's own binary. `recheck.sh` checks it again with only AnTT, and then has the small backend compile the MIR that was proved. So the executable meets its claim even if the compiler that made the proofs was wrong. If you don't trust the proofs' author, or the compiler that made their caches, set `KERNEL=both`. A hostile compiler also must not be able to change this tree or AnTT, so run it in a sandbox, or recheck in a fresh checkout that is given only its caches.
