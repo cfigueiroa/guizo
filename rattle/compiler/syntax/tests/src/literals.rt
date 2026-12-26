@@ -111,3 +111,20 @@ fn underscores_can_follow_a_code_points_digits() {
     assert_eq!(escapes::character(br"\u{_1}"), None);
     assert_eq!(escapes::character(br"\u{000_0001}"), None);
 }
+
+#[test]
+fn tabs_and_line_breaks_must_be_escaped() {
+    for raw in ["\t", "\n", "\r", "\r\n"] {
+        assert_eq!(escapes::character(raw.as_bytes()), None, "{raw:?}");
+    }
+    check("'\t'", "\t");
+    check("'\n'", "\n");
+    // Two characters are no token at all.
+    assert!(syntax::parse_body("{ '\r\n' }").is_err());
+    assert_eq!(escapes::character(br"\t"), Some('\t'));
+    assert_eq!(escapes::character(br"\n"), Some('\n'));
+    check("b'\t'", "InvalidByte");
+    check("b'\n'", "InvalidByte");
+    check(r"b'\t'", "9");
+    check(r"b'\n'", "10");
+}

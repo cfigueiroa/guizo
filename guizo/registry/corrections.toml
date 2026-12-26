@@ -1386,3 +1386,19 @@ tests = "//compiler/typeck/tests:cases_test"
 fails = [
   "//compiler/typeck/tests:cases_test expected [Unresolved], found []",
 ]
+
+[[correction]]
+id = "261"
+fault = "Upstream pull request 261"
+title = "A raw tab taken for a character"
+part = "The compiler, where it reads literals"
+base = "The compiler took a tab, a line feed or a carriage return that stands as it is between the quotes of a character or of a byte. Rust refuses it, and asks for `\\t`, `\\n` or `\\r`."
+here = "Each is refused, in the code and in its specification, and `concat!` reads characters in the same way. The escaped forms stay."
+credit = "The correction, its specification and its test are by archclx, who brought them here from upstream."
+author = "archclx"
+from = ["https://github.com/anthropics/rattle/commit/68c355865a8e901f243a020e6caab81390a5beee"]
+patch_ids = ["ec5ae0e415b0dc04b53daadd2c2746e4399b820e"]
+commit = "8818876a94fc3c425031c0eeb5ae9c3ca3d35b42"
+asks = "bazel"
+tests = "//compiler/syntax/tests:syntax_tests_run"
+fails = ["//compiler/syntax/tests:syntax_tests_run FAILED  syntax_tests::literals::tabs_and_line_breaks_must_be_escaped: panicked"]

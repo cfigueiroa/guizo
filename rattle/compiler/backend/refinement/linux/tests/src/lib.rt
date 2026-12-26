@@ -1,3 +1,7 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: pull request 265, by salch-cred.
+
 //! Executables that the theorem rejects.
 #![targets("x86_64-linux")]
 #![total]

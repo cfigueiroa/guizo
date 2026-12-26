@@ -12,11 +12,12 @@
 
 ## Decision
 
-`is_family` lists `AF_VSOCK` too. Nothing else changes: the types and protocols that pass are those that passed.
+`is_family` lists `AF_VSOCK` too, and so does `is_plain_socket` in `rattle/logic/linux/signatures/src/Signatures.antt`, which says what a crate assumes of the call. Nothing else changes: the types and protocols that pass are those that passed.
 
 ## Consequences
 
 - A program can open such a socket and have a verdict. `bind`, `listen`, `connect` and `accept4` already take an address of any bytes, so they need no change.
+- The list stands in two files, since a crate cannot import the first one. The base's test `every_signature` asks that they be equal, and failed while only the first had the family (MEASURED, 2026-12-26, [run 51987277044](https://github.com/cfigueiroa/guizo/actions/runs/51987277044), part `rest`).
 - The backend's proof has to hold with the longer list, because it shows that each call that passes is one that the model describes. It does not rest on this record.
 - A compiler has the logic that it was built with inside, and refuses to prove with another: "this compiler was built with another logic; `RattleLinux` differs" (MEASURED, 2026-12-26, [run 51971333110](https://github.com/cfigueiroa/guizo/actions/runs/51971333110)). So the change is of use with the next compiler, and no published one can be told of it.
 - More is claimed of Linux than before: that it treats this family as the model says. The base's authors wrote that part of the model, and the fork did not compare it with the kernel.

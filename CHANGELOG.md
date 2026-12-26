@@ -15,6 +15,8 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
 
 ### Changed
 
+- Two test crates of the refinement carry the copyright and license header that the other sources have. By salch-cred, in [pull request 265](https://github.com/cfigueiroa/guizo/pull/265).
+- The sample of the AnTT primer names no import that it does not use, so a check of it prints no warning. By BeastAyyG, in [pull request 250](https://github.com/cfigueiroa/guizo/pull/250).
 - One more fault that the base lists itself is corrected, 65 in all: the type of a function, or of a closure, is `Any`, so a map can have it as a key. The base refused both. The uses of a name in one function share an id, and those in two functions do not yet. noler-projects, of Open Rattle, wrote the correction, its proofs and its tests. The compiler to download does not have it yet.
 
 ### Fixed
@@ -29,6 +31,7 @@ Changes of the Guizo fork. The base, Rattle, has no changelog and no release. Th
   - A record that is opened inside a block lends no name that a later line of the block takes. Upstream's record does not have this one. In that of Open Rattle it is fault E307.
 - The compiler refuses an `#[inline]` that is malformed or that a function has twice. By anudeep2710, in [pull request 210](https://github.com/cfigueiroa/guizo/pull/210).
 - The Tab key can leave the proof editor of [the page that checks a proof](https://guizo-lang.org/check/): press Escape first. By Thisismeyassine, in [pull request 234](https://github.com/cfigueiroa/guizo/pull/234). The text there is drawn on the line on which it is typed again.
+- A raw tab or line break in a character or byte literal is refused, as in Rust. The correction, its specification and its test are by archclx, in [pull request 246](https://github.com/cfigueiroa/guizo/pull/246).
 
 ## 0.1.0-alpha.5, of 2026-12-25
 
