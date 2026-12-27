@@ -13,7 +13,8 @@
 # with both. Nothing is proved: every build here is --unproved.
 #
 # LIST has one crate on each line, FOLDER:NAME:DEPENDENCY,DEPENDENCY, after the crates that it uses. The script
-# fails when a crate does not build, or a test does not pass, with either compiler.
+# fails when a crate does not build, or a test does not pass, with either compiler. A line with a fourth part
+# names a crate that another script tests: it is built here, and not tested.
 #
 # With STACK_MEASURE=1 a failure is written down, and the script ends well. That is for a first look at crates
 # that are not in the repository.
@@ -51,9 +52,11 @@ mkdir -p "$work"/{lib,tests,programs,rust,harness}
 cp "$harness/plain.rt" "$harness/protocol.rt" "$work/harness/"
 
 names=()
+tested_here=()
 declare -A folder_of deps_of
-while IFS=: read -r folder name deps; do
+while IFS=: read -r folder name deps elsewhere; do
   names+=("$name")
+  [ -n "$elsewhere" ] || tested_here+=("$name")
   folder_of[$name]=$folder
   deps_of[$name]=${deps//,/ }
 done < <(grep -E '^[a-z0-9-]+:[a-z0-9_]+:' "$list")
@@ -215,7 +218,7 @@ test_rust() {
 echo "== libraries"
 for name in "${names[@]}"; do build_library "$name"; done
 echo "== tests"
-for name in "${names[@]}"; do
+for name in "${tested_here[@]}"; do
   { test_guizo "$name"; test_rust "$name"; echo "  $name"; } &
   while [ "$(jobs -rp | wc -l)" -ge "$jobs_limit" ]; do wait -n; done
 done
@@ -232,8 +235,15 @@ problem() {
 : > "$out/differences.txt"
 count() { grep -c "^$2 " "$out/log/$1.results" 2> /dev/null || true; }
 
-printf 'crate\tcompiler\tlibrary\ttests\tpassed\tfailed\tignored\tfirst error\n' > "$out/results.tsv"
 for name in "${names[@]}"; do
+  case " ${tested_here[*]} " in *" $name "*) continue ;; esac
+  for kind in guizo rust; do
+    [ "$(state "$name.$kind")" = built ] ||
+      problem "$name with $kind, which another script tests: library $(state "$name.$kind"): $(first_error "$out/log/$name.$kind.log")"
+  done
+done
+printf 'crate\tcompiler\tlibrary\ttests\tpassed\tfailed\tignored\tfirst error\n' > "$out/results.tsv"
+for name in "${tested_here[@]}"; do
   for kind in guizo rust; do
     log=$out/log/$name.$kind
     tests=$(cat "$log.tests")
@@ -274,7 +284,7 @@ cell() {
   echo
   echo "| Crate | Guizo | rustc | First error of Guizo |"
   echo "|---|---|---|---|"
-  for name in "${names[@]}"; do
+  for name in "${tested_here[@]}"; do
     folder=${folder_of[$name]}
     echo "| $folder | $(cell "$folder" guizo) | $(cell "$folder" rust) | $(awk -F '\t' -v crate="$folder" '$1 == crate && $2 == "guizo" { print $8 }' "$out/results.tsv") |"
   done

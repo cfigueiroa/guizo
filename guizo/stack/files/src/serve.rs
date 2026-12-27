@@ -2,7 +2,7 @@
 //
 // From Open Rattle (https://github.com/openrattleorg/rattle), stack/files/src/serve.rs, commit
 // a0582d826dd6f805ca2345c12ac156852eceab3c, under Apache-2.0.
-// Modified by the Guizo project: this note was added, and `mount` takes a router of its own kind of function, since the crate `server` is not here.
+// Modified by the Guizo project: this note was added, and nothing else changed.
 
 //! The part that touches the disk: find the file, open it, send it in pieces.
 //!
@@ -56,6 +56,7 @@ use crate::plan::{self, Meta, Plan};
 use http::request::Request;
 use http::response::Response;
 use http::router::Router;
+use server::{Call, Handler};
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Component, Path, PathBuf};
@@ -70,9 +71,6 @@ pub const MAX_DEPTH: usize = 16;
 /// What `Files::immutable(true)` sends: kept for a year, and not asked for
 /// again on reload (RFC 8246).
 pub const IMMUTABLE: &str = "public, max-age=31536000, immutable";
-
-/// What a route of `Files::mount` calls. The origin takes it from its crate `server`, which is not here.
-pub type Handler = Box<dyn Fn(&Request) -> Response + Send + Sync>;
 
 /// A folder, served under a prefix.
 #[derive(Clone, Debug)]
@@ -146,7 +144,7 @@ impl Files {
                 pattern.push_str(&format!("/:name{i}"));
             }
             let files = Arc::clone(&files);
-            let handler = move |request: &Request| files.respond(request);
+            let handler = move |call: &Call| files.respond(call.request);
             router = router.route("GET", if pattern.is_empty() { "/" } else { &pattern }, Box::new(handler) as Handler);
         }
         router

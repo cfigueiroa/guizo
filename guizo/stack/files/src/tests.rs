@@ -2,7 +2,7 @@
 //
 // From Open Rattle (https://github.com/openrattleorg/rattle), stack/files/src/tests.rs, commit
 // a0582d826dd6f805ca2345c12ac156852eceab3c, under Apache-2.0.
-// Modified by the Guizo project: this note was added, and `answer` stands in for the crate `server`, which is not here, and pull request 370, by Sprayer115, changed it.
+// Modified by the Guizo project: this note was added, and pull request 370, by Sprayer115, changed it.
 
 //! Tests for each property named in the docs of the modules.
 
@@ -13,9 +13,9 @@ use crate::path::{self, Refusal};
 use crate::plan::{check_method, plan, Meta, Plan};
 use crate::range::{select, Selection};
 use crate::serve::{self, Files, PIECE};
-use http::request::{self, Request};
+use http::request::Request;
 use http::response::Response;
-use http::router::{Found, Router};
+use http::router::Router;
 use std::fs;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -774,37 +774,8 @@ fn start(files: Files) -> SocketAddr {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
     let router = files.mount(Router::new());
-    std::thread::spawn(move || listener.incoming().try_for_each(|stream| answer(stream?, &router)));
+    std::thread::spawn(move || server::serve(listener, router));
     address
-}
-
-/// Reads one request, answers it, and closes the connection. It does not stop when the other side goes away.
-fn answer(mut stream: TcpStream, router: &Router<serve::Handler>) -> std::io::Result<()> {
-    let mut input = Vec::new();
-    let request = loop {
-        let mut piece = [0u8; 1024];
-        let read = stream.read(&mut piece)?;
-        if read == 0 {
-            return Ok(());
-        }
-        input.extend_from_slice(&piece[..read]);
-        match request::parse(&input) {
-            Ok(request::Parsed::Done(request, _)) => break request,
-            Ok(request::Parsed::Incomplete) => {}
-            Err(refused) => panic!("{refused:?}"),
-        }
-    };
-    let head_only = request.method == "HEAD";
-    let response = match router.find(if head_only { "GET" } else { &request.method }, &request.path) {
-        Found::Route(handler, _) => handler(&request),
-        Found::NotAllowed(methods) => Response::text(405, "").header("Allow", &methods.join(", ")).unwrap(),
-        Found::NotFound => Response::text(404, ""),
-    };
-    let mut sent = if head_only { stream.write_all(&response.to_head_bytes()) } else { stream.write_all(&response.to_bytes()) };
-    while let (Ok(()), false, Some(piece)) = (&sent, head_only, response.next_piece()) {
-        sent = piece.and_then(|piece| stream.write_all(&piece));
-    }
-    Ok(())
 }
 
 /// One request, one answer: the head, and the body bytes after it.

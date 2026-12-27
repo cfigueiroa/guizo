@@ -35,7 +35,7 @@ done
 # From the last line of the list to the first, so that a library is known to be wanted before its line comes.
 wanted=${used//,/ }" "
 crates=()
-while IFS=: read -r crate as uses; do
+while IFS=: read -r crate as uses _; do
   [[ $wanted == *" $as "* ]] || continue
   wanted+="${uses//,/ } "
   crates=("$as=$here/$crate/src/lib.rs,$below${uses:+,$uses}" ${crates[@]+"${crates[@]}"})

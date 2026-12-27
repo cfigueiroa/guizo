@@ -37,39 +37,6 @@ LEFT_OUT = frozenset({"orm/src/backend/postgres.rs", "orm/src/tests/server.rs", 
                       *(f"image/src/jpeg/{it}.rs" for it in ("color", "dct", "decode", "encode", "entropy", "meta", "tests"))})
 # Before a test that needs a panic to be caught, or the words that the test program of `rustc` knows.
 ONLY_RUSTC = '#[cfg(panic = "unwind")]\n'
-# What the tests of `files` ask of a server: one request on each connection, and its answer.
-ANSWER = """\
-/// Reads one request, answers it, and closes the connection. It does not stop when the other side goes away.
-fn answer(mut stream: TcpStream, router: &Router<serve::Handler>) -> std::io::Result<()> {
-    let mut input = Vec::new();
-    let request = loop {
-        let mut piece = [0u8; 1024];
-        let read = stream.read(&mut piece)?;
-        if read == 0 {
-            return Ok(());
-        }
-        input.extend_from_slice(&piece[..read]);
-        match request::parse(&input) {
-            Ok(request::Parsed::Done(request, _)) => break request,
-            Ok(request::Parsed::Incomplete) => {}
-            Err(refused) => panic!("{refused:?}"),
-        }
-    };
-    let head_only = request.method == "HEAD";
-    let response = match router.find(if head_only { "GET" } else { &request.method }, &request.path) {
-        Found::Route(handler, _) => handler(&request),
-        Found::NotAllowed(methods) => Response::text(405, "").header("Allow", &methods.join(", ")).unwrap(),
-        Found::NotFound => Response::text(404, ""),
-    };
-    let mut sent = if head_only { stream.write_all(&response.to_head_bytes()) } else { stream.write_all(&response.to_bytes()) };
-    while let (Ok(()), false, Some(piece)) = (&sent, head_only, response.next_piece()) {
-        sent = piece.and_then(|piece| stream.write_all(&piece));
-    }
-    Ok(())
-}
-
-/// One request, one answer: the head, and the body bytes after it.
-"""
 # FILE: what the note says of the change, and the pairs of the text of the origin, which stands there once, and ours.
 # Two texts in the place of the first are where a part begins and what stands behind it.
 EDITS: dict[str, tuple[str, list[tuple[str | tuple[str, str], str]]]] = {
@@ -81,25 +48,12 @@ EDITS: dict[str, tuple[str, list[tuple[str | tuple[str, str], str]]]] = {
             ('Some("10.0.0.1"));\n', 'Some("10.0.0.1")); // leakscan:allow private-ipv4\n'),  # leakscan:allow private-ipv4
         ],
     ),
-    "files/src/serve.rs": (
-        "this note was added, and `mount` takes a router of its own kind of function, since the crate `server` is not here",
+    "server/src/lib.rs": (
+        "this note was added, and what it says of the crate `https`, which is not here",
         [
-            ("use server::{Call, Handler};\n", ""),
-            ("/// A folder, served under a prefix.\n",
-             "/// What a route of `Files::mount` calls. The origin takes it from its crate `server`, which is not here.\n"
-             "pub type Handler = Box<dyn Fn(&Request) -> Response + Send + Sync>;\n\n"
-             "/// A folder, served under a prefix.\n"),
-            ("move |call: &Call| files.respond(call.request)", "move |request: &Request| files.respond(request)"),
-        ],
-    ),
-    "files/src/tests.rs": (
-        "this note was added, and `answer` stands in for the crate `server`, which is not here",
-        [
-            ("use http::request::Request;\n", "use http::request::{self, Request};\n"),
-            ("use http::router::Router;\n", "use http::router::{Found, Router};\n"),
-            ("std::thread::spawn(move || server::serve(listener, router));",
-             "std::thread::spawn(move || listener.incoming().try_for_each(|stream| answer(stream?, &router)));"),
-            ("/// One request, one answer: the head, and the body bytes after it.\n", ANSWER),
+            ("//! (`Plain` is the socket itself; the `https` crate has TLS). `Transport::accept` runs",
+             "//! (`Plain` is the socket itself, and the only one here: there is no TLS). `Transport::accept` runs"),
+            ("/// (the `https` crate has TLS).\n", "/// (none is here, so there is no TLS).\n"),
         ],
     ),
     "image/src/lib.rs": (
@@ -175,6 +129,42 @@ EDITS: dict[str, tuple[str, list[tuple[str | tuple[str, str], str]]]] = {
         ],
     ),
 }
+# Tests of `server` that need a panic to be caught, or start their own program again with the words of `rustc`.
+SERVER_ONLY_RUSTC = {
+    "tests.rs": (
+        "a_failure_in_the_first_piece_gives_a_clean_500_not_a_cut_200",
+        "a_panicking_handler_closes_the_connection",
+        "a_panicking_handler_gets_500",
+        "a_streamed_body_that_fails_is_cut_with_no_end_and_the_connection_closes",
+        "head_errors_send_no_body",
+        "the_server_answers_over_a_real_socket_and_survives_a_panic",
+    ),
+    "tests/asynch.rs": (
+        "a_101_hands_the_socket_over_and_a_switch_that_cannot_be_served_is_refused",
+        "a_head_request_gets_no_body_after_a_panicking_handler",
+        "a_panicking_handler_gets_500_and_the_server_keeps_serving",
+        "a_stop_ends_every_waiting_connection_whatever_their_number",
+        "a_streamed_response_gets_the_answer_of_the_thread_mode",
+        "switched_connections_have_their_own_limit_and_do_not_count_in_the_connection_limit",
+        "two_thousand_idle_connections_and_active_requests_are_served_by_a_fixed_number_of_threads",
+    ),
+    "tests/h2.rs": (
+        "the_server_answers_errors_as_over_http_1",
+    ),
+    "tests/switch.rs": (
+        "a_101_hands_the_socket_over_with_the_bytes_read_past_the_request",
+    ),
+    "tests/transport.rs": (
+        "a_connection_that_fails_to_set_up_is_closed_unanswered_counted_and_leaves_its_place",
+    ),
+}
+EDITS |= {
+    f"server/src/{file}": (
+        "this note was added, and the tests that catch a panic or start themselves again left to `rustc`",
+        [(f"#[test]\nfn {test}(", f"{ONLY_RUSTC}#[test]\nfn {test}(") for test in tests],
+    )
+    for file, tests in SERVER_ONLY_RUSTC.items()
+}
 # A test formats the first of these and wants the second, so both have the same note, which names their folder.
 ONE_NOTE = {f"ui/src/tests/golden/page.{it}.rs": "ui/src/tests/golden" for it in ("in", "out")}
 # A test compares the code of this file with another one, and passes over comments that begin so.
@@ -195,9 +185,9 @@ AHEAD = "ahead.txt"
 
 
 def crates() -> list[str]:
-    """The folders that crates.txt names."""
+    """The folders that crates.txt names, without those that have a fourth part: a script of their own takes them."""
     lines = (HERE / "crates.txt").read_text(encoding="utf-8").splitlines()
-    return [line.split(":")[0] for line in lines if line and not line.startswith("#")]
+    return [line.split(":")[0] for line in lines if line and not line.startswith("#") and line.count(":") == 2]
 
 
 def ahead(here: Path = HERE) -> dict[str, str]:

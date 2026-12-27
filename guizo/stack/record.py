@@ -55,7 +55,7 @@ def record(folder: Path, run: dict) -> dict:
         raise Unfit("it is no good run of the workflow `stack`")
     listed = [line.split(":") for line in git("show", f"{commit}:guizo/stack/crates.txt").splitlines()
               if line.strip() and not line.startswith("#")]
-    names = {it[0]: it[1] for it in listed}
+    names = {it[0]: it[1] for it in listed if not it[3:]}  # The others are tested by a script of their own.
     with (out / "results.tsv").open(encoding="utf-8", newline="") as file:
         rows = {(row["crate"], row["compiler"]): row for row in csv.DictReader(file, delimiter="\t", quoting=csv.QUOTE_NONE)}
     if set(rows) != {(crate, kind) for crate in names for kind in KINDS}:
