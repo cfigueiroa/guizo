@@ -7,7 +7,7 @@ name: stack
 
 on:
   push:
-    branches: [main, guizo/try-stack]
+    branches: [main, guizo/try-stack, try/stack-alpha6]
     paths: &paths
       - "guizo/stack/**"
       - "guizo/ci/stack*.sh"
@@ -30,7 +30,7 @@ concurrency:
 jobs:
   test:
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,6 +65,15 @@ jobs:
         if: always()
         run: |
           [ ! -f out/summary.md ] || cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: The crates that waited, as the origin has them
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        env:
+          TOOLCHAIN: ${{ steps.toolchain.outputs.home }}
+          STACK_MEASURE: "1"
+        run: |
+          git -C "$RUNNER_TEMP/origin" checkout -q FETCH_HEAD
+          guizo/ci/stack.sh "$TOOLCHAIN" "$RUNNER_TEMP/origin/stack" guizo/stack/try.txt out-try
+          cat out-try/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: The example, and what the compiler lacks
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         env:
@@ -77,4 +86,5 @@ jobs:
           path: |
             out/
             out-programs/
+            out-try/
           retention-days: 90
