@@ -12,7 +12,7 @@
 use files::serve::Files;
 use http::response::Response;
 use http::router::Router;
-use server::{AsyncConfig, Call, Handler, Server};
+use server::{Call, Handler};
 use std::env;
 use std::net::TcpListener;
 use std::process::ExitCode;
@@ -56,7 +56,8 @@ fn run(folder: &str, address: &str) -> std::io::Result<()> {
     let router = files.mount(Router::new().route("GET", "/echo", Box::new(echo) as Handler));
     let listener = TcpListener::bind(address)?;
     println!("http://{}/", listener.local_addr()?);
-    Server::new(listener)?.serve_async(router, AsyncConfig::default())
+    // A thread for each connection. `server::serve_async` keeps to a few threads, and speaks only HTTP/1.1.
+    server::serve(listener, router)
 }
 
 fn main() -> ExitCode {

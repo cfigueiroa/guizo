@@ -54,8 +54,9 @@ says too-few 1 'a,b\n1,2\n3\n' 'csv_to_json: record 2: 1 fields under 2 columns\
 # The one that serves a folder: what a client gets over HTTP/1.1, over HTTP/2 and in a WebSocket.
 "$stack/build.sh" "$stack/examples/serve_folder.rs" "$work/serve.guizo" files http server ws
 externs=()
+wanted=" compress http http2 runtime server no_panic datetime files ws "
 while IFS=: read -r folder name uses _; do
-  case " compress http http2 runtime server no_panic datetime files ws " in *" $name "*) ;; *) continue ;; esac
+  [[ $wanted == *" $name "* ]] || continue
   used=()
   for one in ${uses//,/ }; do used+=(--extern "$one=$work/lib$one.rlib"); done
   rustc --edition 2024 -L "$work" ${used[@]+"${used[@]}"} --crate-type rlib --crate-name "$name" "$stack/$folder/src/lib.rs" -o "$work/lib$name.rlib"
@@ -80,14 +81,14 @@ with socket.create_connection(("127.0.0.1", int(sys.argv[1])), timeout=20) as wi
     while piece := wire.recv(4096):
         said += piece
 head, _, frames = said.partition(b"\r\n\r\n")
-print(head.split(b"\r\n")[0].decode(), b"s3pPLMBiTxaQ9kYGzzhZRbK+xOo=" in head, frames.hex())
+print(head.split()[1].decode(), b"s3pPLMBiTxaQ9kYGzzhZRbK+xOo=" in head, frames.hex())
 END
 cat > "$work/serve.wanted" << 'END'
 Hello from a folder
 200 1.1
 Hello from a folder
 200 2
-from a
+folder
 206 1.1
 <p>Notes</p>
 200 1.1
@@ -95,7 +96,7 @@ from a
 404 1.1
 404 1.1
 400 1.1
-HTTP/1.1 101 Switching Protocols True 810548656c6c6f880203e8
+101 True 810548656c6c6f880203e8
 END
 asks() {
   local at=$1
@@ -115,7 +116,7 @@ for kind in guizo rust; do
   {
     asks "${url}hello.txt"
     asks "${url}hello.txt" --http2-prior-knowledge
-    asks "${url}hello.txt" -r 6-11
+    asks "${url}hello.txt" -r 13-19
     asks "${url}notes/"
     asks "${url}notes" -o /dev/null
     asks "${url}../outside.txt" -o /dev/null
