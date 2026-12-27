@@ -79,8 +79,8 @@ missing = "Line numbers in a debugger"
 [[area]]
 id = "programs"
 name = "Libraries for programs"
-there = "JSON, CSV, TOML, dates, gzip, a small database, regular expressions, SHA-256"
-missing = "A web server, an interface on a screen"
+there = "JSON, CSV, TOML, dates, gzip, a web server, a small database, regular expressions, SHA-256"
+missing = "TLS, an interface on a screen"
 
 [[area]]
 id = "systems"
@@ -883,7 +883,7 @@ run = "stack"
 test = "files::tests::files_are_served_over_a_real_socket_with_etag_range_and_conditions"
 file = "guizo/stack/files/src/lib.rs"
 shows = "serve a folder of static files, with `ETag`, conditional"
-note = "It answers a request that was read, with parts of a file and with an answer that says that nothing changed. It opens no socket. Tested, not proved."
+note = "It answers a request that was read, with parts of a file and with an answer that says that nothing changed. The web server sends it. Tested, not proved."
 
 [[feature]]
 area = "network"
@@ -1400,9 +1400,20 @@ issue = 21
 
 [[feature]]
 area = "programs"
-name = "A web server or a web framework"
+name = "A web server"
+state = "partly"
+origin = "server"
+run = "stack"
+test = "server::tests::h2::a_get_gets_its_response_over_http2"
+file = "guizo/stack/server/src/lib.rs"
+shows = "The same port speaks HTTP/2 with prior knowledge"
+note = "HTTP/1.1 and HTTP/2, without TLS. A function that panics ends the whole program. Tested, not proved."
+
+[[feature]]
+area = "programs"
+name = "A web framework"
 state = "not yet"
-absent = ["guizo/stack/server*", "guizo/stack/app"]
+absent = ["guizo/stack/app"]
 
 [[feature]]
 area = "programs"

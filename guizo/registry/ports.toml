@@ -96,7 +96,7 @@ cryptographic = false
 ported = "2026-12-25"
 compared = "2026-12-25"
 evidence = ["guizo/stack/runtime/README.md", "guizo/measurements/async-run-51833456690.json"]
-used_by = []
+used_by = ["guizo/stack/server"]
 
 [[port]]
 name = "coilregex"
@@ -266,7 +266,7 @@ cryptographic = false
 ported = "2026-12-25"
 compared = "2026-12-25"
 evidence = ["guizo/stack/README.md"]
-used_by = ["guizo/stack/ws", "guizo/stack/files"]
+used_by = ["guizo/stack/ws", "guizo/stack/server", "guizo/stack/files", "guizo/stack/examples"]
 
 [[port]]
 name = "http2"
@@ -283,7 +283,24 @@ cryptographic = false
 ported = "2026-12-25"
 compared = "2026-12-25"
 evidence = ["guizo/stack/README.md"]
-used_by = []
+used_by = ["guizo/stack/server"]
+
+[[port]]
+name = "server"
+origin = "open-rattle"
+commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
+licence = "Apache-2.0"
+licence_file = "guizo/stack/LICENSE"
+paths = ["guizo/stack/server"]
+changes = "The folder src was taken. Each source starts with a note of where it came from. guizo/stack/take.py edits six files: 16 tests that catch a panic or start their own program again are left to rustc, and lib.rs says that the crate https is not here. It writes the notes and compares every file. Its page and its scripts were not taken."
+level = "PORTED"
+property = "Nothing is proved. Its own tests pass, built with rustc, and all but 17 of them built with the compiler of this project. A panic ends the whole program there, so a request that makes a function panic ends the server."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-27"
+compared = "2026-12-27"
+evidence = ["guizo/stack/README.md"]
+used_by = ["guizo/stack/files", "guizo/stack/examples"]
 
 [[port]]
 name = "ws"
@@ -300,7 +317,7 @@ cryptographic = true
 ported = "2026-12-25"
 compared = "2026-12-25"
 evidence = ["guizo/stack/README.md"]
-used_by = []
+used_by = ["guizo/stack/examples"]
 
 [[port]]
 name = "files"
@@ -309,7 +326,7 @@ commit = "a0582d826dd6f805ca2345c12ac156852eceab3c"
 licence = "Apache-2.0"
 licence_file = "guizo/stack/LICENSE"
 paths = ["guizo/stack/files"]
-changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it, but for two files that guizo/stack/take.py edits: the crate server of the origin is not here, so serve.rs names the kind of function that a route calls, and tests.rs has a small stand-in for that server. take.py writes the notes and compares every file. Its page was not taken."
+changes = "The folder src was taken. Each source starts with a note of where it came from, and has the bytes of the origin after it, but for what pull requests to this project changed, which guizo/stack/ahead.txt names. guizo/stack/take.py writes the notes and compares every other file. Its page was not taken."
 level = "PORTED"
 property = "Nothing is proved. Its own tests pass, built with the compiler of this project and built with rustc."
 classification = "EXPERIMENTAL"
@@ -317,7 +334,7 @@ cryptographic = false
 ported = "2026-12-27"
 compared = "2026-12-27"
 evidence = ["guizo/stack/README.md"]
-used_by = []
+used_by = ["guizo/stack/examples"]
 
 [[port]]
 name = "db"

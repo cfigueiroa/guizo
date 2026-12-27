@@ -2,7 +2,7 @@
 
 # What works today
 
-This page has 140 things that you may look for in a language. 107 work, 14 work in part, and 19 are not there yet.
+This page has 141 things that you may look for in a language. 107 work, 15 work in part, and 19 are not there yet.
 
 | State | What it takes |
 |---|---|
@@ -22,7 +22,7 @@ Most of this is not our work. Of the 107 that work, 83 came with Rattle, which A
 | [antt-suite](https://github.com/cfigueiroa/guizo/actions/runs/51919171606) | The tests of AnTT, the checker. [Record](../measurements/antt-suite-run-51919171606.json) |
 | [programs](https://github.com/cfigueiroa/guizo/actions/runs/51729082800) | The programs of `guizo/programs`, proved and compared with others. [Record](../measurements/programs-run-51729082800.json) |
 | [toolchain](https://github.com/cfigueiroa/guizo/actions/runs/51988350178) | The compiler, installed and used as its page says. [Record](../measurements/toolchain-run-51988350178.json) |
-| [stack](https://github.com/cfigueiroa/guizo/actions/runs/52146551638) | The libraries of `guizo/stack`, tested and not proved. [Record](../measurements/stack-run-52146551638.json) |
+| [stack](https://github.com/cfigueiroa/guizo/actions/runs/52161540750) | The libraries of `guizo/stack`, tested and not proved. [Record](../measurements/stack-run-52161540750.json) |
 | [async](https://github.com/cfigueiroa/guizo/actions/runs/51833456690) | The runtime of `guizo/stack/runtime`. [Record](../measurements/async-run-51833456690.json) |
 | [cargo](https://github.com/cfigueiroa/guizo/actions/runs/51834811494) | The command of `guizo/cargo`. [Record](../measurements/cargo-run-51834811494.json) |
 
@@ -121,7 +121,7 @@ Most of this is not our work. Of the 107 that work, 83 came with Rattle, which A
 - **Looking up the name of a host**: partly<br>**Shown by:** [README.md](../../rattle/library/std/README.md)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>The library does it. The test that asks a server needs a network of its own, and no run of ours has asked for it.
 - **HTTP/1.1**: partly<br>**Shown by:** [`http::tests::routes_match_whole_segments_first_route_wins`](../../guizo/stack/http/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>It reads requests, writes responses and finds the function for a path. It opens no socket. Tested, not proved.
 - **HTTP/2**: partly<br>**Shown by:** [`http2::tests::a_get_request_gets_its_response_over_one_connection`](../../guizo/stack/http2/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>The server's side of a connection, from bytes to bytes. It opens no socket. Tested, not proved.
-- **Serving a folder of files**: partly<br>**Shown by:** [`files::tests::files_are_served_over_a_real_socket_with_etag_range_and_conditions`](../../guizo/stack/files/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>It answers a request that was read, with parts of a file and with an answer that says that nothing changed. It opens no socket. Tested, not proved.
+- **Serving a folder of files**: partly<br>**Shown by:** [`files::tests::files_are_served_over_a_real_socket_with_etag_range_and_conditions`](../../guizo/stack/files/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>It answers a request that was read, with parts of a file and with an answer that says that nothing changed. The web server sends it. Tested, not proved.
 - **WebSocket**: partly<br>**Shown by:** [`ws::tests::handshake::a_client_opening_is_accepted_by_the_server_and_its_answer_by_the_client`](../../guizo/stack/ws/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>Both sides of a connection, over any stream that reads and writes. It opens no socket. Tested, not proved.
 - **TLS and QUIC**: not yet<br>**Shown by:** [issue 22](https://github.com/cfigueiroa/guizo/issues/22)
 
@@ -188,10 +188,11 @@ Most of this is not our work. Of the 107 that work, 83 came with Rattle, which A
 - **Pictures in PNG, read, written and made smaller**: works<br>**Shown by:** [`image::png::tests::every_colour_type_depth_and_interlacing_reads_as_other_decoders_read_it`](../../guizo/stack/image/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>JPEG is not read. Tested, not proved.
 - **JSON Pointer and JSON Patch**: works<br>**Shown by:** [`json::patch::tests::a1_adding_an_object_member`](../../guizo/stack/json/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>Tested, not proved.
 - **A small SQL database in one file**: works<br>**Shown by:** [`db::stress_tests::index_is_rebuilt_after_commit_and_reopen`](../../guizo/stack/db/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>Tested, not proved.
+- **A web server**: partly<br>**Shown by:** [`server::tests::h2::a_get_gets_its_response_over_http2`](../../guizo/stack/server/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>HTTP/1.1 and HTTP/2, without TLS. A function that panics ends the whole program. Tested, not proved.
 - **Typed queries, with a table as a struct**: partly<br>**Shown by:** [`orm::tests::suite::the_embedded_database_passes_the_suite`](../../guizo/stack/orm/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>It works with the database in one file, and not with PostgreSQL. Tested, not proved.
 - **An interface on a screen or in a browser**: partly<br>**Shown by:** [`ui::tests::rendered_html_parses_back_to_the_same_tree`](../../guizo/stack/ui/src/lib.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>It makes the HTML of a page. Nothing of it runs in the browser or draws on a screen. Tested, not proved.
 - **Encryption**: not yet<br>**Shown by:** [issue 21](https://github.com/cfigueiroa/guizo/issues/21)
-- **A web server or a web framework**: not yet<br>**Shown by:** Nothing of it is in the tree
+- **A web framework**: not yet<br>**Shown by:** Nothing of it is in the tree
 - **A client for PostgreSQL or Redis**: not yet<br>**Shown by:** Nothing of it is in the tree
 
 ## Systems
