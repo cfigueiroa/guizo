@@ -205,6 +205,11 @@ pub enum LangItem {
     // `UnsafeCell::new` and `UnsafeCell::raw_get`, for a `static mut`
     UnsafeCellNew,
     UnsafeCellRawGet,
+
+    // An `Fn` trait whose functions return a future
+    AsyncFn,
+    AsyncFnMut,
+    AsyncFnOnce,
 }
 
 impl LangItem {
@@ -437,6 +442,9 @@ impl Encode for LangItem {
             LangItem::HashForFnPtr => 171u8.encode(out),
             LangItem::UnsafeCellNew => 172u8.encode(out),
             LangItem::UnsafeCellRawGet => 173u8.encode(out),
+            LangItem::AsyncFn => 174u8.encode(out),
+            LangItem::AsyncFnMut => 175u8.encode(out),
+            LangItem::AsyncFnOnce => 176u8.encode(out),
         }
     }
 
@@ -617,6 +625,9 @@ impl Encode for LangItem {
             171 => Ok(LangItem::HashForFnPtr),
             172 => Ok(LangItem::UnsafeCellNew),
             173 => Ok(LangItem::UnsafeCellRawGet),
+            174 => Ok(LangItem::AsyncFn),
+            175 => Ok(LangItem::AsyncFnMut),
+            176 => Ok(LangItem::AsyncFnOnce),
             _ => Err(input.error(DecodeErrorKind::InvalidValue)),
         }
     }
@@ -818,4 +829,7 @@ lang_items! {
     HashForFnPtr = "hash_for_fn_ptr",
     UnsafeCellNew = "unsafe_cell_new",
     UnsafeCellRawGet = "unsafe_cell_raw_get",
+    AsyncFn = "async_fn",
+    AsyncFnMut = "async_fn_mut",
+    AsyncFnOnce = "async_fn_once",
 }

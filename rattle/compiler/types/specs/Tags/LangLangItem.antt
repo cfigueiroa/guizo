@@ -181,6 +181,9 @@ the_tag Own.OrdForFnPtr = 170
 the_tag Own.HashForFnPtr = 171
 the_tag Own.UnsafeCellNew = 172
 the_tag Own.UnsafeCellRawGet = 173
+the_tag Own.AsyncFn = 174
+the_tag Own.AsyncFnMut = 175
+the_tag Own.AsyncFnOnce = 176
 
 abbrev pub the_type {𝓁} : Tagged
 the_type = record { Denot = Values; tag = the_tag }
