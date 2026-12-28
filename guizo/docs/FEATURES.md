@@ -2,7 +2,7 @@
 
 # What works today
 
-This page has 151 things that you may look for in a language. 115 work, 17 work in part, and 19 are not there yet.
+This page has 153 things that you may look for in a language. 115 work, 20 work in part, and 18 are not there yet.
 
 | State | What it takes |
 |---|---|
@@ -43,10 +43,11 @@ Most of this is not our work. Of the 115 that work, 83 came with Rattle, which A
 - **Raw pointers**: works<br>**Shown by:** [`//tests/dialect/raw_writes:raw_writes_test`](../../rattle/tests/dialect/raw_writes/src/main.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
 - **A panic when a sum overflows**: works<br>**Shown by:** [`//tests/dialect/panics:add_test`](../../rattle/tests/dialect/panics/add.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>A panic ends the process. Nothing unwinds, and no destructor runs.
 - **Files that end in `.rs`**: works<br>**Shown by:** [`//tests/dialect/rs_files:rs_files_test`](../../rattle/tests/dialect/rs_files/src/main.rs)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>The dialect is close to Rust, and not all of it. Expect to edit what you bring.
+- **`static mut`**: partly<br>**Shown by:** [main.rt](../../rattle/tests/language/mutable_statics/src/main.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>It came in after the last release, by noler-projects, and no public run has tested it yet. One with `#[thread_local]` is refused.
+- **`include_bytes!`**: partly<br>**Shown by:** [literals.rs](../../rattle/tests/dialect/scopes/src/literals.rs)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>It came in after the last release, by noler-projects, and no public run has tested it yet.
 - **Procedural macros**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
-- **`union`, `static mut` and `repr(packed)`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
+- **`union` and `repr(packed)`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
 - **`asm!`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)<br>There are whole functions in assembly instead, in [C and Rust](#c-and-rust).
-- **`include_bytes!`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
 
 ## Types and traits
 
@@ -72,6 +73,7 @@ Most of this is not our work. Of the 115 that work, 83 came with Rattle, which A
 - **A runtime with timers and sockets**: works<br>**Shown by:** [`reconnect`](../../guizo/stack/runtime/examples/reconnect/main.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>One thread. It is tested, and only its queue of tasks is proved. A task that panics ends the whole program.
 - **Unix sockets, and waiting on any descriptor**: works<br>**Shown by:** [`runtime::tests::unix::one_thread_serves_two_connections_and_a_clock_at_once`](../../guizo/stack/runtime/src/net/unix.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>Written here, for that runtime. Tested, not proved.
 - **Running a program under a limit of time and of output**: works<br>**Shown by:** [`unproved`](../../guizo/stack/runtime/src/process.rs)<br>**From:** [open-rattle](https://github.com/openrattleorg/rattle)<br>Written here, for that runtime. Linux only, in a build with `--unproved`. The program that passes a limit is killed, and those that it started are not.
+- **`AsyncFn`, `AsyncFnMut` and `AsyncFnOnce`**: partly<br>**Shown by:** [main.rs](../../rattle/tests/dialect/async_bounds/src/main.rs)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>They came in after the last release, by noler-projects, and no public run has tested them yet. The future can't borrow from the closure.
 - **`async` closures that lend what they hold**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
 
 ## Collections, text and numbers
