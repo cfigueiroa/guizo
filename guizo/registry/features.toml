@@ -251,10 +251,19 @@ shows = "no procedural macro, build script or package manager"
 
 [[feature]]
 area = "language"
-name = "`union`, `static mut` and `repr(packed)`"
+name = "`union` and `repr(packed)`"
 state = "not yet"
 file = "rattle/docs/REFERENCE.md"
-shows = "There is no `static mut`, `union`, `repr(packed)`, 128-bit `repr` on an enum or `repr(C)` on one with fields, `asm!` or `core::arch`"
+shows = "There is no `union`, `repr(packed)`, 128-bit `repr` on an enum or `repr(C)` on one with fields, `asm!` or `core::arch`"
+
+[[feature]]
+area = "language"
+name = "`static mut`"
+state = "partly"
+origin = "rattle"
+file = "rattle/tests/language/mutable_statics/src/main.rt"
+shows = "static mut COUNT: u32 = 0;"
+note = "It came in after the last release, by noler-projects, and no public run has tested it yet. One with `#[thread_local]` is refused."
 
 [[feature]]
 area = "language"

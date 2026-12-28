@@ -1,0 +1,31 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/compiler/resolve/src/headers.rt",
+  "rattle/compiler/resolve/src/headers/lang.rt",
+  "rattle/compiler/types/lang_items/src/expected.rt",
+  "rattle/compiler/types/proofs/Answers/Items.antt",
+  "rattle/compiler/types/proofs/Answers/Lang.antt",
+  "rattle/compiler/types/specs/Closure/Mentions.antt",
+  "rattle/compiler/types/specs/Formats/LangLangItem.antt",
+  "rattle/compiler/types/specs/Tags/LangLangItem.antt",
+  "rattle/compiler/types/src/closed.rt",
+  "rattle/compiler/types/src/lang.rt",
+  "rattle/library/core/src/cell.rt",
+]
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
+
+[[divergence]]
+paths = [
+  "rattle/tests/errors/static_mut.rt",
+  "rattle/tests/errors/static_mut.stderr",
+  "rattle/tests/errors/static_mut_in_constant.rt",
+  "rattle/tests/errors/static_mut_in_constant.stderr",
+  "rattle/tests/language/mutable_statics/BUILD.bazel",
+  "rattle/tests/language/mutable_statics/src/main.rt",
+]
+kind = "added"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."

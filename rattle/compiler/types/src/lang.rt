@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: see guizo/registry/policy/mutable-statics.toml.
 
 //! The library items that the compiler has to name.
 
@@ -200,7 +201,6 @@ pub enum LangItem {
     PartialOrdForFnPtr,
     OrdForFnPtr,
     HashForFnPtr,
-
 
     // `UnsafeCell::new` and `UnsafeCell::raw_get`, for a `static mut`
     UnsafeCellNew,

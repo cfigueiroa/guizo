@@ -730,11 +730,19 @@ reason = "Correction empty-texts of guizo/registry/corrections.toml: its tests. 
 paths = [
   "rattle/compiler/traits/src/mixing.rt",
   "rattle/compiler/typeck/src/checker/goals/named_impls.rt",
-  "rattle/compiler/typeck/src/error.rt",
-  "rattle/compiler/typeck/src/message.rt",
 ]
 kind = "modified"
 reason = "Correction own-nth of guizo/registry/corrections.toml: a type with its own `nth` is refused as a `dyn Iterator`."
+
+[[divergence]]
+path = "rattle/compiler/typeck/src/message.rt"
+kind = "modified"
+reason = "Correction own-nth of guizo/registry/corrections.toml: a type with its own `nth` is refused as a `dyn Iterator`. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
+
+[[divergence]]
+path = "rattle/compiler/typeck/src/error.rt"
+kind = "modified"
+reason = "Correction own-nth of guizo/registry/corrections.toml: a type with its own `nth` is refused as a `dyn Iterator`. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
 
 [[divergence]]
 path = "rattle/compiler/typeck/specs/Ids.antt"
@@ -871,15 +879,19 @@ reason = "Correction test-names of guizo/registry/corrections.toml: its tests."
 paths = [
   "rattle/compiler/typeck/src/checker/calls/arguments.rt",
   "rattle/compiler/typeck/src/checker/forms.rt",
-  "rattle/third_party/rust/compiler/typeck/src/checker/calls.rt",
 ]
 kind = "modified"
 reason = "Correction closure-results of guizo/registry/corrections.toml: the type that a call is expected to have stays out of its closure."
 
 [[divergence]]
+path = "rattle/third_party/rust/compiler/typeck/src/checker/calls.rt"
+kind = "modified"
+reason = "Correction closure-results of guizo/registry/corrections.toml: the type that a call is expected to have stays out of its closure. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
+
+[[divergence]]
 path = "rattle/compiler/typeck/src/checker/closures.rt"
 kind = "modified"
-reason = "Correction closure-results of guizo/registry/corrections.toml: the type that a call is expected to have stays out of its closure. Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`."
+reason = "Correction closure-results of guizo/registry/corrections.toml: the type that a call is expected to have stays out of its closure. Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
 
 [[divergence]]
 paths = [
@@ -977,7 +989,7 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the pa
 [[divergence]]
 path = "rattle/docs/GUIDE.md"
 kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the page says of it. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the page says of it. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
 
 [[divergence]]
 path = "rattle/compiler/syntax/src/literal.rt"
@@ -1137,7 +1149,7 @@ reason = "Corrections derive-order and renamed-derive of guizo/registry/correcti
 [[divergence]]
 path = "rattle/compiler/resolve/src/error.rt"
 kind = "modified"
-reason = "Corrections derive-order, renamed-derive and test-names of guizo/registry/corrections.toml: a derive sees only the derives before it; a derive is refused whose name is imported for another trait; and an import is refused that gives a name which the test harness trusts. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken."
+reason = "Corrections derive-order, renamed-derive and test-names of guizo/registry/corrections.toml: a derive sees only the derives before it; a derive is refused whose name is imported for another trait; and an import is refused that gives a name which the test harness trusts. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
 
 [[divergence]]
 path = "rattle/compiler/typeck/src/checker/finish.rt"
@@ -1152,7 +1164,7 @@ reason = "Corrections named-impl-lifetimes and own-nth of guizo/registry/correct
 [[divergence]]
 path = "rattle/docs/REFERENCE.md"
 kind = "modified"
-reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
+reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
 
 [[divergence]]
 path = "rattle/compiler/elaborate/src/walk/patterns/constants.rt"
@@ -1529,13 +1541,17 @@ reason = "Correction untyped-theorems of guizo/registry/corrections.toml: the th
 paths = [
   "rattle/compiler/traits/src/solver/spelling.rt",
   "rattle/compiler/traits/src/solver/spelling/template.rt",
-  "rattle/compiler/typeck/src/checker.rt",
   "rattle/compiler/typeck/src/checker/methods/boxing.rt",
   "rattle/compiler/types/src/inference.rt",
   "rattle/library/core/src/any.rt",
 ]
 kind = "modified"
 reason = "Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`."
+
+[[divergence]]
+path = "rattle/compiler/typeck/src/checker.rt"
+kind = "modified"
+reason = "Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`. By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
 
 [[divergence]]
 path = "rattle/compiler/typeck/src/checker/calls/function_values.rt"
