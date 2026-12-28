@@ -963,7 +963,7 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the pa
 [[divergence]]
 path = "rattle/docs/GUIDE.md"
 kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the page says of it. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken."
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the page says of it. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. Issue 300 of this repository, by papaonlegs: how large a constant or a static a proof can use, and how to split the data."
 
 [[divergence]]
 path = "rattle/compiler/syntax/src/literal.rt"
