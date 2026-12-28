@@ -1,6 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 // Modified by the Guizo project: corrections E291, 223 and 1517 of guizo/registry/corrections.toml.
+// The E291 test fixture also accounts for the path length limit on macOS.
 
 //! The project file (docs/packaging.md §2.2, §3.3): what an out-of-Bazel `antt` — the command
 //! line, the language server — reads to learn which LIBRARIES exist and where their sources
@@ -1368,8 +1369,9 @@ mod tests {
         std::fs::create_dir_all(room.join("s")).expect("made");
         std::fs::write(room.join("s/K.antt"), "").expect("written");
         let room = std::fs::canonicalize(&room).expect("a real path");
-        // (folders down to `src`, whose path has 4,086 bytes; each takes one more for its slash)
-        let left = 4086_usize.saturating_sub(room.as_os_str().len());
+        // Leave room for `/K.antt`, but put `/K/Lib.antt` past the system's path limit.
+        let path_limit: usize = if cfg!(target_os = "macos") { 1024 } else { 4096 };
+        let left = (path_limit - 10).saturating_sub(room.as_os_str().len());
         let many = left.div_ceil(201);
         let folders: Vec<String> = (0..many)
             .map(|k| "d".repeat((left - many) / many + usize::from(k < (left - many) % many)))

@@ -215,7 +215,7 @@ reason = "Correction E291 of guizo/registry/corrections.toml: a module whose tex
 [[divergence]]
 path = "antt/crates/antt-elab/src/project.rs"
 kind = "modified"
-reason = "Corrections E291 and 223 of guizo/registry/corrections.toml: `a_file_of` says when it cannot tell what stands at a place, with a test of it, and a name that is refused is quoted with its control characters written out. Correction 1517 of guizo/registry/corrections.toml: a refusal quotes nothing of a text that a symbolic link leads to. Correction E288 of guizo/registry/corrections.toml: a module that lies below another project file is refused, so a check of the folder and a command on the file read one text alike."
+reason = "Corrections E291 and 223 of guizo/registry/corrections.toml: `a_file_of` says when it cannot tell what stands at a place, with a test of it, and a name that is refused is quoted with its control characters written out. Correction 1517 of guizo/registry/corrections.toml: a refusal quotes nothing of a text that a symbolic link leads to. Correction E288 of guizo/registry/corrections.toml: a module that lies below another project file is refused, so a check of the folder and a command on the file read one text alike. The E291 test places its two file lookups on opposite sides of the path-length limit on macOS too."
 
 [[divergence]]
 path = "antt/crates/antt-elab/src/session/tree.rs"

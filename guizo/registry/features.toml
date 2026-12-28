@@ -1607,7 +1607,7 @@ state = "partly"
 origin = "guizo"
 file = "guizo/docs/ANTT_ON_A_MAC.md"
 shows = "Not all of the tests have passed there yet."
-note = "On Apple silicon it builds, checks its library and refuses a false statement. Most of its tests passed there, 47 failed, and some have not run there yet. The compiler does not go there."
+note = "On Apple silicon it builds, checks its library and refuses a false statement. The December 25 run had 45 launcher failures and two elaborator failures. The full macOS test matrix still awaits a passing run."
 
 [[feature]]
 area = "systems"
