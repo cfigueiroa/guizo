@@ -44,6 +44,8 @@ Dates and times are UTC. Labels are those of the [charter](PROJECT_CHARTER.md#ho
 
 ## Blocked
 
+- **Host name lookup**<br>**State:** A passing public run of the resolver fixture still needs to be recorded.<br>**Label:** UNKNOWN on the forge<br>**Evidence:** [DNS loopback workflow](TESTING.md#what-runs-when-the-dns-fixture-changes)
+
 <!-- A list, because a table of these cells is wider than a phone. Each item starts with: What. -->
 
 - **Trust in the built compiler**<br>**By what:** Two builds with the same bytes, and the second is a resumed one. The script that built them asks for the checksum of an uninterrupted second run before the compiler is trusted. On 2026-12-22 it proved two small programs, one of upstream and one of the fork, and refused a mistake in each, which is evidence about those programs and not about the compiler.<br>**Way out:** The tests that upstream has for the compiler ran, and none failed. An uninterrupted second run needs a machine as fast as the first one, or other limits: see [BENCHMARKS.md](BENCHMARKS.md#the-second-run-which-did-not-finish).

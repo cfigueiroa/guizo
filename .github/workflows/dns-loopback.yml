@@ -1,0 +1,45 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+name: dns-loopback
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - ".github/workflows/dns-loopback.yml"
+      - "guizo/ci/stack-toolchain.sh"
+      - "guizo/toolchain/released.toml"
+      - "rattle/library/std/tests/system/dns/**"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolver:
+    name: DNS resolver over loopback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the upstream resolver fixture
+        shell: bash
+        run: |
+          toolchain=$(guizo/ci/stack-toolchain.sh "$RUNNER_TEMP/toolchain")
+          "$toolchain/bin/guizo" version
+          "$toolchain/bin/guizo" build -o "$RUNNER_TEMP/dns-loopback" \
+            rattle/library/std/tests/system/dns/server.rt
+      - name: Compare the resolver's answers
+        shell: bash
+        run: |
+          # The fixture sends queries to its own UDP and TCP server on loopback.
+          timeout 30s sudo -n unshare --net -- bash -eu -c '
+            ip link set dev lo up
+            exec runuser -u "$1" -- "$2"
+          ' bash "$(id -un)" "$RUNNER_TEMP/dns-loopback" > "$RUNNER_TEMP/dns-loopback.out"
+          diff -u rattle/library/std/tests/system/dns/server.txt "$RUNNER_TEMP/dns-loopback.out"

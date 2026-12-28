@@ -247,6 +247,10 @@ The first of these was run on 2026-12-23 ([run 51283540211](https://github.com/c
 
 A push to `main` publishes the pages when all of it holds, and the workflow then asks the published page for its commit. A change starts it only when it touches the site, what its pages quote or the folder `antt`.
 
+## What runs when the DNS fixture changes
+
+The [`dns-loopback` workflow](../../.github/workflows/dns-loopback.yml) builds upstream's [resolver fixture](../../rattle/library/std/tests/system/dns/server.rt) with the published Linux toolchain. The fixture runs as the runner user in its own Linux network namespace with only loopback enabled. It sends DNS requests to its own UDP and TCP server and the workflow compares its output with [the upstream expected answers](../../rattle/library/std/tests/system/dns/server.txt). The fixture is tagged `manual` in Bazel, so the wildcard original-tests runs omit it. The workflow tests the standard library shipped in the release.
+
 ## What runs when someone asks for the original tests
 
 The workflow `original-tests` runs the two commands of `rattle/README.md:69` and `rattle/README.md:70` with a compiler that the fork built from its own sources, with the corrections in it. The first runs below asked the compiler of run 50748933656 instead, which is that of the base, without the corrections. The sources are those of the fork in every run. It runs only when someone asks for it, because a whole run takes more than ten hours of machines. The free machine has less memory and disk than upstream asks for, and a job ends after six hours there, so the targets of the two commands are asked for in parts, one on each machine. The parts of the first command divide `//...` with no target left out and none asked for twice, which the test of the script checks. A part is green when Bazel gave an answer, whatever the answer is: the record says how each test ended.

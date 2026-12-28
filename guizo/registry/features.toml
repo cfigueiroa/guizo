@@ -932,7 +932,7 @@ state = "partly"
 origin = "rattle"
 file = "rattle/library/std/README.md"
 shows = "A host's name is looked up in `/etc/hosts`, and then by asking the servers"
-note = "The library does it. The test that asks a server needs a network of its own, and no run of ours has asked for it."
+note = "The DNS loopback workflow builds the resolver fixture with the published Linux toolchain. A passing public run still needs to be recorded."
 
 [[feature]]
 area = "network"
