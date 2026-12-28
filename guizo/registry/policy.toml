@@ -801,12 +801,6 @@ kind = "added"
 reason = "Correction constant-patterns of guizo/registry/corrections.toml: its tests. Correction constant-values of guizo/registry/corrections.toml: its tests."
 
 [[divergence]]
-paths = [
-]
-kind = "modified"
-reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct."
-
-[[divergence]]
 path = "rattle/compiler/elaborate/src/walk/calls.rt"
 kind = "modified"
 reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. Correction lent-closure-arguments of guizo/registry/corrections.toml: the arguments of a closure are lent as those of a function are. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
@@ -915,12 +909,6 @@ reason = "Correction derived-projections of guizo/registry/corrections.toml: its
 path = "rattle/tests/language/derives/fixed_item/BUILD.bazel"
 kind = "added"
 reason = "Correction derived-projections of guizo/registry/corrections.toml: its tests. Proofs by AlxcBTW, for these tests of the corrections. They were taken from https://github.com/rattle-foundation/rattle/commit/3b77eb3bdf499f18b8aaed214051ac10638bd439, https://github.com/rattle-foundation/rattle/commit/cea8d5df5927bcd892485b22803dcb32838be689 and https://github.com/rattle-foundation/rattle/commit/4d7f26c8da4fa5e5efac71cdd8d8aae70275d0ab."
-
-[[divergence]]
-paths = [
-]
-kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof."
 
 [[divergence]]
 path = "rattle/bazel/proofs.bzl"
