@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
+//
+// Part of `terminal`, which is adapted from vt100 (https://github.com/doy/vt100-rust), commit
+// fb0f54ec7222f4805f33cd3ca530229e0a0fe6ad.
 
-//! Tests of `terminal`, written for the Guizo project. The recorded screens in `data` are from fleetmates.
+//! Tests of `terminal`, written for the Guizo project. The recorded screens in `data` are from fleetmates
+//! (commit 0eab1b70ca1fc8e9d12096385c194de19e5e354e), with `/home/` written as `/work/`, which has the same length.
 
 use crate::{Color, MAX_COLS, MAX_HISTORY, MAX_ROWS, Terminal};
 
@@ -233,7 +237,7 @@ fn assert_shows(recorded: &str, wanted: &[&str]) {
 fn recorded_screens_show_what_fleetmates_reads_from_them() {
     assert_shows(
         include_str!("../data/trust-folder.ansi"),
-        &["Accessing workspace:", "/home/you/fixture-repo", "No, exit", "Yes, I trust this folder"],
+        &["Accessing workspace:", "/work/you/fixture-repo", "No, exit", "Yes, I trust this folder"],
     );
     assert_shows(
         include_str!("../data/permission.ansi"),

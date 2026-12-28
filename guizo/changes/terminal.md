@@ -1,0 +1,3 @@
+### Added
+
+- A library that tells what a terminal shows after a program wrote to it, [`terminal`](https://github.com/cfigueiroa/guizo/blob/main/guizo/stack/terminal/src/lib.rs), adapted from [vt100](https://github.com/doy/vt100-rust) by Jesse Luehrs and [vte](https://github.com/alacritty/vte) by its contributors. It keeps the rows, the cursor, colours, the region that scrolls, the second screen and a limited history, takes a new size, and writes the screen as text with commands. It does not wrap lines again at a new size, and it was not compared with xterm. It is tested, not proved ([issue 353](https://github.com/cfigueiroa/guizo/issues/353)).

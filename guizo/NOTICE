@@ -55,6 +55,14 @@ guizo/stack/normalization
   Unicode, and data/NormalizationTest.txt is one of its files: Copyright (c) Unicode, Inc., under the Unicode License
   v3. The texts of the three licenses are in guizo/stack/normalization.
 
+guizo/stack/terminal
+  From vt100 (https://github.com/doy/vt100-rust), under MIT, Copyright (c) 2016 Jesse Luehrs, and from vte
+  (https://github.com/alacritty/vte), under Apache-2.0 or MIT, Copyright (c) 2016 Joe Wilm and others. The widths of
+  characters are from ui-terminal of Open Rattle, under Apache-2.0, with a table made from the data of Unicode,
+  under the Unicode License v3. The recorded screens in data are from fleetmates
+  (https://github.com/andreymudri/fleetmates), under MIT, Copyright (c) 2026 Andrey Mudri. Each source says what
+  changed. The texts of the licenses are in guizo/stack/terminal and its folder data.
+
 guizo/ci/stack.sh
   Adapted from stack/rattle.sh and stack/test.sh of Open Rattle, under Apache-2.0. The file says what changed.
 

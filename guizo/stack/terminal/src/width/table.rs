@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
+// Part of `terminal`, which is adapted from vt100 (https://github.com/doy/vt100-rust), commit
+// fb0f54ec7222f4805f33cd3ca530229e0a0fe6ad.
+//
 // From Open Rattle (https://github.com/openrattleorg/rattle), stack/ui-terminal/src/width/table.rs, commit
 // beb7cf5e265cb7ea7d50334793cb2132139e0b5f, under Apache-2.0.
 // Modified by the Guizo project: this note was added, and where the text of the licence of the data is.

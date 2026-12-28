@@ -454,3 +454,20 @@ ported = "2026-12-27"
 compared = "2026-12-27"
 evidence = ["guizo/stack/README.md"]
 used_by = []
+
+[[port]]
+name = "terminal"
+origin = "vt100-rust"
+commit = "fb0f54ec7222f4805f33cd3ca530229e0a0fe6ad"
+licence = "MIT"
+licence_file = "guizo/stack/terminal/LICENSE-VT100"
+paths = ["guizo/stack/terminal"]
+changes = "Version 0.18.1. src/parser.rs is the state machine of vte 0.15.0 (alacritty/vte, commit 3b3da71c34cc1256c7e20981cf03f8eb95e08ffc), with the text of operating system commands thrown away and no unsafe code. The widths of characters are from ui-terminal of Open Rattle. The input modes, the callbacks, the differences between two screens, the view into the history and the writers of the origin were left out. The size and the history have limits. A few commands were added, and the text of the screen with commands was written anew. The origin has no tests that were taken: the tests are ours, and three recorded screens of fleetmates, under MIT."
+level = "PORTED"
+property = "Nothing is proved. Its tests cut bytes at every place, give huge numbers and pseudorandom bytes, and read three recorded screens."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-28"
+compared = "2026-12-28"
+evidence = ["guizo/stack/README.md"]
+used_by = []

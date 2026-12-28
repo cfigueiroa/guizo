@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //
+// Part of `terminal`, which is adapted from vt100 (https://github.com/doy/vt100-rust), commit
+// fb0f54ec7222f4805f33cd3ca530229e0a0fe6ad.
+//
 // From vte 0.15.0 (https://github.com/alacritty/vte), src/lib.rs and src/params.rs, commit
 // 3b3da71c34cc1256c7e20981cf03f8eb95e08ffc, by Joe Wilm, Christian Duerr and others, under Apache-2.0 or MIT.
 // Modified by the Guizo project: the text of an operating system command and of a device control string is
