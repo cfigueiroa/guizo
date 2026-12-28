@@ -1,0 +1,17 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "`AsyncFn`, `AsyncFnMut` and `AsyncFnOnce` are bounds for a function that returns a future. By noler-projects, of Open Rattle."
+files = [
+  "rattle/compiler/resolve/src/scope/bound.rt",
+  "rattle/compiler/typeck/src/checker/closures/expectations.rt",
+  "rattle/compiler/typeck/src/context/items.rt",
+  "rattle/library/core/src/ops.rt",
+  "rattle/library/core/src/ops/async_calls.rt",
+  "rattle/tests/dialect/async_bounds/BUILD.bazel",
+  "rattle/tests/dialect/async_bounds/expected.txt",
+  "rattle/tests/dialect/async_bounds/src/main.rs",
+  "rattle/tests/errors/dialect/async_bounds.rs",
+  "rattle/tests/errors/dialect/async_bounds.stderr",
+]

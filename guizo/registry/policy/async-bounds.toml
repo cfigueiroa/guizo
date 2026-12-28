@@ -1,0 +1,24 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/compiler/resolve/src/scope/bound.rt",
+  "rattle/compiler/typeck/src/checker/closures/expectations.rt",
+  "rattle/compiler/typeck/src/context/items.rt",
+  "rattle/library/core/src/ops.rt",
+]
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+paths = [
+  "rattle/library/core/src/ops/async_calls.rt",
+  "rattle/tests/dialect/async_bounds/BUILD.bazel",
+  "rattle/tests/dialect/async_bounds/expected.txt",
+  "rattle/tests/dialect/async_bounds/src/main.rs",
+  "rattle/tests/errors/dialect/async_bounds.rs",
+  "rattle/tests/errors/dialect/async_bounds.stderr",
+]
+kind = "added"
+reason = "By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."

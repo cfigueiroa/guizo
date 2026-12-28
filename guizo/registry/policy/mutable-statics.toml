@@ -4,19 +4,55 @@
 [[divergence]]
 paths = [
   "rattle/compiler/resolve/src/headers.rt",
-  "rattle/compiler/resolve/src/headers/lang.rt",
-  "rattle/compiler/types/lang_items/src/expected.rt",
-  "rattle/compiler/types/proofs/Answers/Items.antt",
-  "rattle/compiler/types/proofs/Answers/Lang.antt",
-  "rattle/compiler/types/specs/Closure/Mentions.antt",
-  "rattle/compiler/types/specs/Formats/LangLangItem.antt",
-  "rattle/compiler/types/specs/Tags/LangLangItem.antt",
-  "rattle/compiler/types/src/closed.rt",
-  "rattle/compiler/types/src/lang.rt",
   "rattle/library/core/src/cell.rt",
 ]
 kind = "modified"
 reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code."
+
+[[divergence]]
+path = "rattle/compiler/types/src/lang.rt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/types/src/closed.rt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/types/specs/Tags/LangLangItem.antt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/types/specs/Formats/LangLangItem.antt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/types/specs/Closure/Mentions.antt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/types/proofs/Answers/Lang.antt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/types/proofs/Answers/Items.antt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/types/lang_items/src/expected.rt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
+
+[[divergence]]
+path = "rattle/compiler/resolve/src/headers/lang.rt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commits eaa9c1672d908d736c486defe8da435aafbcd629 and 1c6909b4d1833168165897812a9d15e37edc841a: a static mut, named in unsafe code. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
 
 [[divergence]]
 paths = [

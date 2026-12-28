@@ -10,9 +10,13 @@ paths = [
   "rattle/compiler/syntax/expand/src/lib.rt",
   "rattle/compiler/syntax/expand/src/splice.rt",
   "rattle/compiler/syntax/expand/src/writers.rt",
-  "rattle/library/core/src/prelude.rt",
   "rattle/library/std/src/lib.rt",
   "rattle/tests/unproved/sessions.sh",
 ]
 kind = "modified"
 reason = "By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
+
+[[divergence]]
+path = "rattle/library/core/src/prelude.rt"
+kind = "modified"
+reason = "By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes. By noler-projects, of Open Rattle, commit eec1f04aadbde397272f60907751ace5bcad5509: the bounds AsyncFn, AsyncFnMut and AsyncFnOnce."
