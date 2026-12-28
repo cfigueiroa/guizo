@@ -40,7 +40,7 @@ LEFT_OUT = frozenset({"orm/src/backend/postgres.rs", "orm/src/tests/server.rs", 
                                                          "tests/pool", "tests/pooled_tls", "tests/secure", "tests/tls",
                                                          "tests/websocket"))})
 # Libraries of crates.txt that are not from Open Rattle. guizo/stack/README.md says where each is from.
-OWN = frozenset({"normalization", "watch"})
+OWN = frozenset({"normalization", "terminal", "watch"})
 # Before a test that needs a panic to be caught, or the words that the test program of `rustc` knows.
 ONLY_RUSTC = '#[cfg(panic = "unwind")]\n'
 # FILE: what the note says of the change, and the pairs of the text of the origin, which stands there once, and ours.

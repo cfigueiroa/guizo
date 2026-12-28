@@ -4,6 +4,7 @@
 no-panic:no_panic:
 normalization:normalization:
 watch:watch:
+terminal:terminal:
 datetime:datetime:
 json:json:
 csv:csv:
