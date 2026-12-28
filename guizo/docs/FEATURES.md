@@ -2,7 +2,7 @@
 
 # What works today
 
-This page has 151 things that you may look for in a language. 115 work, 17 work in part, and 19 are not there yet.
+This page has 152 things that you may look for in a language. 115 work, 18 work in part, and 19 are not there yet.
 
 | State | What it takes |
 |---|---|
@@ -41,8 +41,9 @@ Most of this is not our work. Of the 115 that work, 83 came with Rattle, which A
 - **`#[cfg]`**: works<br>**Shown by:** [`//tests/dialect/conditions:conditions_test`](../../rattle/tests/dialect/conditions/src/main.rs)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
 - **Raw strings, byte strings and nested comments**: works<br>**Shown by:** [`//tests/language/lexical:lexical_test`](../../rattle/tests/language/lexical/src/main.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
 - **Raw pointers**: works<br>**Shown by:** [`//tests/dialect/raw_writes:raw_writes_test`](../../rattle/tests/dialect/raw_writes/src/main.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
-- **A panic when a sum overflows**: works<br>**Shown by:** [`//tests/dialect/panics:add_test`](../../rattle/tests/dialect/panics/add.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>A panic ends the process. Nothing unwinds, and no destructor runs.
+- **A panic when a sum overflows**: works<br>**Shown by:** [`//tests/dialect/panics:add_test`](../../rattle/tests/dialect/panics/add.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>A panic ends the process, unless a program without a proof is built with `--panic unwind`.
 - **Files that end in `.rs`**: works<br>**Shown by:** [`//tests/dialect/rs_files:rs_files_test`](../../rattle/tests/dialect/rs_files/src/main.rs)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>The dialect is close to Rust, and not all of it. Expect to edit what you bring.
+- **Catching a panic**: partly<br>**Shown by:** [unwinding_std.sh](../../rattle/tests/unproved/unwinding_std.sh)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>In a build with `--unproved --panic unwind`, a panic runs the destructors and `catch_unwind` gives an `Err`. A panic that would leave a thread or a destructor ends the process, and a `Mutex` is not poisoned. noler-projects wrote it, in Open Rattle.
 - **Procedural macros**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
 - **`union`, `static mut` and `repr(packed)`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
 - **`asm!`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)<br>There are whole functions in assembly instead, in [C and Rust](#c-and-rust).

@@ -94,9 +94,9 @@ It takes a browser, and nothing to install: [the five steps](../guizo/everyday/R
 
 ## What works today
 
-A row counts as working only when a test in this repository uses it and passed in a public run. Most of it came with Rattle. [The whole list](../guizo/docs/FEATURES.md) has 151 rows, and says for each what shows it and who wrote it.
+A row counts as working only when a test in this repository uses it and passed in a public run. Most of it came with Rattle. [The whole list](../guizo/docs/FEATURES.md) has 152 rows, and says for each what shows it and who wrote it.
 
-- [**The language**](../guizo/docs/FEATURES.md#the-language): 15 of 19 rows<br>**Works:** `match`, `?`, `const fn`, macros, raw pointers, files in `.rs`<br>**Not there:** Procedural macros, `union`, inline `asm!`
+- [**The language**](../guizo/docs/FEATURES.md#the-language): 15 of 20 rows<br>**Works:** `match`, `?`, `const fn`, macros, raw pointers, files in `.rs`<br>**Not there:** Procedural macros, `union`, inline `asm!`
 - [**Types and traits**](../guizo/docs/FEATURES.md#types-and-traits): 10 of 11 rows<br>**Works:** Generics, trait objects, `impl Trait`, destructors, and values that must be used up<br>**Not there:** A check, while it builds, of types that grow without end
 - [**Async**](../guizo/docs/FEATURES.md#async): 8 of 9 rows<br>**Works:** `async fn`, `.await`, a runtime with timers and sockets, `select!`<br>**Not there:** `async` closures that lend what they hold
 - [**Collections, text and numbers**](../guizo/docs/FEATURES.md#collections-text-and-numbers): 21 of 23 rows<br>**Works:** `Vec`, maps, sets, strings, formatting, SIMD<br>**Not there:** Contracts for most of it
