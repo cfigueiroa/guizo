@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the option `--panic unwind`, from Open Rattle.
 
 //! Brings every crate of an incremental build up to date: interfaces in waves, and then all the objects at once.
 

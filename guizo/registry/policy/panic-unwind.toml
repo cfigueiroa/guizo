@@ -1,0 +1,89 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/compiler/backend/link/versions/src/lib.rt",
+  "rattle/compiler/cli/rattle/src/bodies.rt",
+  "rattle/compiler/cli/rattle/src/build.rt",
+  "rattle/compiler/cli/rattle/src/build/crates.rt",
+  "rattle/compiler/cli/rattle/src/build/fresh.rt",
+  "rattle/compiler/cli/rattle/src/build/kept.rt",
+  "rattle/compiler/cli/rattle/src/build/round.rt",
+  "rattle/compiler/driver/src/back/mentions.rt",
+  "rattle/compiler/driver/src/evaluate/program.rt",
+  "rattle/compiler/driver/src/modules/again.rt",
+  "rattle/compiler/driver/tests/src/lib.rt",
+  "rattle/compiler/elaborate/proofs/Answers/Walk.antt",
+  "rattle/compiler/elaborate/proofs/Invariants/Walk.antt",
+  "rattle/compiler/elaborate/src/drops.rt",
+  "rattle/compiler/elaborate/src/emit.rt",
+  "rattle/compiler/elaborate/src/walk/operations.rt",
+]
+kind = "modified"
+reason = "The option `--panic unwind`, by noler-projects, of Open Rattle: what the compiler does in such a build. A build with a proof refuses the option."
+
+[[divergence]]
+paths = [
+  "rattle/compiler/driver/tests/src/twins.rt",
+  "rattle/compiler/elaborate/proofs/Answers/Walk/Unwinding.antt",
+  "rattle/compiler/elaborate/proofs/Invariants/Walk/Unwinding.antt",
+  "rattle/compiler/elaborate/src/walk/unwinding.rt",
+  "rattle/library/core/src/panicking.unwind.rt",
+  "rattle/library/core/src/panicking/unwinding.rt",
+  "rattle/library/std/src/panic.unwind.rt",
+  "rattle/library/std/src/panic/hook.unwind.rt",
+  "rattle/library/std/src/panic/location.unwind.rt",
+  "rattle/library/std/src/rt.unwind.rt",
+  "rattle/library/third_party/rust/core/src/panicking.unwind.rt",
+  "rattle/tests/unproved/unwinding.sh",
+  "rattle/tests/unproved/unwinding_std.sh",
+  "rattle/tests/unproved/unwinding_turns.sh",
+]
+kind = "added"
+reason = "The option `--panic unwind`, by noler-projects, of Open Rattle: the files of the library that only such a build reads, the compiler's part that writes the way out, its proofs, and the tests."
+
+[[divergence]]
+path = "rattle/compiler/cli/rattle/src/build/jobs.rt"
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/compiler/cli/src/disk.rt"
+kind = "modified"
+reason = "Correction edited-sources of guizo/registry/corrections.toml: a step reads its files again before it answers. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/compiler/cli/src/messages.rt"
+kind = "modified"
+reason = "Correction process-command of guizo/registry/corrections.toml: a program can start another one, in a build without a theorem. Correction file-as-stdio of guizo/registry/corrections.toml: a `File`, or an end of another child's pipe, is a stream of a `Command`. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/compiler/cli/src/steps.rt"
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/compiler/driver/src/modules.rt"
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/compiler/elaborate/src/context.rt"
+kind = "modified"
+reason = "Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/compiler/elaborate/src/walk.rt"
+kind = "modified"
+reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/compiler/elaborate/src/walk/functions.rt"
+kind = "modified"
+reason = "Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
+
+[[divergence]]
+path = "rattle/tests/unproved/BUILD.bazel"
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: its tests. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."

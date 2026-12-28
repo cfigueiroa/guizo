@@ -229,7 +229,16 @@ run = "original-tests"
 test = "//tests/dialect/panics:add_test"
 file = "rattle/tests/dialect/panics/add.rt"
 shows = "add(255, 1)"
-note = "A panic ends the process. Nothing unwinds, and no destructor runs."
+note = "A panic ends the process, unless a program without a proof is built with `--panic unwind`."
+
+[[feature]]
+area = "language"
+name = "Catching a panic"
+state = "partly"
+origin = "rattle"
+file = "rattle/tests/unproved/unwinding_std.sh"
+shows = "--panic unwind"
+note = "In a build with `--unproved --panic unwind`, a panic runs the destructors and `catch_unwind` gives an `Err`. A panic that would leave a thread or a destructor ends the process, and a `Mutex` is not poisoned. noler-projects wrote it, in Open Rattle."
 
 [[feature]]
 area = "language"

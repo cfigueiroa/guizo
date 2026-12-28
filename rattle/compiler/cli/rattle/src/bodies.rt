@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the option `--panic unwind`, from Open Rattle.
 
 //! The steps that write a crate's bodies, and an optimized object from those. Only `link` takes such an
 //! object, so it gets no verdict.

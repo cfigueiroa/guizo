@@ -1,4 +1,4 @@
-<!-- Modified by the Guizo project: corrections own-nth and lossy-casts of guizo/registry/corrections.toml. -->
+<!-- Modified by the Guizo project: corrections own-nth and lossy-casts of guizo/registry/corrections.toml, and the option `--panic unwind`, from Open Rattle. -->
 
 # Rattle reference
 

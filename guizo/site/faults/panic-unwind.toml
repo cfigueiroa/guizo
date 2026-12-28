@@ -1,0 +1,37 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "A program that is built without a proof can take `--panic unwind`. A panic then runs the destructors, and `catch_unwind` gives an `Err`. A build with a proof refuses the option. By noler-projects, of Open Rattle."
+files = [
+  "rattle/compiler/backend/link/versions/src/lib.rt",
+  "rattle/compiler/cli/rattle/src/bodies.rt",
+  "rattle/compiler/cli/rattle/src/build.rt",
+  "rattle/compiler/cli/rattle/src/build/crates.rt",
+  "rattle/compiler/cli/rattle/src/build/fresh.rt",
+  "rattle/compiler/cli/rattle/src/build/kept.rt",
+  "rattle/compiler/cli/rattle/src/build/round.rt",
+  "rattle/compiler/driver/src/back/mentions.rt",
+  "rattle/compiler/driver/src/evaluate/program.rt",
+  "rattle/compiler/driver/src/modules/again.rt",
+  "rattle/compiler/driver/tests/src/lib.rt",
+  "rattle/compiler/driver/tests/src/twins.rt",
+  "rattle/compiler/elaborate/proofs/Answers/Walk.antt",
+  "rattle/compiler/elaborate/proofs/Answers/Walk/Unwinding.antt",
+  "rattle/compiler/elaborate/proofs/Invariants/Walk.antt",
+  "rattle/compiler/elaborate/proofs/Invariants/Walk/Unwinding.antt",
+  "rattle/compiler/elaborate/src/drops.rt",
+  "rattle/compiler/elaborate/src/emit.rt",
+  "rattle/compiler/elaborate/src/walk/operations.rt",
+  "rattle/compiler/elaborate/src/walk/unwinding.rt",
+  "rattle/library/core/src/panicking.unwind.rt",
+  "rattle/library/core/src/panicking/unwinding.rt",
+  "rattle/library/std/src/panic.unwind.rt",
+  "rattle/library/std/src/panic/hook.unwind.rt",
+  "rattle/library/std/src/panic/location.unwind.rt",
+  "rattle/library/std/src/rt.unwind.rt",
+  "rattle/library/third_party/rust/core/src/panicking.unwind.rt",
+  "rattle/tests/unproved/unwinding.sh",
+  "rattle/tests/unproved/unwinding_std.sh",
+  "rattle/tests/unproved/unwinding_turns.sh",
+]

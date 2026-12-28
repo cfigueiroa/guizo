@@ -802,7 +802,6 @@ reason = "Correction constant-patterns of guizo/registry/corrections.toml: its t
 
 [[divergence]]
 paths = [
-  "rattle/compiler/elaborate/src/walk.rt",
 ]
 kind = "modified"
 reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct."
@@ -810,7 +809,7 @@ reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a
 [[divergence]]
 path = "rattle/compiler/elaborate/src/walk/calls.rt"
 kind = "modified"
-reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. Correction lent-closure-arguments of guizo/registry/corrections.toml: the arguments of a closure are lent as those of a function are."
+reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. Correction lent-closure-arguments of guizo/registry/corrections.toml: the arguments of a closure are lent as those of a function are. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
 
 [[divergence]]
 paths = [
@@ -919,9 +918,6 @@ reason = "Correction derived-projections of guizo/registry/corrections.toml: its
 
 [[divergence]]
 paths = [
-  "rattle/compiler/cli/rattle/src/build/jobs.rt",
-  "rattle/compiler/cli/src/steps.rt",
-  "rattle/compiler/driver/src/modules.rt",
 ]
 kind = "modified"
 reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof."
@@ -939,7 +935,6 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps 
 [[divergence]]
 paths = [
   "rattle/compiler/backend/tests/steps.sh",
-  "rattle/tests/unproved/BUILD.bazel",
 ]
 kind = "modified"
 reason = "Correction lossy-casts of guizo/registry/corrections.toml: its tests."
@@ -1108,7 +1103,7 @@ reason = "Corrections long-tuple-default, array-pattern-drops, derive-order and 
 [[divergence]]
 path = "rattle/compiler/elaborate/proofs/Invariants.antt"
 kind = "modified"
-reason = "Corrections array-pattern-drops, hidden-alternatives and transmuted-signatures of guizo/registry/corrections.toml: the proofs that go with them. Correction constant-values of guizo/registry/corrections.toml: the proofs that go with it."
+reason = "Corrections array-pattern-drops, hidden-alternatives and transmuted-signatures of guizo/registry/corrections.toml: the proofs that go with them. Correction constant-values of guizo/registry/corrections.toml: the proofs that go with it. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
 
 [[divergence]]
 path = "rattle/compiler/typeck/proofs/Invariants.antt"
@@ -1138,7 +1133,7 @@ reason = "Corrections named-impl-lifetimes and own-nth of guizo/registry/correct
 [[divergence]]
 path = "rattle/docs/REFERENCE.md"
 kind = "modified"
-reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken."
+reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
 
 [[divergence]]
 path = "rattle/compiler/elaborate/src/walk/patterns/constants.rt"
@@ -1264,7 +1259,6 @@ reason = "Correction constant-values of guizo/registry/corrections.toml: the spe
 paths = [
   "rattle/compiler/driver/src/constants.rt",
   "rattle/compiler/driver/src/constants/worker.rt",
-  "rattle/compiler/elaborate/src/context.rt",
   "rattle/compiler/elaborate/src/exhaustive/constants.rt",
   "rattle/compiler/elaborate/src/lib.rt",
   "rattle/compiler/elaborate/src/promoted.rt",
@@ -1439,7 +1433,6 @@ reason = "Correction edited-sources of guizo/registry/corrections.toml: its test
 paths = [
   "rattle/compiler/cli/rattle/specs/Allows.antt",
   "rattle/compiler/cli/rattle/src/main.rt",
-  "rattle/compiler/cli/src/disk.rt",
   "rattle/compiler/cli/src/lib.rt",
   "rattle/compiler/driver/files/specs/Allows.antt",
   "rattle/compiler/driver/files/src/lib.rt",
@@ -1584,7 +1577,6 @@ paths = [
   "rattle/compiler/backend/runtime/src/lib.rt",
   "rattle/compiler/cli/rattle/src/build/whole.rt",
   "rattle/compiler/cli/rattle/src/sources.rt",
-  "rattle/compiler/cli/src/messages.rt",
   "rattle/library/std/BUILD.bazel",
   "rattle/library/std/README.md",
   "rattle/library/std/src/os.rt",
@@ -1725,7 +1717,6 @@ reason = "Record 0013 of guizo/docs/DECISIONS, for issue 242: the test of the fa
 [[divergence]]
 paths = [
   "rattle/bazel/rules.bzl",
-  "rattle/compiler/elaborate/src/walk/functions.rt",
   "rattle/compiler/resolve/src/definitions/named_traits.rt",
   "rattle/compiler/resolve/src/names.rt",
   "rattle/compiler/typeck/src/checker/methods/search.rt",
@@ -1737,7 +1728,7 @@ reason = "Correction older-editions of guizo/registry/corrections.toml: a file o
 [[divergence]]
 path = "rattle/compiler/cli/src/arguments.rt"
 kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction untyped-theorems of guizo/registry/corrections.toml: the theorem of a library asks for `--then-typing`. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. Correction one-equals of guizo/registry/corrections.toml: a word NAME=PATH has one equals sign."
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction untyped-theorems of guizo/registry/corrections.toml: the theorem of a library asks for `--then-typing`. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. Correction one-equals of guizo/registry/corrections.toml: a word NAME=PATH has one equals sign. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
 
 [[divergence]]
 path = "rattle/compiler/resolve/src/names/ages.rt"
@@ -1747,7 +1738,7 @@ reason = "Correction older-editions of guizo/registry/corrections.toml: a file o
 [[divergence]]
 path = "rattle/compiler/syntax/expand/src/conditions.rt"
 kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. The option `--panic unwind`, by noler-projects, of Open Rattle: this file takes part in it."
 
 [[divergence]]
 path = "rattle/compiler/types/src/settings.rt"

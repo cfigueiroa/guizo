@@ -1,6 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: corrections transmuted-signatures and lent-closure-arguments of guizo/registry/corrections.toml.
+// Modified by the Guizo project: corrections transmuted-signatures and lent-closure-arguments of guizo/registry/corrections.toml, and the option `--panic unwind`, from Open Rattle.
 
 //! Calls, and `await`, which calls `poll`.
 
