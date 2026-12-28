@@ -52,6 +52,9 @@ options:
   --lossy-casts CRATE       make `as` keep the low bits of a number that doesn't fit in that crate's
                             `.rt` files, as it does in `.rs` files and always in build; a step that
                             makes or checks a proof refuses it
+  --panic abort|unwind      what `cfg(panic = \"..\")` says a panic does (default: abort). With either
+                            one it still ends the process. Every step for one program needs the
+                            same one, and only a program with no verdict takes unwind
   --edition CRATE/YEAR      the edition of that crate's `.rs` files; an older one
                             changes captures, temporaries, the prelude and `into_iter`
   --env CRATE/NAME=VALUE    what `env!(\"NAME\")` gives in that crate
@@ -197,6 +200,8 @@ pub struct Arguments<'a> {
     without_debug_assertions: Vec<&'a str>,
     /// The crates whose `as` keeps the low bits. No proof is made of them.
     lossy_casts: Vec<&'a str>,
+    /// `--panic unwind`, which holds for all of a program's crates.
+    pub unwinds: bool,
     editions: Vec<(&'a str, u16)>,
     pub output: &'a str,
     pub inputs: Vec<&'a str>,
@@ -256,6 +261,7 @@ impl<'a> Arguments<'a> {
             variables: Vec::new(),
             without_debug_assertions: Vec::new(),
             lossy_casts: Vec::new(),
+            unwinds: false,
             editions: Vec::new(),
             output: "",
             inputs: Vec::new(),
@@ -360,6 +366,11 @@ impl<'a> Arguments<'a> {
         {
             return Err(String::from(
                 "error: this step makes or checks a proof, so it takes no `--lossy-casts`",
+            ));
+        }
+        if arguments.unwinds && !allows_unwinding(arguments.step) {
+            return Err(String::from(
+                "error: only a program with no verdict unwinds, so this step takes no `--panic unwind`",
             ));
         }
         arguments.check_incremental()?;
@@ -618,6 +629,7 @@ impl<'a> Arguments<'a> {
             "--feature" => self.features.push(parse_feature(value)?),
             "--no-debug-assertions" => self.without_debug_assertions.push(parse_name(value)?),
             "--lossy-casts" => self.lossy_casts.push(parse_name(value)?),
+            "--panic" => self.unwinds = parse_panic(value)?,
             "--edition" => self.editions.push(parse_edition(value)?),
             "--env" => self.variables.push(parse_variable(value)?),
             "--output" => self.output = value,
@@ -689,6 +701,20 @@ fn check_unproved(step: Step, is_allowed: bool) -> Result<(), String> {
         )),
         _ => Ok(()),
     }
+}
+
+/// Whether what the step writes can be a part of a program that unwinds. The interpreter runs none.
+fn allows_unwinding(step: Step) -> bool {
+    !matches!(
+        step,
+        Step::Logic
+            | Step::Contracts
+            | Step::Theorem
+            | Step::Typing
+            | Step::Verdict
+            | Step::Mir
+            | Step::Interpret
+    )
 }
 
 /// Whether the step writes an executable with no verdict.
@@ -793,6 +819,17 @@ fn parse_feature(word: &str) -> Result<(&str, &str), String> {
     match word.split_once('/') {
         Some((krate, name)) => Ok((parse_name(krate)?, name)),
         None => Err(format!("error: expected CRATE/NAME, and found `{word}`")),
+    }
+}
+
+/// Says whether a panic unwinds.
+pub(crate) fn parse_panic(word: &str) -> Result<bool, String> {
+    match word {
+        "abort" => Ok(false),
+        "unwind" => Ok(true),
+        _ => Err(format!(
+            "error: `--panic` takes `abort` or `unwind`, and not `{word}`"
+        )),
     }
 }
 

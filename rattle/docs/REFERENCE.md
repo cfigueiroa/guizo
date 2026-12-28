@@ -55,6 +55,8 @@ A proved build that passes usually prints nothing. Its verdict prints any axioms
 
 In `rattle build --unproved`, `as` keeps the low bits of a number that doesn't fit, as Rust does: `300u32 as u8` is 44, and `-1i64 as u32` is 4294967295. A float that is cast to an integer saturates, as with `FloatCast`. A step does the same in the crate that `--lossy-casts CRATE` names, and a step that makes or checks a proof refuses that option. A proved build is unchanged: there you prove that the number fits, as for the other [operators that need a proof](#operators-need-a-proof), which no build checks at run time.
 
+A panic ends the process, and `cfg(panic = "abort")` says so. A program with no verdict can be built with `--panic unwind`, and then `cfg(panic = "unwind")` holds instead. All files of a program need the same choice, and a step that makes or checks a proof refuses `unwind`.
+
 [`#[test]` functions](../tests/runner/README.md) are proved like any other, by every build of a proved crate, unless its rule lists their module in `unproved_tests`. Crates that only tests use go in `test_deps`. To call a function with `io` clauses, [a test writes `always io { ⊤ }`](../tests/runner/README.md#tests-that-do-io).
 
 ### A rule's attributes

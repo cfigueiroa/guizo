@@ -327,6 +327,11 @@ impl Session {
         self.configuration.has_lossy_casts = are_on;
     }
 
+    /// And here. It is whether a panic unwinds, so that `cfg(panic = "unwind")` holds.
+    pub fn set_unwinding(&mut self, unwinds: bool) {
+        self.configuration.unwinds = unwinds;
+    }
+
     /// And here.
     pub fn set_edition(&mut self, year: Option<u16>) {
         if let Some(year) = year {

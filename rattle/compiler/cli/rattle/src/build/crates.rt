@@ -22,6 +22,8 @@ pub struct Crate<'a> {
     pub below: Vec<usize>,
     pub features: Vec<String>,
     pub has_debug_assertions: bool,
+    /// Whether the build was given `--panic unwind`.
+    pub unwinds: bool,
     pub edition: Option<u16>,
     pub variables: Vec<(String, String)>,
     pub is_library: bool,
@@ -220,6 +222,7 @@ fn parse_one<'a>(
         path,
         features: arguments.features_of(name),
         has_debug_assertions: arguments.has_debug_assertions(name),
+        unwinds: arguments.unwinds,
         edition: arguments.edition_of(name),
         variables: arguments.variables_of(name),
         is_library: has_name(&arguments.library_crates, name),

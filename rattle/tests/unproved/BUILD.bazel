@@ -182,3 +182,12 @@ logic_test(
     program = "casts.sh",
     tags = ["runs_program"],
 )
+
+logic_test(
+    name = "unwinding_test",
+    size = "medium",
+    compiler = "//bazel:rattle",
+    data = ["//library/core:core_files"],
+    program = "unwinding.sh",
+    tags = ["runs_program"],
+)

@@ -83,7 +83,7 @@ fn build_listed<'a>(
     } else {
         build.add_at_once(schedule, listed, pool, started, most_threads)?;
     }
-    steps::check_versions(&build.versions)?;
+    steps::check_versions(&build.versions, arguments.unwinds)?;
 
     match config::of(arguments).generator() {
         Generator::Baseline => link(arguments, joined(&build.own), build, pool)?,

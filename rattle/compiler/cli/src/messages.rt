@@ -59,6 +59,16 @@ pub fn version_error(error: &link_versions::Error) -> String {
     }
 }
 
+/// `name` is of a crate or a file, and `unwinds` is what the step was given.
+pub fn other_panic(name: &str, unwinds: bool) -> String {
+    let (built, given) = if unwinds {
+        ("abort", "unwind")
+    } else {
+        ("unwind", "abort")
+    };
+    format!("{name} was built with `--panic {built}`, and this step with `--panic {given}`")
+}
+
 pub fn collision(first: &Name, second: &Name) -> String {
     format!(
         "`{}` and `{}` have the same hash, so rename one",
