@@ -200,6 +200,11 @@ pub enum LangItem {
     PartialOrdForFnPtr,
     OrdForFnPtr,
     HashForFnPtr,
+
+
+    // `UnsafeCell::new` and `UnsafeCell::raw_get`, for a `static mut`
+    UnsafeCellNew,
+    UnsafeCellRawGet,
 }
 
 impl LangItem {
@@ -430,6 +435,8 @@ impl Encode for LangItem {
             LangItem::PartialOrdForFnPtr => 169u8.encode(out),
             LangItem::OrdForFnPtr => 170u8.encode(out),
             LangItem::HashForFnPtr => 171u8.encode(out),
+            LangItem::UnsafeCellNew => 172u8.encode(out),
+            LangItem::UnsafeCellRawGet => 173u8.encode(out),
         }
     }
 
@@ -608,6 +615,8 @@ impl Encode for LangItem {
             169 => Ok(LangItem::PartialOrdForFnPtr),
             170 => Ok(LangItem::OrdForFnPtr),
             171 => Ok(LangItem::HashForFnPtr),
+            172 => Ok(LangItem::UnsafeCellNew),
+            173 => Ok(LangItem::UnsafeCellRawGet),
             _ => Err(input.error(DecodeErrorKind::InvalidValue)),
         }
     }
@@ -807,4 +816,6 @@ lang_items! {
     PartialOrdForFnPtr = "partial_ord_for_fn_ptr",
     OrdForFnPtr = "ord_for_fn_ptr",
     HashForFnPtr = "hash_for_fn_ptr",
+    UnsafeCellNew = "unsafe_cell_new",
+    UnsafeCellRawGet = "unsafe_cell_raw_get",
 }
