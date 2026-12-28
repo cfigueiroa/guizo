@@ -261,7 +261,8 @@ impl Screen {
                 [n @ 100..=107] => attrs.bgcolor = Color::Idx((*n - 92) as u8),
                 [which @ (38 | 48), rest @ ..] => {
                     let color = match rest {
-                        [2, r, g, b] => rgb(*r, *g, *b),
+                        // The second form has the colour space of ITU T.416 before the colour.
+                        [2, r, g, b] | [2, _, r, g, b] => rgb(*r, *g, *b),
                         [5, i] => index(*i),
                         // With `;` in place of `:`, the rest comes as further parameters.
                         [] => match iter.next() {

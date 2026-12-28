@@ -10,8 +10,9 @@
 //! attributes, the cursor, lines that wrap, the region that scrolls, the second screen and a limited history.
 //! `rows` gives the rows that are visible as text, and `formatted` gives commands that draw it all again.
 //!
-//! Limits: at most `MAX_ROWS` rows, `MAX_COLS` columns and `MAX_HISTORY` rows of history. A command that it
-//! does not know changes nothing. A new size cuts or fills the rows, and does not wrap lines again, which
+//! Limits: at most `MAX_ROWS` rows, `MAX_COLS` columns and `MAX_HISTORY` rows of history. A cell takes 32
+//! bytes, so a screen and a history at all the limits take about 400 MB: choose the history for the use. What
+//! the parser holds does not grow. A command that it does not know changes nothing. A new size cuts or fills the rows, and does not wrap lines again, which
 //! xterm does. There are no line drawing character sets, no way to turn wrapping off, no tab stops other than
 //! every 8 columns, and no insert mode. A wide character is decided by its first code point. Titles, the
 //! mouse and the keys are not kept. `formatted` does not keep a cursor that was saved.

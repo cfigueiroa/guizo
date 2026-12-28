@@ -85,6 +85,8 @@ fn colours_and_attributes() {
     assert_eq!((y.fgcolor(), y.bgcolor()), (Color::Rgb(1, 2, 3), Color::Idx(200)));
     let z = terminal.cell(0, 2).unwrap();
     assert_eq!((z.fgcolor(), z.bgcolor(), z.bold()), (Color::Default, Color::Default, false));
+    let w = fed(1, 8, 0, b"\x1b[48:2::4:5:6mw");
+    assert_eq!(w.cell(0, 0).unwrap().bgcolor(), Color::Rgb(4, 5, 6));
 }
 
 #[test]
