@@ -21,10 +21,12 @@ record of guizo/measurements says of its tests. So the site needs no list of its
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import shlex
 import subprocess
+import tarfile
 import tempfile
 import tomllib
 from dataclasses import dataclass
@@ -55,6 +57,13 @@ _UNDER = "under"
 _MARKS = {"home", "unsound"}
 # Who runs the tests of a correction.
 CARGO, BAZEL = "cargo", "bazel"
+# What a measurement looks at beside the registry: the sources, and what runs their tests.
+_LOOKS_AT = {
+    CARGO: ("antt", "guizo/tools/guizo_tools/corrections.py", "guizo/tools/guizo_tools/upstream_tests.py",
+            ".github/workflows/corrections.yml"),
+    BAZEL: ("rattle", "antt", "x86-model", "guizo/ci/compiler-correction.sh", "guizo/ci/bootstrap-resumable.sh",
+            ".github/workflows/compiler-correction.yml"),
+}
 _NAME = r"(?:[A-Z]?[0-9]+|[a-z0-9]+(?:-[a-z0-9]+)+)"
 _ID = re.compile(_NAME)
 _COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -158,6 +167,30 @@ def load(root: Path) -> list[Correction]:
     if errors:
         raise Unfit("; ".join(errors))
     return found
+
+
+def news(root: Path, base: str, asks: str) -> list[str]:
+    """What a measurement of HEAD would look at that the commit `base` does not have in the same form. Where there is
+    none, a measurement of `base` says all that one of HEAD would."""
+    def git(*command: str) -> bytes:
+        return subprocess.run(["git", *command], cwd=root, capture_output=True, check=True).stdout
+
+    def objects(commit: str) -> dict[str, str]:
+        lines = git("ls-tree", commit, "--", *_LOOKS_AT[asks]).decode().splitlines()
+        return {path: kept for kept, _, path in (line.partition("\t") for line in lines)}
+
+    def asked(commit: str) -> dict[str, tuple]:
+        """What the registry of a commit asks for. The words that the site says of a correction are not in it."""
+        there = git("ls-tree", "--name-only", commit, "--", REGISTRY, REGISTRY.removesuffix(".toml")).decode().split()
+        packed = git("archive", "--format=tar", commit, "--", *there)
+        with tempfile.TemporaryDirectory() as folder, tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+            archive.extractall(folder, filter="data")
+            return {it.id: (it.commit, it.tests, it.fails, it.under) for it in asked_of(load(Path(folder)), asks)}
+
+    ours, theirs = objects("HEAD"), objects(base)
+    found = [path for path in _LOOKS_AT[asks] if ours.get(path) != theirs.get(path)]
+    entries, before = asked("HEAD"), asked(base)
+    return found + [f"correction {name}" for name in sorted(entries.keys() | before.keys()) if entries.get(name) != before.get(name)]
 
 
 @dataclass(frozen=True)

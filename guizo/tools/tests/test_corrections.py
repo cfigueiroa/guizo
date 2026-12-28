@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -67,6 +68,60 @@ def written(*entries):
     return "schema = 1\n" + "".join(
         "\n[[correction]]\n" + "".join(f"{name} = {json.dumps(it)}\n" for name, it in entry.items()) for entry in entries
     )
+
+
+class NewsTest(unittest.TestCase):
+    """What a run would look at that the main branch does not have."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.git("init", "-q")
+        self.bazel = dict(ENTRY, id="one-more", asks="bazel", tests="//tests:one_test", fails=["//tests:one_test it is lost"])
+        self.commit({"antt/one.rs": "one", "rattle/one.rt": "one", "x86-model/one": "one", corrections.REGISTRY: written(ENTRY, self.bazel)})
+        self.git("branch", "base")
+
+    def git(self, *command):
+        subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.org", "-c", "core.autocrlf=false", *command],
+                       cwd=self.root, check=True, capture_output=True)
+
+    def commit(self, files):
+        for name, text in files.items():
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(text, encoding="utf-8", newline="\n")
+        self.git("add", "--all")
+        self.git("commit", "-q", "-m", "x")
+
+    def news(self):
+        return corrections.news(self.root, "base", "cargo"), corrections.news(self.root, "base", "bazel")
+
+    def test_a_branch_with_the_same_sources_and_corrections_has_none(self):
+        self.commit({"guizo/stack/README.md": "more", corrections.REGISTRY: written(dict(ENTRY, title="Other words"), self.bazel)})
+        self.assertEqual(self.news(), ([], []))
+
+    def test_the_sources_of_the_compiler_are_none_for_the_checker(self):
+        self.commit({"rattle/one.rt": "two"})
+        self.assertEqual(self.news(), ([], ["rattle"]))
+        self.commit({"antt/one.rs": "two"})
+        self.assertEqual(self.news(), (["antt"], ["rattle", "antt"]))
+
+    def test_a_correction_counts_for_those_who_run_its_tests(self):
+        self.commit({corrections.REGISTRY.replace(".toml", "/7.toml"): written(dict(ENTRY, id="7")).partition("\n")[2]})
+        self.assertEqual(self.news(), (["correction 7"], []))
+        self.commit({corrections.REGISTRY: written(ENTRY, dict(self.bazel, commit="d" * 40))})
+        self.assertEqual(self.news(), (["correction 7"], ["correction one-more"]))
+
+    def test_a_correction_that_is_gone_and_a_script_that_is_new_count(self):
+        self.commit({corrections.REGISTRY: written(self.bazel), "guizo/ci/compiler-correction.sh": "true"})
+        self.assertEqual(self.news(), (["correction E1"], ["guizo/ci/compiler-correction.sh"]))
+
+    def test_what_a_workflow_is_asked_for_has_the_paths_that_start_it(self):
+        for asks, name in (("cargo", "corrections"), ("bazel", "compiler-correction")):
+            text = (ROOT / f".github/workflows/{name}.yml").read_text(encoding="utf-8")
+            started = set(re.findall(r'^ {6}- "([^"]+)"$', text, re.M)) - {corrections.REGISTRY, corrections.REGISTRY.replace(".toml", "/**")}
+            self.assertLessEqual({it.removesuffix("/**") for it in started}, set(corrections._LOOKS_AT[asks]), name)
+            self.assertIn(f"corrections-news --asks {asks} ", text)
 
 
 class RegistryTest(unittest.TestCase):

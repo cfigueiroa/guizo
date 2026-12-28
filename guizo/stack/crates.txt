@@ -9,6 +9,7 @@ datetime:datetime:
 json:json:
 csv:csv:
 toml:toml:
+regex-lite:regex_lite:
 compress:compress:
 image:image:compress
 http:http:

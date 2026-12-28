@@ -38,7 +38,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A branch that takes the main branch in brings its corrections along, and then a run would say again what one
+  # of the main branch says.
+  look:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    outputs:
+      news: ${{ steps.look.outputs.news }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: What is here and not in the main branch
+        id: look
+        if: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+        run: |
+          git fetch --quiet --depth=1 origin main
+          python3 guizo/tools/run.py corrections-news --asks bazel --base FETCH_HEAD > "$RUNNER_TEMP/news"
+          cat "$RUNNER_TEMP/news" >> "$GITHUB_OUTPUT"
+
   half:
+    needs: look
+    if: ${{ needs.look.outputs.news != '0' }}
     strategy:
       # What one half shows does not depend on the others.
       fail-fast: false

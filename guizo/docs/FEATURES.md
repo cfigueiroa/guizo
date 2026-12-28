@@ -2,7 +2,7 @@
 
 # What works today
 
-This page has 146 things that you may look for in a language. 110 work, 17 work in part, and 19 are not there yet.
+This page has 147 things that you may look for in a language. 111 work, 17 work in part, and 19 are not there yet.
 
 | State | What it takes |
 |---|---|
@@ -12,7 +12,7 @@ This page has 146 things that you may look for in a language. 110 work, 17 work 
 
 A test shows what it tried, and no more. The rarer methods and the corners of a thing may still be missing, and what is not on this page is not promised. [Known limitations](KNOWN_LIMITATIONS.md) has the faults that are open, and [What is guaranteed](GUARANTEES.md) says what is proved and what is only tested.
 
-Most of this is not our work. Of the 110 that work, 83 came with Rattle, which Anthropic wrote, 11 were made here, and 16 came from other projects. **From** says it for each row.
+Most of this is not our work. Of the 111 that work, 83 came with Rattle, which Anthropic wrote, 11 were made here, and 17 came from other projects. **From** says it for each row.
 
 `registry-check` compares this list with the tree on every change. It fails when a file that a row names is gone or no longer has the text that shows the thing, when the test is not among those that passed in the last record, and when something that is said to be missing has come in. The tests ran here:
 
@@ -22,7 +22,7 @@ Most of this is not our work. Of the 110 that work, 83 came with Rattle, which A
 | [antt-suite](https://github.com/cfigueiroa/guizo/actions/runs/51919171606) | The tests of AnTT, the checker. [Record](../measurements/antt-suite-run-51919171606.json) |
 | [programs](https://github.com/cfigueiroa/guizo/actions/runs/51729082800) | The programs of `guizo/programs`, proved and compared with others. [Record](../measurements/programs-run-51729082800.json) |
 | [toolchain](https://github.com/cfigueiroa/guizo/actions/runs/51988350178) | The compiler, installed and used as its page says. [Record](../measurements/toolchain-run-51988350178.json) |
-| [stack](https://github.com/cfigueiroa/guizo/actions/runs/52212817856) | The libraries of `guizo/stack`, tested and not proved. [Record](../measurements/stack-run-52212817856.json) |
+| [stack](https://github.com/cfigueiroa/guizo/actions/runs/52224019910) | The libraries of `guizo/stack`, tested and not proved. [Record](../measurements/stack-run-52224019910.json) |
 | [async](https://github.com/cfigueiroa/guizo/actions/runs/52208858147) | The runtime of `guizo/stack/runtime`. [Record](../measurements/async-run-52208858147.json) |
 | [cargo](https://github.com/cfigueiroa/guizo/actions/runs/51834811494) | The command of `guizo/cargo`. [Record](../measurements/cargo-run-51834811494.json) |
 
@@ -92,6 +92,7 @@ Most of this is not our work. Of the 110 that work, 83 came with Rattle, which A
 - **`Rc` and `RefCell`**: works<br>**Shown by:** [`//tests/library/pointers:rc_test`](../../rattle/tests/library/pointers/rc.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
 - **Errors in a box, and getting them back**: works<br>**Shown by:** [`//tests/library/errors:downcasts_test`](../../rattle/tests/library/errors/downcasts.rs)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
 - **Vectors of numbers, `std::simd`**: works<br>**Shown by:** [`//tests/library/simd:integers_test`](../../rattle/tests/library/simd/integers.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
+- **Regular expressions that give back their groups**: works<br>**Shown by:** [`regex_lite::tests::groups_are_found_by_their_names`](../../guizo/stack/regex-lite/src/string.rs)<br>**From:** [regex](https://github.com/rust-lang/regex)<br>A library to build with, and not part of `std`. A search takes time in the length of the pattern times that of the text. `(?i)`, `\d` and `\w` are those of ASCII. Tested, not proved.
 - **The normal forms of Unicode (NFC, NFD, NFKC, NFKD)**: works<br>**Shown by:** [`normalization::tests::each_character_of_the_file`](../../guizo/stack/normalization/src/lib.rs)<br>**From:** [unicode-normalization](https://github.com/unicode-rs/unicode-normalization)<br>A library to build with, and not part of `std`. It passes the whole test file of the Unicode Consortium. Tested, not proved.
 - **Allocators of your own**: partly<br>**Shown by:** [`//library/arena/tests/vector:vector_test`](../../rattle/library/arena/tests/vector/src/main.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>`Vec` and `Box` take one. `String`, the maps, `VecDeque`, `Rc` and `Arc` do not.
 - **Contracts for most of the library**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)<br>The library is proved safe. Few of its functions promise more than that, so a proof of yours may have nothing to lean on.

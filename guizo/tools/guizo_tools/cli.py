@@ -127,6 +127,17 @@ def cmd_corrections(args: argparse.Namespace) -> int:
     return _fail("corrections", [f"{it['id']}: {problem}" for it in results for problem in it["problems"]])
 
 
+def cmd_corrections_news(args: argparse.Namespace) -> int:
+    try:
+        found = corrections.news(args.root, args.base, args.asks)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        return _fail("corrections-news", [str(error)])
+    for it in found:
+        print(f"not as in {args.base}: {it}", file=sys.stderr)
+    print(f"news={len(found)}")
+    return 0
+
+
 def cmd_corrections_record(args: argparse.Namespace) -> int:
     run = json.loads(args.run_json.read_text(encoding="utf-8")) if args.run_json else None
     try:
@@ -723,6 +734,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("--markdown", help="write the results as a table here")
     sub.add_argument("--limit", type=int, default=1800, help="the seconds that one run of cargo may take")
     sub.set_defaults(run=cmd_corrections)
+
+    sub = commands.add_parser("corrections-news", help="say whether a run of the corrections would look at anything that BASE does not have")
+    sub.add_argument("--asks", choices=[corrections.CARGO, corrections.BAZEL], required=True, help="who runs the tests")
+    sub.add_argument("--base", required=True, help="a commit, such as origin/main")
+    sub.set_defaults(run=cmd_corrections_news)
 
     sub = commands.add_parser("corrections-record", help="put the parts of a run of the corrections into one record")
     sub.add_argument("part", nargs="+", type=Path, help="the part.json of one part")

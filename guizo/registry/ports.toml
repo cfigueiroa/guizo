@@ -439,6 +439,23 @@ evidence = ["guizo/stack/README.md"]
 used_by = []
 
 [[port]]
+name = "regex_lite"
+origin = "regex"
+commit = "0c07fae444adf0802d84455e689f1143d2dd7790"
+licence = "MIT OR Apache-2.0"
+licence_file = "guizo/stack/regex-lite/LICENSE-APACHE"
+paths = ["guizo/stack/regex-lite"]
+changes = "Version 0.1.9 of the crate regex-lite. The pool of caches is left out, so each search makes its cache. Captures has no Index. The name of a group is a String. core and alloc are written std, and one pattern lost its ref. The fuzz tests and 325 cases of testdata are a module of the library, with tests of our own."
+level = "PORTED"
+property = "Nothing is proved. Its tests compare what it gives with cases of the origin and with our own."
+classification = "EXPERIMENTAL"
+cryptographic = false
+ported = "2026-12-28"
+compared = "2026-12-28"
+evidence = ["guizo/stack/README.md"]
+used_by = []
+
+[[port]]
 name = "normalization"
 origin = "unicode-normalization"
 commit = "5a69b3bafb625caccdec7871a42bed0d9a6604d1"

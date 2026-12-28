@@ -102,3 +102,9 @@ the folder pack
 
 The corrections that the fork takes into files of Rattle were written by other people. The files
 guizo/registry/policy.toml and guizo/docs/DIVERGENCES.md name the author and the source of each.
+
+guizo/stack/regex-lite
+  From regex-lite 0.1.9 of rust-lang/regex (https://github.com/rust-lang/regex), under MIT or Apache-2.0,
+  Copyright (c) 2014 The Rust Project Developers. Andrew Gallant and the contributors of that project wrote it.
+  Both texts are in the folder. Each file says what comes from there and what changed. Part of the test cases are
+  made from the tests of testregex by Glenn Fowler.

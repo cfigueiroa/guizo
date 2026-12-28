@@ -638,6 +638,17 @@ shows = "use std::simd::prelude::*;"
 
 [[feature]]
 area = "library"
+name = "Regular expressions that give back their groups"
+state = "works"
+origin = "regex_lite"
+run = "stack"
+test = "regex_lite::tests::groups_are_found_by_their_names"
+file = "guizo/stack/regex-lite/src/string.rs"
+shows = "pub fn captures<'h>(&self, haystack: &'h str) -> Option<Captures<'h>>"
+note = "A library to build with, and not part of `std`. A search takes time in the length of the pattern times that of the text. `(?i)`, `\\d` and `\\w` are those of ASCII. Tested, not proved."
+
+[[feature]]
+area = "library"
 name = "The normal forms of Unicode (NFC, NFD, NFKC, NFKD)"
 state = "works"
 origin = "normalization"

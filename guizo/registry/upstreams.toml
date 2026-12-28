@@ -747,6 +747,21 @@ last_checked = "2026-12-25"
 notes = "guizo/programs/coilregex comes from it, for guizo/programs/print_matching_lines. ports.toml has the commit and what changed."
 
 [[upstream]]
+id = "regex"
+name = "regex"
+kind = "project"
+url = "https://github.com/rust-lang/regex"
+repo = "rust-lang/regex"
+license = "MIT OR Apache-2.0"
+relation = "port-candidate"
+area = "regular expressions with groups in linear time, in ordinary Rust"
+priority = "P1"
+cadence = "monthly"
+classification = "VERIFIED"
+last_checked = "2026-12-28"
+notes = "guizo/stack/regex-lite comes from it. ports.toml has the commit and what changed."
+
+[[upstream]]
 id = "unicode-normalization"
 name = "unicode-normalization"
 kind = "project"
