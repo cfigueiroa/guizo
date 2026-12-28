@@ -18,7 +18,8 @@ mod witnesses;
 
 ghost { from Rattle.elaborate.specs.Internal.Trees use Agree };
 ghost {
-  from Rattle.elaborate.specs.Internal.Typing use Extends, HasItem, HasLang, HasTy, HasTys, InTable
+  from Rattle.elaborate.specs.Internal.Typing use
+    Extends, HasAnyTy, HasItem, HasLang, HasTy, HasTys, InTable
 };
 ghost { from Rattle.typeck.specs.Ids use HasExpr };
 ghost { from Rattle.types.specs.Closure.Closed use Knows };
@@ -101,6 +102,8 @@ pub(crate) struct Context<'a> {
     pub(crate) source: syntax::Input<'a>,
     /// The trait of the impl that this function is in, if the compiler knows it.
     implemented: Option<LangItem>,
+    /// Whether a call may give back a panic, which the caller has to look for.
+    pub(crate) unwinds: bool,
     /// Whether this is an `async fn` that can't be canceled.
     pub(crate) is_linear_future: bool,
     /// The shape of the output, while an `async` block's body is emitted.
@@ -133,6 +136,7 @@ impl<'a> Context<'a> {
         Context {
             item: types.header().id(),
             implemented: types.owner().and_then(|it| it.lang),
+            unwinds: looks_for_panics(&types),
             types,
             source,
             is_linear_future: false,
@@ -285,6 +289,19 @@ impl<'a> Context<'a> {
         Some(self.types.item(self.types.lang(lang)?).krate())
     }
 
+    /// The result of a function of `core::panicking::unwinding`.
+    pub fn given_by_unwinding(&mut self, function: &str) -> Option<Ty>
+        ensures typed { Extends self.old.types self.new.types × HasAnyTy self.new.types result }
+    {
+        let root = ItemId::root(self.crate_of(LangItem::RefSlice)?);
+        let item = self.types.find(root.child("panicking").child("unwinding").child(function))?;
+        let parts = item.table().children_at(item.ty()?);
+        if parts.is_empty() {
+            return None;
+        }
+        Some(self.instantiate_counting(item, parts[0], &[]))
+    }
+
     /// Reports an error if no crate defines it.
     pub fn required(&mut self, span: Span, lang: LangItem) -> Option<ItemId>
         ensures typed {
@@ -435,4 +452,19 @@ impl<'a> Context<'a> {
             FloatTy::Binary64 => bits & 0x7fff_ffff_ffff_ffff > 0x7ff0_0000_0000_0000,
         }
     }
+}
+
+/// Only `--panic unwind` reads `core::panicking::unwinding`, whose functions can't look for a panic themselves.
+fn looks_for_panics(types: &Known<'_>) -> bool {
+    let Some(known) = types.lang(LangItem::RefSlice) else {
+        return false;
+    };
+    let root = ItemId::root(types.item(known).krate());
+    let module = root.child("panicking").child("unwinding");
+    types.find(module.child("is_unwinding")).is_some()
+        && !types
+            .header()
+            .path()
+            .as_str()
+            .starts_with("core::panicking::unwinding::")
 }

@@ -52,9 +52,9 @@ options:
   --lossy-casts CRATE       make `as` keep the low bits of a number that doesn't fit in that crate's
                             `.rt` files, as it does in `.rs` files and always in build; a step that
                             makes or checks a proof refuses it
-  --panic abort|unwind      what `cfg(panic = \"..\")` says a panic does (default: abort). With either
-                            one it still ends the process. Every step for one program needs the
-                            same one, and only a program with no verdict takes unwind
+  --panic abort|unwind      what a panic does: end the process (default), or run the destructors up to
+                            `catch_unwind`. Every step for one program needs the same one, and only
+                            a program with no verdict takes unwind
   --edition CRATE/YEAR      the edition of that crate's `.rs` files; an older one
                             changes captures, temporaries, the prelude and `into_iter`
   --env CRATE/NAME=VALUE    what `env!(\"NAME\")` gives in that crate

@@ -334,6 +334,8 @@ pub from Rattle.elaborate.crate.invariants.Walk.Turns {𝓁} use
     walk-turns-impl-Walk-a-behind_alternatives, walk-turns-impl-Walk-a-enter_parts,
     walk-turns-impl-Walk-a-first_turns, walk-turns-impl-Walk-a-may_overtake,
     walk-turns-impl-Walk-a-take_run, walk-turns-impl-Walk-a-wanted_keys
+pub from Rattle.elaborate.crate.invariants.Walk.Unwinding {𝓁} use
+    walk-unwinding-impl-Walk-name_of_dropped, walk-unwinding-impl-Walk-release_each
 pub from Rattle.elaborate.crate.invariants.Walk.Variants {𝓁} use walk-variants-impl-Walk-by_variant
 pub from Rattle.elaborate.crate.invariants.Writer {𝓁} use
     writer-copy, writer-copy_shallow, writer-impl-Writer-numbered, writer-impl-Writer-tuple_shape,

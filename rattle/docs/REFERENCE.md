@@ -57,6 +57,8 @@ In `rattle build --unproved`, `as` keeps the low bits of a number that doesn't f
 
 A panic ends the process, and `cfg(panic = "abort")` says so. A program with no verdict can be built with `--panic unwind`, and then `cfg(panic = "unwind")` holds instead. All files of a program need the same choice, and a step that makes or checks a proof refuses `unwind`.
 
+A panic then returns through its callers. Each of them drops what it holds, until `std::panic::catch_unwind` gives the payload as an `Err`, or `main` is left and the process ends with status 101. An overflow, a bad index and the other panics of `core` do the same. In such a build a file `NAME.unwind.rt` takes the place of `NAME.rt`, and the submodules of either are in the folder `NAME/`. A build with a proof never reads it. A panic that would leave a destructor, an `extern "C"` function, an `async` body, a `finally` or a thread still ends the process. So do a full stack and a full heap, and a panic inside a call that a sort, `Vec::retain`, a growing `HashMap` or `Once` makes, since their values are in pieces then. `join` gives no `Err` yet, a `Mutex` is not poisoned, and `thread::panicking` is always `false`. Nothing checks in such a build that a linear value is used up.
+
 [`#[test]` functions](../tests/runner/README.md) are proved like any other, by every build of a proved crate, unless its rule lists their module in `unproved_tests`. Crates that only tests use go in `test_deps`. To call a function with `io` clauses, [a test writes `always io { ⊤ }`](../tests/runner/README.md#tests-that-do-io).
 
 ### A rule's attributes

@@ -407,7 +407,7 @@ impl Session {
             next.clear();
             for child in pool.map(
                 &children,
-                |child| excused(child.is_certain, locate(files, child)),
+                |child| excused(child.is_certain, locate(files, child, configuration.unwinds)),
             ) {
                 next.extend(child?);
             }
@@ -492,10 +492,14 @@ fn excused<T>(
     }
 }
 
-fn locate<F: Files>(files: &F, child: &Child) -> Result<Place, (String, LoadError)> {
+fn locate<F: Files>(
+    files: &F,
+    child: &Child,
+    unwinds: bool,
+) -> Result<Place, (String, LoadError)> {
     let path = match &child.file {
         Some(path) => path.clone(),
-        None => file_in(files, child.folder.as_str())?,
+        None => file_for(files, child.folder.as_str(), unwinds)?,
     };
     // A macro could lose a module's contracts, just as it could those in its arguments.
     if (child.route != Route::ByName || !child.is_certain) && path.as_str().ends_with(".rt") {
@@ -530,6 +534,30 @@ fn file_in<F: Files>(files: &F, folder: &str) -> Result<String, (String, LoadErr
         _ if exists(files, &rt)? => Err((rt, LoadError::TwoFiles)),
         (true, false) => Ok(rs),
         (false, true) => Ok(inner),
+    }
+}
+
+/// The file of a submodule. Where a panic unwinds it is the twin `NAME.unwind.rt`, if that is there, in place of
+/// `NAME.rt`, and otherwise [`file_in`]'s. The submodules of either file are in the folder `NAME/`, and a `NAME.rs` or
+/// `NAME/mod.rs` beside the twin is a second file, as it is beside `NAME.rt`. A `#[path]` and the crate's root file
+/// never come here. No module's `.rt` file can be spelled like a twin: a module's name has no `.`.
+fn file_for<F: Files>(
+    files: &F,
+    folder: &str,
+    unwinds: bool,
+) -> Result<String, (String, LoadError)> {
+    let chosen = file_in(files, folder)?;
+    if !unwinds {
+        return Ok(chosen);
+    }
+    let twin = format!("{folder}.unwind.rt");
+    if !exists(files, &twin)? {
+        return Ok(chosen);
+    }
+    if chosen == names_in(folder).0 {
+        Ok(twin)
+    } else {
+        Err((twin, LoadError::TwoFiles))
     }
 }
 

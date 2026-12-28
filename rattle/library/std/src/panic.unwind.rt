@@ -1,0 +1,123 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+
+//! Catching a panic, where it unwinds. Without `--panic unwind` the compiler reads `panic.rt` in place of this file, and
+//! proofs are about that one.
+
+mod hook;
+mod location;
+
+pub use hook::{PanicHookInfo, set_hook, take_hook};
+pub use location::Location;
+pub(crate) use hook::report;
+use core::any::Any;
+use core::ops::{Deref, DerefMut};
+use core::panicking::{LocationText, unwinding};
+use core::{slice, str};
+use crate::boxed::Box;
+use crate::fmt::{self, Debug, Formatter};
+use crate::string::String;
+
+/// Every type has it, since nothing sees a value after a panic.
+pub trait UnwindSafe {}
+
+impl<T> UnwindSafe for T {}
+
+/// The same, for what a reference points to.
+pub trait RefUnwindSafe {}
+
+impl<T> RefUnwindSafe for T {}
+
+#[derive(Default, Drop)]
+pub struct AssertUnwindSafe<T>(pub T);
+
+impl<T> Deref for AssertUnwindSafe<T> {
+    type Target = T;
+
+    ghost deref_gives = { λ it target. target ≡ it.field-0 };
+
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<T> DerefMut for AssertUnwindSafe<T> {
+    ghost deref_mut_gives = { λ it target. target ≡ it.field-0 };
+
+    ghost writes_back = { λ _ value after. after ≡ record { field-0 = value } };
+
+    fn deref_mut(&mut self) -> &mut T {
+        &mut self.0
+    }
+}
+
+impl<T: Debug> Debug for AssertUnwindSafe<T> {
+    #[partial]
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("AssertUnwindSafe").field(&self.0).finish()
+    }
+}
+
+impl<R, F: FnOnce() -> R> FnOnce<()> for AssertUnwindSafe<F> {
+    type Output = R;
+
+    ghost pre = { λ it. F-FnOnce.pre it.field-0 };
+
+    ghost post = { λ it. F-FnOnce.post it.field-0 };
+
+    fn call_once(self, _: ()) -> R {
+        (self.0)()
+    }
+}
+
+/// Gives the panic's payload if `f` panics.
+#[partial]
+pub fn catch_unwind<F: FnOnce() -> R + UnwindSafe, R>(f: F) -> Result<R, Box<dyn Any + Drop + Send>>
+    requires { F-FnOnce.pre f tt }
+{
+    reach_core();
+    match unwinding::attempt(f) {
+        Ok(value) => Ok(value),
+        Err(word) => {
+            // `rt::resume` made it.
+            let payload: Box<Box<dyn Any + Drop + Send>> = unsafe { Box::from_raw(word as *mut Box<dyn Any + Drop + Send>) };
+            Err(*payload)
+        }
+    }
+}
+
+/// From here on a panic of `core`'s or `alloc`'s own runs the hook and has a payload, as one of `std`'s does.
+fn reach_core() {
+    core::panicking::set_handler(panic_of_core);
+}
+
+/// Both texts are UTF-8, since the compiler or `core` wrote them.
+#[partial]
+#[unconfined]
+unsafe fn panic_of_core(text: *const u8, size: usize, place: *const u8, place_size: usize) {
+    let text = String::from(unsafe { str::from_utf8_unchecked(slice::from_raw_parts(text, size)) });
+    let location = Location::of(LocationText::copied(unsafe { slice::from_raw_parts(place, place_size) }));
+    report(&text, Some(text.as_str()), location);
+    crate::rt::resume(Box::new(text))
+}
+
+/// Goes on with a panic, without the hook or a message.
+#[partial]
+#[unconfined]
+pub fn resume_unwind(payload: Box<dyn Any + Drop + Send>) -> !
+    ensures { ⊥ }
+{
+    crate::rt::resume(payload)
+}
+
+#[partial]
+#[unconfined]
+#[track_caller]
+pub fn panic_any<M: Any + Drop + Send>(message: M) -> !
+    ensures { ⊥ }
+{
+    let payload: &(dyn Any + Drop + Send) = &message;
+    let text = payload.downcast_ref::<String>().map(|text| text.as_str());
+    report(payload, text, Location::caller());
+    crate::rt::end_with(message)
+}

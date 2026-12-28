@@ -1,0 +1,53 @@
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Where a panic unwinds, a file `NAME.unwind.rt` stands in for `NAME.rt`. No other build reads it.
+
+use driver::{LoadError, Session};
+use engine::Mode;
+use files::Memory;
+use limits::{CompilationConfig, EffortConfig};
+use pool::Pool;
+
+const ROOT: &str = "src/lib.rt";
+
+fn paths(files: &[(&str, &str)], unwinds: bool) -> Result<Vec<String>, (String, LoadError)> {
+    let mut memory = Memory::new();
+    for (path, text) in files {
+        memory.insert(path, text.as_bytes().to_vec());
+    }
+    let mut session = Session::new(
+        Mode::Incremental,
+        "app",
+        CompilationConfig::default(),
+        EffortConfig::default(),
+        Vec::new(),
+        &[],
+    );
+    session.set_unwinding(unwinds);
+    session.load(&memory, ROOT, &Pool::new(1))?;
+    Ok(session.modules().iter().map(|it| String::from(it.path())).collect())
+}
+
+#[test]
+fn a_build_that_unwinds_reads_its_own_twin() {
+    let files = [
+        (ROOT, "mod a; mod b;"),
+        ("src/a.rt", ""),
+        ("src/a.unwind.rt", ""),
+        ("src/b.rt", ""),
+    ];
+    assert_eq!(paths(&files, false).expect("it loads"), ["src/lib.rt", "src/a.rt", "src/b.rt"]);
+    assert_eq!(
+        paths(&files, true).expect("it loads"),
+        ["src/lib.rt", "src/a.unwind.rt", "src/b.rt"]
+    );
+}
+
+#[test]
+fn a_twin_stands_in_for_no_rs_file() {
+    let files = [(ROOT, "mod a;"), ("src/a.rs", ""), ("src/a.unwind.rt", "")];
+    assert!(paths(&files, false).is_ok());
+    let (path, error) = paths(&files, true).expect_err("two files");
+    assert_eq!((path.as_str(), format!("{error:?}").as_str()), ("src/a.unwind.rt", "TwoFiles"));
+}
