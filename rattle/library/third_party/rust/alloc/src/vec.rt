@@ -1,4 +1,6 @@
 // Modified by Anthropic, 2026-12-14
+// Modified by the Guizo project: see guizo/registry/policy/borrowed-vec.toml.
+// Modified by the Rattle Foundation contributors, 2026.
 
 //! A growable array. A contract sees it as the list of its elements.
 
@@ -608,16 +610,23 @@ impl<'a, T: Clone, const N: usize> From<&'a mut [T; N]> for Vec<T> {
     }
 }
 
-impl<T> AsSlice<T> for Vec<T> {
+impl<T, A: Allocator> AsSlice<T> for Vec<T, A> {
     ghost as_ref_gives = { λ it items. items ≡ it };
 
-    fn as_ref(&self) -> &[T] {
+    fn as_ref(&self) -> &[T]
+        spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }
+    {
         self.as_slice()
     }
 }
 
-impl<T> AsMutSlice<T> for Vec<T> {
-    fn as_mut(&mut self) -> &mut [T] {
+impl<T, A: Allocator> AsMutSlice<T> for Vec<T, A> {
+    ghost as_mut_gives = { λ it items. items ≡ it };
+    ghost writes_back = { λ _ items after. after ≡ items };
+
+    fn as_mut(&mut self) -> &mut [T]
+        spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }
+    {
         self.as_mut_slice()
     }
 }
@@ -697,7 +706,7 @@ impl<T, A: Allocator> IntoIterator for Vec<T, A> {
     }
 }
 
-impl<'a, T> IntoIterator for &'a Vec<T> {
+impl<'a, T, A: Allocator> IntoIterator for &'a Vec<T, A> {
     type Item = &'a T;
     type IntoIter = slice::Iter<'a, T>;
 
@@ -705,19 +714,23 @@ impl<'a, T> IntoIterator for &'a Vec<T> {
     ghost sized = { specs.remaining.as_shared };
 
     #[inline]
-    fn into_iter(self) -> slice::Iter<'a, T> {
+    fn into_iter(self) -> slice::Iter<'a, T>
+        spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }
+    {
         self.deref().iter()
     }
 }
 
-impl<'a, T> IntoIterator for &'a mut Vec<T> {
+impl<'a, T, A: Allocator> IntoIterator for &'a mut Vec<T, A> {
     type Item = &'a mut T;
     type IntoIter = slice::IterMut<'a, T>;
 
     ghost into_iter_gives = { specs.iter.LendsAll };
 
     #[inline]
-    fn into_iter(self) -> slice::IterMut<'a, T> {
+    fn into_iter(self) -> slice::IterMut<'a, T>
+        spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }
+    {
         self.deref_mut().iter_mut()
     }
 }

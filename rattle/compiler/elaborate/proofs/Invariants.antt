@@ -1,7 +1,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
--- Modified by the Guizo project: corrections array-pattern-drops, hidden-alternatives,
--- transmuted-signatures and constant-values of guizo/registry/corrections.toml.
+-- Modified by the Guizo project: corrections array-pattern-drops, hidden-alternatives, transmuted-signatures,
+-- constant-values and guard-lets of guizo/registry/corrections.toml.
 
 mod invariants {𝓁} where
 pub mod Frame
@@ -258,7 +258,8 @@ pub from Rattle.elaborate.crate.invariants.Walk.Guards {𝓁} use
     walk-guards-impl-Walk-a-guard_and_bind, walk-guards-impl-Walk-a-guard_each_choice,
     walk-guards-impl-Walk-a-lets_in, walk-guards-impl-Walk-a-matters_to_guard,
     walk-guards-impl-Walk-a-next_unchosen, walk-guards-impl-Walk-a-set_variables,
-    walk-guards-impl-Walk-a-share_let, walk-guards-impl-Walk-a-view,
+    walk-guards-impl-Walk-a-share_let, walk-guards-impl-Walk-a-share_lets,
+    walk-guards-impl-Walk-a-view,
     walk-guards-impl-Walk-a-view_other_arms, walk-guards-impl-Walk-a-view_parts,
     walk-guards-impl-Walk-a-view_slice, walk-guards-impl-Walk-a-ways_from_parts,
     walk-guards-impl-Walk-a-ways_to_match

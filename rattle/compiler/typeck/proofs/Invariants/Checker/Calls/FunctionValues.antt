@@ -1,6 +1,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
--- Modified by the Guizo project: correction function-any of guizo/registry/corrections.toml.
+-- Modified by the Guizo project: corrections function-any and inferred-pointers of
+-- guizo/registry/corrections.toml.
 
 from RattleGenerated.Prelude use ThisTarget
 mod FunctionValues {𝓁} ⦃this_target : ThisTarget⦄ where
@@ -12,6 +13,15 @@ from Rattle.types.specs.Table use Has
 from RattleLemmas.Quantifiers use All
 from native.List use length
 from std.Path use ◌≡◌
+
+abbrev pub checker-calls-function_values-impl-Checker-at_some_lifetimes :
+    goal.checker-calls-function_values-impl-Checker-at_some_lifetimes-given {0}
+checker-calls-function_values-impl-Checker-at_some_lifetimes = record {
+  loop-child = λ now. loops.Counted now.child-iterator-initial now.child-iterator λ child-index.
+      Grows now.self-initial.old.cx now.self.old.cx
+      × HasTys now.self.old.cx now.opened
+      × (length now.opened ≡ child-index);
+}
 
 abbrev pub checker-calls-function_values-impl-Checker-as_earlier_forwarder :
     goal.checker-calls-function_values-impl-Checker-as_earlier_forwarder-given {0}

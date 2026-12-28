@@ -1,6 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: correction older-editions of guizo/registry/corrections.toml.
+// Modified by the Guizo project: corrections older-editions and unpinned-lookup of
+// guizo/registry/corrections.toml.
 
 //! The ways of taking a receiver that one step of lookup tries, in order.
 
@@ -150,6 +151,9 @@ impl<'src> Checker<'src> {
             return self.search_library_references(place, name, inherent, in_scope);
         }
 
+        // rustc pins nothing for a lookup. The dialect still does, but not before it dereferences.
+        let pins_none = self.cx.settings().unpinned_pointers
+            && (self.referent(ty).is_some() || self.candidate(LangItem::Deref, ty).is_some());
         for access in [
             Access::Shared,
             Access::Unique,
@@ -157,6 +161,9 @@ impl<'src> Checker<'src> {
             Access::Owning,
             Access::OwningPinned,
         ] {
+            if pins_none && matches!(access, Access::Pinned | Access::OwningPinned) {
+                continue;
+            }
             if let Some((method, self_ty)) = self.probe(
                 ty,
                 Receiver::Reference(access),

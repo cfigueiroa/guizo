@@ -1,5 +1,6 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: see guizo/registry/policy/volatile-accesses.toml.
 
 load("//bazel:rules.bzl", "rattle_library")
 
@@ -12,6 +13,7 @@ rattle_library(
         "any-outline-unproved",
         "mem-unproved",
         "object-unproved",
+        "ptr-unproved",
         "slice-disjoint-unproved",
     ],
     uses_core = False,

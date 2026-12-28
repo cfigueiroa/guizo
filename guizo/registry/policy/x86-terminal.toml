@@ -1,0 +1,7 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+path = "x86-model/x86-run/tests/confine_terminal.c"
+kind = "added"
+reason = "The test of guizo/changes/x86-terminal.md, by AlxcBTW: no request for a terminal alone reaches one through a descriptor that another thread swaps."

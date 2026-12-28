@@ -19,7 +19,7 @@ Most of this is not our work. Of the 116 that work, 83 came with Rattle, which A
 | Run | What it is |
 |---|---|
 | [original-tests](https://github.com/cfigueiroa/guizo/actions/runs/52233933716) | Rattle's own tests, with the compiler that the site offers. [Record](../measurements/original-tests-run-52233933716.json) |
-| [antt-suite](https://github.com/cfigueiroa/guizo/actions/runs/52274148492) | The tests of AnTT, the checker. [Record](../measurements/antt-suite-run-52274148492.json) |
+| [antt-suite](https://github.com/guizo-lang/guizo/actions/runs/52316906531) | The tests of AnTT, the checker. [Record](../measurements/antt-suite-run-52316906531.json) |
 | [antt-arm64](https://github.com/guizo-lang/guizo/actions/runs/52233003638) | AnTT built and tested on Linux on ARM64. [Record](../measurements/antt-arm64-run-52233003638.json) |
 | [programs](https://github.com/cfigueiroa/guizo/actions/runs/52268721631) | The programs of `guizo/programs`, proved and compared with others. [Record](../measurements/programs-run-52268721631.json) |
 | [toolchain](https://github.com/cfigueiroa/guizo/actions/runs/52268616754) | The compiler, installed and used as its page says. [Record](../measurements/toolchain-run-52268616754.json) |

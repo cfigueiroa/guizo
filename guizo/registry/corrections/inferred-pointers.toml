@@ -1,0 +1,20 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[correction]]
+id = "inferred-pointers"
+fault = "The commit that corrected it in the Rattle Foundation (rattle-foundation/rattle aec7f0d614a81e9389462637c89586301b5f249b)."
+title = "A pointer type with blanks in it"
+anchor = "inferred-pointers"
+part = "The compiler, in its check of types"
+base = "In `f as fn(_) -> _`, the base made a pointer that holds for every lifetime. A type that names one lifetime did not take it, so a program that Rust takes was refused."
+here = "The pointer has one choice of the lifetimes of the function, as in Rust."
+credit = "The correction, its proof and its tests are by AlxcBTW, of the Rattle Foundation."
+author = "AlxcBTW"
+from = ["https://github.com/rattle-foundation/rattle/commit/aec7f0d614a81e9389462637c89586301b5f249b", "https://github.com/rattle-foundation/rattle/commit/0b89e2c60770f97e25e81d965598f2fb9d33deff"]
+patch_ids = ["cbed4a21a1d2ef94280779830ef858e0ef64afc1", "72dafe0a24eaae45fac014b71ca4a73eda160eb9"]
+changed = "The two commits are one here, and the expected error has no code in brackets, as the errors here have none for it."
+commit = "60f91d18816c35734c7ce8d4301bcb9a171c5dc2"
+asks = "bazel"
+tests = "//tests/dialect/inferred_pointers:inferred_pointers_test //tests/errors:dialect/inferred_pointers_test"
+fails = ["//tests/dialect/inferred_pointers:inferred_pointers_test has to work for every lifetime"]

@@ -1,0 +1,21 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[fault]]
+id = "dispatch-names"
+name = "A line of work that was read as shell text"
+where = "The bootstrap, in how it hands out work"
+source = "The commit that corrected it in the Rattle Foundation"
+address = "https://github.com/rattle-foundation/rattle/commit/938de06ed58db0695a7ff982f824dc5678e78869"
+date = "2026-12-28"
+base = "The bootstrap pasted each line of work into a shell command, and took any crate name from its list."
+guizo = "A line is handed over as one argument, and a crate name that is not an identifier is refused."
+credit = "The correction and its test are by coderabbitai[bot], in the Rattle Foundation."
+test = "A line with quotes and spaces arrives as it was, a killed run fails, and a bad crate name is refused. The workflow `bootstrap-dispatch` runs it."
+script = "rattle/reference/stage0/check-dispatch-test.sh"
+files = [
+  "rattle/bootstrap/modules.sh",
+  "rattle/reference/check.sh",
+  "rattle/reference/stage0/check-dispatch-test.sh",
+  "rattle/reference/stage0/stage0.sh",
+]

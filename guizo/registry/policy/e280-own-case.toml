@@ -1,0 +1,47 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "antt/crates/antt-elab/src/fixity.rs",
+  "antt/crates/antt-elab/src/fixity/found.rs",
+  "antt/crates/antt-elab/src/lib.rs",
+  "antt/crates/antt-elab/src/scope/guests.rs",
+  "antt/crates/antt-elab/src/scope/optable.rs",
+]
+kind = "modified"
+reason = "Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
+
+[[divergence]]
+paths = [
+  "antt/crates/antt-elab/src/fixity/barred.rs",
+  "antt/crates/antt-elab/src/lookup.rs",
+]
+kind = "added"
+reason = "Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
+
+[[divergence]]
+paths = [
+  "antt/crates/antt-elab/src/tests/fixity.rs",
+  "antt/crates/antt-elab/src/tests/matter_fixity.rs",
+]
+kind = "modified"
+reason = "Correction e280-own-case of guizo/registry/corrections.toml: its tests."
+
+[[divergence]]
+paths = [
+  "antt/crates/antt-elab/tests/e280_covered_mutual.rs",
+  "antt/crates/antt-elab/tests/e280_covered_where.rs",
+  "antt/crates/antt-elab/tests/e280_ghost_opus.rs",
+  "antt/crates/antt-elab/tests/e280_ghost_waiver.rs",
+  "antt/crates/antt-elab/tests/e280_hidden_face.rs",
+  "antt/crates/antt-elab/tests/e280_hidden_fixity.rs",
+  "antt/crates/antt-elab/tests/e280_hidden_longer.rs",
+  "antt/crates/antt-elab/tests/e280_hidden_plain.rs",
+  "antt/crates/antt-elab/tests/e280_hidden_where.rs",
+  "antt/crates/antt-elab/tests/e280_reading_pairs.rs",
+  "antt/crates/antt-elab/tests/e281_offered_by_a_glob.rs",
+  "antt/crates/antt-elab/tests/syntax_beside_an_operator.rs",
+]
+kind = "added"
+reason = "Correction e280-own-case of guizo/registry/corrections.toml: its tests."

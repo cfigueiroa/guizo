@@ -1,0 +1,13 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "A `for` loop, `as_ref` and `as_mut` take a borrowed `Vec` of any allocator, and `AsMutSlice` has a contract. By oxura and AlxcBTW, of the Rattle Foundation."
+files = [
+  "rattle/library/alloc/specs/Allows.antt",
+  "rattle/library/alloc/src/boxed/slice.rt",
+  "rattle/library/arena/tests/local/src/main.rt",
+  "rattle/library/core/src/convert/references.rt",
+  "rattle/library/third_party/rust/alloc/src/vec.rt",
+  "rattle/tests/programs/allowing/reading/src/main.rt",
+]

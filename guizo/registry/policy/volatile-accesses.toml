@@ -1,0 +1,25 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/library/core/BUILD.bazel",
+  "rattle/library/core/src/ptr.rt",
+]
+kind = "modified"
+reason = "By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract."
+
+[[divergence]]
+path = "rattle/library/core/README.md"
+kind = "modified"
+reason = "By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract. By oxura, of the Rattle Foundation, commits 41f6f7a20ec7805e91c69c57b0fbae1b1e7b751d and 4f211d99cb07d70e5a4017a36a7ded2be96e34ab: a contract says what a slice gets back from a mutable array view. By oxura and AlxcBTW, of the Rattle Foundation, commits 42103c354574dafec5a92a30d1fb042101c5ef52 and 38bd80393302c7f580a4d30dc050f4019eaa27f9: a borrowed Vec of any allocator lends its elements, and AsMutSlice has a contract."
+
+[[divergence]]
+paths = [
+  "rattle/library/core/src/ptr/unproved.rt",
+  "rattle/tests/dialect/volatile/BUILD.bazel",
+  "rattle/tests/dialect/volatile/expected.txt",
+  "rattle/tests/dialect/volatile/src/main.rs",
+]
+kind = "added"
+reason = "By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract."

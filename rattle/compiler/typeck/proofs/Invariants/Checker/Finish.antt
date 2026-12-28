@@ -1,5 +1,6 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
+-- Modified by the Guizo project: correction tried-never of guizo/registry/corrections.toml.
 
 from RattleGenerated.Prelude use ThisTarget
 mod Finish {𝓁} ⦃this_target : ThisTarget⦄ where
@@ -67,4 +68,16 @@ abbrev pub checker-finish-impl-Checker-settle_constants :
     goal.checker-finish-impl-Checker-settle_constants-given {0}
 checker-finish-impl-Checker-settle_constants = record {
   loop-self = λ now. Grows now.self-initial.old.cx now.self.old.cx;
+}
+
+abbrev pub checker-finish-impl-Checker-default_to_never :
+    goal.checker-finish-impl-Checker-default_to_never-given {0}
+checker-finish-impl-Checker-default_to_never = record {
+  loop-index = λ now. Grows now.self-initial.old.cx now.self.old.cx;
+}
+
+abbrev pub checker-finish-impl-Checker-is_fit_for_never :
+    goal.checker-finish-impl-Checker-is_fit_for_never-given {0}
+checker-finish-impl-Checker-is_fit_for_never = record {
+  loop-index = λ now. Grows now.self-initial.old.cx now.self.old.cx;
 }

@@ -1,0 +1,10 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "A proof can say what a mutable slice holds after part of it was lent as an array. By oxura, of the Rattle Foundation."
+files = [
+  "rattle/library/core/src/array/traits.rt",
+  "rattle/library/core/src/slice/arrays.rt",
+  "rattle/library/core/tests/sequences/slice_rows/src/lib.rt",
+]

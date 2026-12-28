@@ -5,6 +5,8 @@
 // E302 of upstream's record; the correction is by manelsen, in Open Rattle). Correction E269 of
 // guizo/registry/corrections.toml.
 
+// Modified by the Guizo project: correction e280-own-case of guizo/registry/corrections.toml.
+
 //! The operators in scope, and the resolution of an application sequence by them (spec §2.4).
 
 use super::means::Dotted;
@@ -160,6 +162,7 @@ impl<'a, 't> Scoper<'a, 't> {
             locals: &self.locals,
             pending: &self.pending,
             frames: &self.frames,
+            hidden: &self.hidden,
             opened: &self.opened,
             qualified: &self.qualified.0[self.qualified.1..],
             globals: self.globals.looks().for_words_and_the_editor(),
@@ -249,6 +252,7 @@ impl<'a, 't> Scoper<'a, 't> {
             locals: &self.locals,
             pending: &self.pending,
             frames: &self.frames,
+            hidden: &self.hidden,
             opened: &self.opened,
             qualified: &self.qualified.0[self.qualified.1..],
             globals: self.globals.looks().for_words_and_the_editor(),
@@ -266,7 +270,16 @@ impl<'a, 't> Scoper<'a, 't> {
         // an opened name applied as an operator: the field projected from the opened value
         // (docs/surface-syntax.md §2.2 "record", open). Also after a refusal: a probe leaves its nodes in the arena
         self.rewrite_opened(first_new);
-        let r = r.map_err(|e| self.with_the_name_that_the_part_hides(e))?;
+        let r = match r {
+            Ok(r) => r,
+            Err(e) => {
+                if let Some(op) = e.barred {
+                    let ops = self.ops_at(watermark);
+                    self.refuse_barred(ops.index.name(op), e.span)?;
+                }
+                return Err(self.with_the_name_that_the_part_hides(e));
+            }
+        };
         if !behind.is_empty() {
             let later = r.uses.iter().flat_map(|(_, parts)| parts.iter().skip(1));
             let later: crate::hash::Set<&Span> = later.collect();
@@ -308,14 +321,6 @@ impl<'a, 't> Scoper<'a, 't> {
                     }
                 });
             }
-            if in_scope && !matches!(ops.winner(*op), Winner::Local(..)) {
-                let (name, at) = (ops.index.name(*op), parts.first().copied().unwrap_or(span));
-                self.refuse_hidden(name, name, at)?;
-                // (a nearer module has the name)
-                if self.frames.means(name).is_none() && self.lookup_pending(name).is_none() {
-                    return self.err(at, self.is_not_in_scope(name));
-                }
-            }
             if let Some(path) = ops.qualified(*op).and_then(|it| it.path.as_deref()) {
                 let at = parts.first().copied().unwrap_or(span);
                 self.refuse_for_the_host(Dotted::plain(path), at)?;
@@ -333,6 +338,19 @@ impl<'a, 't> Scoper<'a, 't> {
             self.record(p, site, ResKind::OperatorPart);
         }
         Ok(r.tm)
+    }
+
+    /// The refusal of the operator `name`, which is barred here ([`Lookup::Barred`]) and of which a part, or a section, is written at `at`.
+    #[cold]
+    #[inline(never)]
+    fn refuse_barred(&self, name: &str, at: Span) -> SResult<()> {
+        // (a host refuses a name by its whole spelling)
+        let written = (self.src.get(at.start as usize..at.end as usize))
+            .filter(|_| !self.the_host_refuses(name))
+            .unwrap_or(name);
+        self.refuse_hidden(name, written, at)?;
+        // (a nearer module has the name, or the file declares it further down)
+        self.err(at, self.is_not_in_scope_at(name, at))
     }
 
     /// The name parts among `items` that could also be read as names (spec §2.4, R1), by where each begins, each with whether the name can be used here. A name that
@@ -445,7 +463,7 @@ impl<'a, 't> Scoper<'a, 't> {
     }
 
     /// Is `name`, an operator-shaped spelling, bound right here as an operator, by the layers alone: a
-    /// local, a pending member of the group, a block, or imports that denote one global or constructors
+    /// local, a pending member of the group, a name that is hidden, a block, or imports that denote one global or constructors
     /// (not an ambiguous set)? [`Scoper::check_all_ops`] works out the same for every spelling at once;
     /// change the two, and [`OpIndex`], together.
     pub(super) fn binds_operator(&self, name: &str) -> bool {
@@ -456,6 +474,8 @@ impl<'a, 't> Scoper<'a, 't> {
         };
         self.lookup_local(name).is_some()
             || self.lookup_pending(name).is_some()
+            || self.hidden.why(name).is_some()
+            || self.hidden.offered(name).is_some()
             || self.frames.outward().any(binds)
     }
 
@@ -464,7 +484,7 @@ impl<'a, 't> Scoper<'a, 't> {
     /// the innermost local, and, if the part maps changed for it, with them. When [`OPS_CHECK_SHARE`]
     /// times the items counted since the previous walk reaches both what that walk was charged and a
     /// count of what this walk visits (imported spellings, the names of the text's own block, locals,
-    /// pending members, index entries), [`Scoper::check_all_ops`] runs too. Not listed here is what
+    /// pending members, hidden names, index entries), [`Scoper::check_all_ops`] runs too. Not listed here is what
     /// each check can miss.
     pub(super) fn check_ops(&mut self, items: usize) {
         for (id, relisted) in self.ops.take_changed() {
@@ -485,6 +505,7 @@ impl<'a, 't> Scoper<'a, 't> {
             + self.frames[FILE].names.len()
             + self.locals.len()
             + self.pending.len()
+            + self.hidden.len()
             + self.ops.len();
         if self.ops_read.saturating_mul(OPS_CHECK_SHARE) >= self.ops_walked.max(at_least as u64) {
             self.check_all_ops("before an expression");
@@ -516,6 +537,10 @@ impl<'a, 't> Scoper<'a, 't> {
         for p in self.pending.iter() {
             steps += cost(&p.name);
             bound.extend(Some(p.name.as_str()).filter(|n| is_op(n)));
+        }
+        for name in self.hidden.counted() {
+            steps += cost(name);
+            bound.extend(Some(name).filter(|n| is_op(n)));
         }
         for f in self.frames.iter() {
             steps += 1 + f.names.sum(|n, _| cost(n)) + f.lines.imports.sum(cost);

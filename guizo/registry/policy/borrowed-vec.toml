@@ -1,0 +1,14 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/library/alloc/specs/Allows.antt",
+  "rattle/library/alloc/src/boxed/slice.rt",
+  "rattle/library/arena/tests/local/src/main.rt",
+  "rattle/library/core/src/convert/references.rt",
+  "rattle/library/third_party/rust/alloc/src/vec.rt",
+  "rattle/tests/programs/allowing/reading/src/main.rt",
+]
+kind = "modified"
+reason = "By oxura and AlxcBTW, of the Rattle Foundation, commits 42103c354574dafec5a92a30d1fb042101c5ef52 and 38bd80393302c7f580a4d30dc050f4019eaa27f9: a borrowed Vec of any allocator lends its elements, and AsMutSlice has a contract."

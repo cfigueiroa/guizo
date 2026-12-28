@@ -572,6 +572,12 @@ class Sources(unittest.TestCase):
         with self.assertRaisesRegex(build.Unfit, "names a file twice"):
             build.faults()
 
+    def test_a_fault_that_nothing_shows(self) -> None:
+        for key in ("run", "script"):
+            self.listed["faults.toml"]["fault"][0].pop(key, None)
+        with self.assertRaisesRegex(build.Unfit, "neither the run nor the script"):
+            build.faults()
+
     def test_a_run_without_a_record(self) -> None:
         self.listed["faults.toml"]["fault"][0]["run"] = 12345
         with self.assertRaisesRegex(build.Unfit, "no record of the run 12345"):

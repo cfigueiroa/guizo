@@ -1,0 +1,14 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "`core::ptr` has `read_volatile` and `write_volatile`. They have no contract, so a program that reaches one gets no verdict. By noler-projects, of the Rattle Foundation."
+files = [
+  "rattle/library/core/BUILD.bazel",
+  "rattle/library/core/README.md",
+  "rattle/library/core/src/ptr.rt",
+  "rattle/library/core/src/ptr/unproved.rt",
+  "rattle/tests/dialect/volatile/BUILD.bazel",
+  "rattle/tests/dialect/volatile/expected.txt",
+  "rattle/tests/dialect/volatile/src/main.rs",
+]

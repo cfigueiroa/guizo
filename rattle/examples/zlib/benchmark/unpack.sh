@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: see guizo/registry/policy/zlib-unpack.toml.
 
 # Checks each download, installs the tools in tools, and unpacks the rest in sources.
 set -euo pipefail
@@ -29,7 +30,17 @@ sources | grep -v '\.conda$' | while read -r hash name url; do
     *) cp "$file" "$folder" ;;
   esac
   [[ $hash == files:* ]] || continue
-  files=$(cd "$folder"/*/ 2> /dev/null || cd "$folder"; find ! -type d -exec sha256sum {} + | LC_ALL=C sort | sha256sum)
+  # The hash is of the one folder inside, if nothing else was unpacked, and else of everything, so
+  # that nothing here is unchecked. A link may only name a file that is hashed too.
+  inside=$(find "$folder" -mindepth 1 -maxdepth 1)
+  [ -d "$inside" ] && [ ! -L "$inside" ] || inside=$folder
+  root=$(realpath "$inside")
+  [ -z "$(find "$inside" ! -type f ! -type d ! -type l -print -quit)" ] || { echo "$file has a special file" >&2; exit 1; }
+  while IFS= read -r -d '' link; do
+    target=$(realpath -e "$link") && [[ -f $target && $target == "$root"/* ]] ||
+      { echo "$file has a link out of its files" >&2; exit 1; }
+  done < <(find "$inside" -type l -print0)
+  files=$(cd "$inside"; find ! -type d -exec sha256sum {} + | LC_ALL=C sort | sha256sum)
   [ "files:$files" = "$hash  -" ] || { echo "$file has the wrong files" >&2; exit 1; }
 done
 

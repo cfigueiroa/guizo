@@ -1,11 +1,11 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: corrections borrowed-constants, pointer-casts and own-nth of
+// Modified by the Guizo project: corrections borrowed-constants, pointer-casts, own-nth and tried-never of
 // guizo/registry/corrections.toml.
 
 //! What waits until the whole body has been seen.
 
-ghost { from Rattle.typeck.specs.Ids use Grows, HasError, HasExpr, HasTy };
+ghost { from Rattle.typeck.specs.Ids use Grows, HasError, HasExpr, HasGoal, HasTy };
 ghost { from RattleLemmas.Options use IfSome };
 
 use super::Checker;
@@ -14,8 +14,8 @@ use crate::{
     BinaryOp, Callee, Computing, Error, Expr, ExprKind, Feature, PatternKind, Promoting, UnaryOp,
 };
 use base::{ItemId, Span};
-use traits::Pretense;
-use types::{Head, IntTy, Scalar, Ty};
+use traits::{Implements, Pretense};
+use types::{Goal, Head, IntTy, Scalar, Ty, UnknownKind};
 use walk::Seen;
 
 impl Checker<'_> {
@@ -43,6 +43,9 @@ impl Checker<'_> {
         self.check_contested();
 
         let undecided = self.undecided();
+        if self.cx.settings().never_fallback {
+            self.default_to_never();
+        }
         self.cx.default_unknowns();
         self.settle_casts(true);
         self.solve();
@@ -91,6 +94,68 @@ impl Checker<'_> {
         if self.cx.any_is_private() {
             self.check_privacy();
         }
+    }
+
+    /// As in edition 2024, a value of `?` that nothing decides is `!`, but only if bounds wait on it
+    /// and `!` meets each of them. Elsewhere it stays `()`, so no program is newly refused.
+    fn default_to_never(&mut self)
+        ensures { Grows self.old.cx self.new.cx }
+    {
+        for index in 0..self.cx.tried().len() {
+            let Some(&ty) = self.cx.tried().get(index) else {
+                break;
+            };
+            if self.cx.unknown_kind(ty) == Some(UnknownKind::Any) && self.is_fit_for_never(ty) {
+                let never = self.cx.never();
+                self.cx.unify(ty, never);
+            }
+        }
+    }
+
+    /// Whether some pending goal mentions this unknown, and each that does asks a trait without
+    /// arguments of it, which `!` implements.
+    fn is_fit_for_never(&mut self, ty: Ty) -> bool
+        requires { HasTy self.old.cx ty }
+        ensures { Grows self.old.cx self.new.cx }
+    {
+        let Head::Unknown(unknown) = self.cx.head(ty) else {
+            return false;
+        };
+        let mut is_bounded = false;
+        for index in 0..self.cx.pending().len() {
+            let Some(&(_, goal)) = self.cx.pending().get(index) else {
+                break;
+            };
+            if !self.mentions(goal, unknown) {
+                continue;
+            }
+            let Goal::Holds { bound, .. } = goal else {
+                return false;
+            };
+            let (Head::Bound { trait_id, .. }, &[subject]) = self.cx.node(bound) else {
+                return false;
+            };
+            if self.cx.head(subject) != Head::Unknown(unknown) || !self.cx.is_trait(trait_id) {
+                return false;
+            }
+            let never = self.cx.never();
+            if self.cx.probe(trait_id, never) != Implements::Maybe {
+                return false;
+            }
+            is_bounded = true;
+        }
+        is_bounded
+    }
+
+    fn mentions(&self, goal: Goal, unknown: u32) -> bool
+        requires { HasGoal self.now.cx goal }
+    {
+        for &(it, _) in self.unknowns_of(goal).as_slice() {
+            if it == unknown {
+                return true;
+            }
+        }
+        false
     }
 
     fn settle_constants(&mut self, promoting: &Promoting)

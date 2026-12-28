@@ -1,6 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: corrections transmuted-signatures and constant-values of
+// Modified by the Guizo project: corrections transmuted-signatures, constant-values and guard-lets of
 // guizo/registry/corrections.toml.
 
 //! The wording of the errors in a crate's source.
@@ -346,8 +346,6 @@ fn elaborate_error(error: elaborate::Error) -> &'static str {
         Error::Reached(limit) => limit.message(),
         Error::GuardMayWriteSubject =>
             "a guard could write this through a raw pointer between two tests, so match a copy",
-        Error::LetGuardOnAlternatives =>
-            "a second `let` in the guard of this pattern with `|` isn't supported yet",
         Error::UnorderedAlternatives =>
             "a guard isn't supported where two separate `|`s may each match twice",
         Error::MissingFromCore => "this needs a function that `core` lacks",

@@ -1,0 +1,11 @@
+error: a value is dropped while it is borrowed
+  --> inferred_pointers.rs:14:5
+   |
+14 |     }
+   |     ^
+note: the borrow is at inferred_pointers.rs:13:22
+   |
+13 |         kept = held(&text[..]);
+   |                      ^^^^
+
+found 1 error

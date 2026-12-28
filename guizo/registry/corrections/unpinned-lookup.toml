@@ -1,0 +1,19 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[correction]]
+id = "unpinned-lookup"
+fault = "In the base's own list of known faults: rattle/docs/THREAT_MODEL_DETAILS.md, line 312 there."
+title = "Another poll ran"
+anchor = "unpinned-lookup"
+part = "The compiler, where it looks up a method"
+base = "On a `Box<F>`, `boxed.poll(..)` ran `Future::poll` in place of the method `poll` of `F`, and said nothing. So the program did another thing than with Rust."
+here = "A file of Rust runs the method of `F`, as Rust does."
+credit = "The correction and its test are by AlxcBTW, of the Rattle Foundation."
+author = "AlxcBTW"
+from = ["https://github.com/rattle-foundation/rattle/commit/b9ad7e9d2eb4e9f3a35b805bb61cbf60cdc5d288"]
+patch_ids = ["bc3e9ede31f5e508c7a2aee926e54eadaa2d037a"]
+commit = "1ef0c6ccd9d35ae7818f3428b0ecf24d65bf476e"
+asks = "bazel"
+tests = "//tests/dialect/unpinned_lookup:unpinned_lookup_test"
+fails = ["//tests/dialect/unpinned_lookup:unpinned_lookup_test differ"]

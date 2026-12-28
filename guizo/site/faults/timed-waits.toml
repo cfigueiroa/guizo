@@ -1,0 +1,18 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "A plain `Condvar` has `wait_timeout` and `wait_timeout_while`. By Farouk Umar, of the Rattle Foundation."
+files = [
+  "rattle/library/std/proofs/Concurrency/Sync/Condvar.antt",
+  "rattle/library/std/proofs/Invariants.antt",
+  "rattle/library/std/proofs/Invariants/Sync.antt",
+  "rattle/library/std/proofs/Lib.antt",
+  "rattle/library/std/src/sync.rt",
+  "rattle/library/std/src/sync/mutex/condvar/timed.rt",
+  "rattle/library/third_party/rust/std/src/sync/mutex.rt",
+  "rattle/library/third_party/rust/std/src/sync/mutex/condvar.rt",
+  "rattle/tests/library/threads/timed_waits/BUILD.bazel",
+  "rattle/tests/library/threads/timed_waits/proofs/Lib.antt",
+  "rattle/tests/library/threads/timed_waits/src/main.rt",
+]

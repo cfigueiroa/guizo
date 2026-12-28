@@ -4,7 +4,7 @@
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/plain_names.rs"
 kind = "modified"
-reason = "Correction later-name of guizo/registry/corrections.toml: a part of an operator is refused where a line further down declares its name."
+reason = "Correction later-name of guizo/registry/corrections.toml: a part of an operator is refused where a line further down declares its name. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
 
 [[divergence]]
 path = "antt/crates/antt-elab/src/tests/matter_scope.rs"

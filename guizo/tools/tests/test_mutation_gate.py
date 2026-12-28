@@ -173,6 +173,15 @@ class Tables(Repository):
         mutation_gate.copy_needed(self.root, self.folder / "copy", [SHELL])
         self.assertEqual(sorted(tree(self.folder / "copy")), sorted(name for name in FILES if name != "README.md"))
 
+    def test_the_script_of_a_fault_is_copied_from_anywhere(self) -> None:
+        for name, text in {"guizo/site/faults/one.toml": 'script = "model/tests/one.sh"\n',
+                           "guizo/site/faults/two.toml": 'script = "model/tests/gone.sh"\n',
+                           "model/tests/one.sh": "exit 0\n", "model/other.sh": "exit 0\n"}.items():
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(text, encoding="utf-8")
+        mutation_gate.copy_needed(self.root, self.folder / "copy", [SHELL])
+        self.assertEqual([name for name in tree(self.folder / "copy") if name.startswith("model/")], ["model/tests/one.sh"])
+
     def test_the_command_only_reads_with_check(self) -> None:
         good = self.table(HEADER, line(SHELL))
         self.assertEqual(self.command("--check", str(good)), (0, "mutation tables: ok\n"))

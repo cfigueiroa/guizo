@@ -1,4 +1,4 @@
-<!-- Modified by the Guizo project: 26 corrections of guizo/registry/corrections.toml, which
+<!-- Modified by the Guizo project: 28 corrections of guizo/registry/corrections.toml, which
 guizo/registry/policy.toml names. Tests by AlxcBTW were added, of two refusals that the list of known faults had left
 out (see guizo/registry/policy.toml). -->
 
@@ -297,7 +297,7 @@ Such a program can get a verdict, which is about the code that runs.
 - A function's name takes a pointer's space behind a `dyn`, and if the function is `async` or `unsafe`. So do two mentions of one constructor, or of one generic function, that share an array or a branch's type, as in `[Some, Some]`. A `#[track_caller]` function that is called through a variable, a field or a macro's argument can be given the line that named it.
 - Two pointers to one function can be unequal, as for a constructor, a `#[track_caller]` function, or a generic one whose bounds are met in different ways. In a `.rt` file in the dialect, a constant that holds one under a derived `PartialEq` is accepted as a pattern, and so may not match.
 - A `repr(transparent)` struct, or an `Option` of a reference, isn't passed as its field or a pointer is. A `transmute` between function pointers whose arguments or result differ in such a type is refused, but a pointer that is made another way, as through a `usize` or a union, and then called, passes garbage.
-- If nothing decides the type of `f()?`, it is `()` and not `!`.
+- If nothing decides the type of `f()?`, it is `()` and not `!`, unless a bound waits on it and `!` meets every one that does. `type_name` and `size_of` can tell. That is rustc up to 1.99; from 1.100 on, rustc takes `!` in every edition.
 - `nth` on a `dyn` skips the hidden type's own where the compiler can't see the type: in a generic function that is given the type as a bound, as in `fn boxed<I: Iterator<Item = u32> + 'static>(it: I) -> Box<dyn Iterator<Item = u32>>`. The compiler refuses the step only where the impl is known.
 - After `use std::default::Default as Debug;`, `#[derive(Debug)]` is an error, as it is after any import of a trait that can be derived under the name of a derive that a macro writes. But it derives `Debug` itself, and not `Default` as in Rust, if a type, a trait, a module or a type parameter named `Debug` hides that import: one in the function around it, or one that the module it came from has beside a glob.
 - If a dependency implements another crate's trait for another crate's type, as in `impl From<Marker> for i32`, you get that impl only if you can reach one of the dependency's own types in it. So inference can settle on another impl.
@@ -308,7 +308,6 @@ Such a program can get a verdict, which is about the code that runs.
 - A parameter's default, such as `O = <T as Widen>::Wide`, takes a blanket impl's type even if `T` is given a named impl.
 - A type that holds an impl of `native::PartialEq` has another id than the same type written with the dialect's `PartialEq`.
 - In a generic function, a call through a borrowed table of functions, as in `&[block_on]`, can trap if one is used at a closure's or an async block's type. No case that we tried gets a theorem.
-- On a `Box<F>` or a `&mut F`, `Future::poll` runs in place of `F`'s own `poll`.
 - A constant may read a writable static through a raw pointer, and one that isn't a scalar can then see later writes.
 - If `A: Send`, a method of `impl dyn A + Send` can run on a `&dyn A`, since they are one type.
 - Comparing two lists can give a literal in one the other's type, and not its default, as when both are `Cow`s or the right one's element type isn't known yet.

@@ -1,0 +1,19 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[fault]]
+id = "zlib-unpack"
+name = "Files of a download that no hash covered"
+where = "The zlib benchmark"
+source = "The commit that corrected it in the Rattle Foundation"
+address = "https://github.com/rattle-foundation/rattle/commit/9cc9575b97db8fa49b761318c716a7f28abda610"
+date = "2026-12-28"
+base = "The benchmark pinned a hash of the files of a download, and covered the one folder inside. A file beside that folder went unchecked into the build."
+guizo = "Everything that a download unpacks is in the hash, and a link may only name a file among them."
+credit = "The correction and its test are by AlxcBTW, of the Rattle Foundation."
+test = "The workflow `zlib-unpack` packs archives with a file, a folder, a link or a pipe too many, and each has to be refused."
+script = "rattle/examples/zlib/benchmark/unpack.test.sh"
+files = [
+  "rattle/examples/zlib/benchmark/unpack.sh",
+  "rattle/examples/zlib/benchmark/unpack.test.sh",
+]

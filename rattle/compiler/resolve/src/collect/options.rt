@@ -1,6 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: corrections lossy-casts, constant-values and older-editions of guizo/registry/corrections.toml.
+// Modified by the Guizo project: corrections lossy-casts, constant-values, older-editions, unpinned-lookup and
+// tried-never of guizo/registry/corrections.toml.
 
 //! What a crate or a module says of itself, and the settings that follow from that.
 //!
@@ -89,6 +90,7 @@ impl Dialect {
                 settings.resetting_patterns = true;
                 settings.comparing_patterns = true;
                 settings.unconfined_by_default = true;
+                settings.unpinned_pointers = true;
             }
         }
         settings
@@ -240,6 +242,10 @@ impl Definitions {
             Some(it) => (it.is_before(2021), it.is_before(2024)),
             None => (false, false),
         };
+        let is_never = matches!(
+            sources.first().and_then(|it| it.configuration()),
+            Some(it) if !it.is_before(2024)
+        );
         for (&module, &extension) in files.iter() {
             let is_rs = extension == Extension::Rs;
             if is_before_2024 {
@@ -255,6 +261,7 @@ impl Definitions {
             if is_rs {
                 self.pick_dialect(module, Dialect::Rust);
                 if let Some(settings) = self.settings.by_module.get_mut(&module) {
+                    settings.never_fallback = is_never;
                     settings.late_temporaries = is_before_2024;
                     settings.whole_captures = is_before_2021;
                     settings.arrays_lend_items = is_before_2021;

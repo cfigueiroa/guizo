@@ -1,10 +1,11 @@
 // Modified by Anthropic, 2026-12-14
+// Modified by the Guizo project: see guizo/registry/policy/timed-waits.toml.
 
 mod at_once;
 mod condvar;
 mod object;
 
-pub use condvar::{Condvar, Listener};
+pub use condvar::{Condvar, Listener, WaitTimeoutResult};
 pub use object::{MutexGuardDyn, RefMutex};
 use core::cell::UnsafeCell;
 use core::marker::{Owns, PhantomData};

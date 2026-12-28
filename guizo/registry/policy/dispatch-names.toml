@@ -1,0 +1,16 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/bootstrap/modules.sh",
+  "rattle/reference/check.sh",
+  "rattle/reference/stage0/stage0.sh",
+]
+kind = "modified"
+reason = "By coderabbitai[bot], of the Rattle Foundation, commit 938de06ed58db0695a7ff982f824dc5678e78869: a work item of the bootstrap is an argument, and stage 0 checks crate names."
+
+[[divergence]]
+path = "rattle/reference/stage0/check-dispatch-test.sh"
+kind = "added"
+reason = "By coderabbitai[bot], of the Rattle Foundation, commit 938de06ed58db0695a7ff982f824dc5678e78869: a work item of the bootstrap is an argument, and stage 0 checks crate names."

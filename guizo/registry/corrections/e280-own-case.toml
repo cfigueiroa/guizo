@@ -1,0 +1,26 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[correction]]
+id = "e280-own-case"
+fault = "A part of fault E280 of upstream's record (antt/docs/soundness-record.md:715)."
+unsound = true
+title = "An operator that could not be used was forgotten"
+anchor = "barred-operator"
+part = "The checker"
+base = "An operator can be hidden by a block, covered by a name that the file declares further down, or refused by a program that uses the checker. The checker then forgot it. The text that used it could be read in another way without a word, by another operator or as a plain name. Under an allowed axiom that could prove a false statement."
+here = "The checker keeps such an operator and refuses a text that it would read. A notation made from the signs of the operator it hides is still read. The same change also covers two nearby cases, a pattern that has the name of a covered constructor, and a bracket of a plug-in beside an operator. This is one case of E280. The whole fault is a class of cases, and it stays open."
+credit = "The correction and its tests are by manelsen, of Open Rattle."
+author = "manelsen"
+from = ["https://github.com/openrattleorg/rattle/commit/f962c367b192317649ac7dc3a213534c8d44cc52", "https://github.com/openrattleorg/rattle/commit/8e68a10ea8a144fd61720147c6d12c7bff337951", "https://github.com/openrattleorg/rattle/commit/233368354949bffaaacd6e26a2d17cf85112d0e0", "https://github.com/openrattleorg/rattle/commit/61e2e2b7c0da9304f54e692671d0b0cdd61fbbe4", "https://github.com/openrattleorg/rattle/commit/750c63efb4743ccd0838c2e28cc17f664d71c7b6"]
+patch_ids = ["a987fbfe5016134676b9a363e4d48c783210e90a", "48c65354af8a0ecb0cb8e4c94fab37ad6db8f346", "7961ff67c6dce5f4bdfbd05abf3c30261205c244", "a0df0a8f4b01a8ecaaf2c1d2b88e3e2f76bb31c6", "c7c09c428dcee5d9062de18ae2c5b05f4c54cfb4"]
+changed = "The five commits are one commit here. The record of soundness and the notes of the other project stay outside."
+commit = "8c6b6d9beca468b2a229820c2a973e1adf75caa7"
+tests = "-p antt-elab --test e280_hidden_plain --test e280_hidden_longer --test e280_hidden_face --test e281_offered_by_a_glob --test syntax_beside_an_operator -- the_hidden_operators_sign_is_not_read_as_a_plain_name the_hidden_long_operators_text_is_not_read_by_two_shorter_ones the_hidden_enclosing_connective_in_a_face_is_not_the_built_in a_constructor_that_is_offered_and_covered_further_down_is_no_variable both_are_refused_in_either_order"
+fails = [
+  "the_hidden_operators_sign_is_not_read_as_a_plain_name",
+  "the_hidden_long_operators_text_is_not_read_by_two_shorter_ones",
+  "the_hidden_enclosing_connective_in_a_face_is_not_the_built_in",
+  "a_constructor_that_is_offered_and_covered_further_down_is_no_variable",
+  "both_are_refused_in_either_order",
+]

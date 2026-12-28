@@ -1,0 +1,21 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/compiler/typeck/proofs/Answers/Checker/Calls/FunctionValues.antt",
+  "rattle/compiler/types/src/inference/instances.rt",
+]
+kind = "modified"
+reason = "Correction inferred-pointers of guizo/registry/corrections.toml: `f as fn(_) -> _` takes one choice of the lifetimes of `f`."
+
+[[divergence]]
+paths = [
+  "rattle/tests/dialect/inferred_pointers/BUILD.bazel",
+  "rattle/tests/dialect/inferred_pointers/expected.txt",
+  "rattle/tests/dialect/inferred_pointers/src/main.rs",
+  "rattle/tests/errors/dialect/inferred_pointers.rs",
+  "rattle/tests/errors/dialect/inferred_pointers.stderr",
+]
+kind = "added"
+reason = "Correction inferred-pointers of guizo/registry/corrections.toml: its tests."

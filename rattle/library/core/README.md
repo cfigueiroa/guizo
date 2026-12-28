@@ -1,3 +1,4 @@
+<!-- Modified by the Guizo project: see guizo/registry/policy/volatile-accesses.toml. -->
 # core
 
 The library that every crate gets: what the language needs, and whatever needs no heap. `Box` and `Vec` are in [`alloc`](../alloc/README.md). `Arc`, IO and threads are in [`std`](../std/README.md), which is above [`os`](../os/README.md) and [`heap`](../heap/README.md).
@@ -92,7 +93,9 @@ The closure of a sort or a `select_nth_unstable` may have a `requires`, which ha
 
 Encoding, checking and decoding UTF-8 have contracts, which place an error and say what `utf8_chunks` yields, and so does parsing an integer or a float, though not which error it gives. So do slicing, ASCII's classes and cases, trimming, `lines`, and searching and splitting, unless the pattern is a closure. So do UTF-16 and escapes, though `escape_debug`'s doesn't say which characters past ASCII are printable. Nothing says what Unicode's cases do. A float's fewest digits have a contract, and `proofs/Numbers/Floats/ReadsBack.antt` proves that their text is read as that float. Its digits up to a given place have one too.
 
-Of a slice's methods, `fill_with`, `is_sorted_by`, `is_sorted_by_key`, `as_ptr_range` and `Option::as_mut_slice` have no contracts. `element_offset` says only that an index is in range, and may always panic as far as a proof knows, since a plain clause can't name a type's size. For the same reason, a caller of `as_flattened` has to bound the length. A slice's last value is unknown once a part of it is lent as an array, except by `slice::chunk_at_mut`.
+Of a slice's methods, `fill_with`, `is_sorted_by`, `is_sorted_by_key`, `as_ptr_range` and `Option::as_mut_slice` have no contracts. `element_offset` says only that an index is in range, and may always panic as far as a proof knows, since a plain clause can't name a type's size. For the same reason, a caller of `as_flattened` has to bound the length.
+
+When a slice lends an array through `as_mut_array`, `first_chunk_mut`, `last_chunk_mut`, either `split_*_chunk_mut` method or `slice::chunk_at_mut`, show that the array ends with length `N` to prove what the slice gets back. The same holds for `try_from` and `try_into` from `&mut [T]` to `&mut [T; N]`. A split gives back both parts in order. A failed request leaves the slice unchanged.
 
 `array::from_mut`, `array::repeat`, `future::pending` and `poll_fn` have no contracts, so `repeat` may panic as far as a proof knows.
 
@@ -106,7 +109,7 @@ Ranges of integers, the iterators of slices, `Vec`, `Option`, `Result`, `bytes`,
 
 The methods that run an iterator say what they return (`sum` and `product` for integers and for options and results of them, `sum` for `Duration`s, `partition` and `unzip` by `Extend::extend_one`, which `Vec`, `VecDeque`, `LinkedList`, `BinaryHeap`, `PathBuf`, `String`, maps, sets and pairs of them describe), but for the trait's `extend`, which says only what holds for any items, and `runs_keep` in `specs/Lemmas/Traits/Iterator.antt` proves a claim about a fold or a search from an invariant, as for a loop. `specs/Lemmas/Traits/Listing.antt` gives the result as a function of the list, as `library/core/tests/sequences/folds` shows. They don't say what their closure ends as, or where one that takes `by_ref()` leaves the iterator. Only a `Vec`, a `VecDeque`, a `LinkedList`, a `String`, a `PathBuf`, a hash map or set, and an `Option`, a `Result` or a pair of them say what they collect. `sum` and `product` say when they end or panic only for integers. Nothing says what `size_hint` gives, or a direct call of `from_iter`, `Sum::sum` or `Product::product`.
 
-`mem/unproved.rt` has no contracts or proofs, so a program that reaches it gets no verdict. It has `MaybeUninit`'s `zeroed` and `assume_init_read`, and `ManuallyDrop`'s `take` and `drop`. The same goes for the `unproved` modules of `object` and `any::outline`, for a slice's `align_to`, and for a function that uses `offset_of!`, unless it is proved by hand.
+`mem/unproved.rt` has no contracts or proofs, so a program that reaches it gets no verdict. It has `MaybeUninit`'s `zeroed` and `assume_init_read`, and `ManuallyDrop`'s `take` and `drop`. The same goes for the `unproved` modules of `ptr`, `object` and `any::outline`, for a slice's `align_to`, and for a function that uses `offset_of!`, unless it is proved by hand.
 
 A pointer's `align_offset` doesn't say what it gives, and nor does a `Cell`'s `as_ptr`.
 
@@ -150,7 +153,7 @@ A crate's `default_tactic` is `auto` or one of the sets that add to it.
 - `call_once` takes its closure by value. A `dyn` lists the private `object::shim::FnOnce` instead, whose only impl moves the closure out of its box.
 - `TryFrom` doesn't follow from `From`, though each integer has it for every other, and each scalar for itself.
 - Slices and trait objects are structs of two words, since there are no unsized types. So a type that acts as a slice or as text has `DerefSlice` or `DerefStr`, and an `Index` can't give either. One that acts as a `dyn` or a path has `DerefUnsized`, whose `lends` may say what it gives, and `DerefUnsizedMut` lends a `&mut dyn`. A pointer coerces to its form for a `dyn` by `FromSized`, and for a slice by `FromArray`.
-- `AsRef<str>`, `AsRef<[T]>` and `AsMut<[T]>` are traits of their own: `AsStr`, `AsSlice` and `AsMutSlice`. Only the first two have contracts.
+- `AsRef<str>`, `AsRef<[T]>` and `AsMut<[T]>` are traits of their own: `AsStr`, `AsSlice` and `AsMutSlice`. An `AsMutSlice` impl's `as_mut_gives` says what the slice holds, and `writes_back` says what the owner gets back when the borrow ends.
 - `as_deref` looks through the library's pointers and guards, by `option::ToTarget`. Any other `Deref` needs an impl of that, or `.as_ref().map(|it| &**it)`.
 - A written `Into` can't overlap the one that a `From` gives.
 - An impl of a comparison or of `Hash` owes the function that it computes, and that function's laws. This crate's functions are in `specs/Impls/` or beside their code, and `proofs/Impls/` has all their laws, from the lemmas in `specs/Lemmas/`. A derive does both, where [statements' README](../../compiler/proving/statements/README.md) says that it can.
@@ -166,7 +169,7 @@ A crate's `default_tactic` is `auto` or one of the sets that add to it.
 - An invariant on an atomic passes through `load`, `store`, `swap`, `fetch_add` and `compare_exchange`, in a proof by hand. The other methods have no rows. `library/core/tests/threads/claim` is an example, and in `library/core/tests/marked` it names a type parameter. A protocol that needs the order of the writes, or what a thread has seen, takes `history_row`, as `library/core/tests/threads/ring` does by the step `accessing`. That row says nothing more for `SeqCst`.
 - The 64-bit atomics need a 64-bit target. `fetch_and`, `fetch_max` and their kin retry, so they are partial, and one whose result is unused takes nearly twice as long as a single instruction would. A call that names an ordering that it can't have, as in `store(x, AcqRel)`, is refused. One that comes from a variable or a constant isn't, and doesn't panic: that store only releases.
 - `Allocator` takes a size and a power-of-two alignment, and not a `Layout`.
-- `transmute` compares the two sizes as it runs. No access is volatile.
+- `transmute` compares the two sizes as it runs. `read_volatile` and `write_volatile` are relaxed atomic accesses, of up to 8 bytes at a time, and have no contracts.
 - A constant is computed at other addresses than the program has. So a raw pointer's `is_null`, `wrapping_add`, `wrapping_sub` and `wrapping_offset`, and `NonNull::new`, aren't `const`. Unsafe code can still tell the two apart, by making a pointer from other pointers' bytes.
 - A constant's code can use `transmute`, `zeroed` and a `MaybeUninit`, but its value can't hold a `MaybeUninit` that has been written. Few of `ptr`'s functions are `const`.
 - Of `hint`'s functions only `spin_loop` and `black_box` do anything.

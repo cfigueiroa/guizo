@@ -141,7 +141,7 @@ reason = "Correction of a defect of the base, taken by record 0006: fault E302 o
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/ops.rs"
 kind = "modified"
-reason = "Correction of a defect of the base, taken by record 0006: fault E302 of upstream's record (antt/docs/soundness-record.md), corrected by manelsen in Open Rattle (https://github.com/openrattleorg/rattle), commit c357dcf18ccc726ec07a6c9b30ca50d2d86f8eaa, patch id db4174f7072b5beea2bc30c14686e69175cda554 (git patch-id --stable). The keyword package and a block named «package» begin different operators. The base read them alike, so a statement that is false as written could pass. Correction E269 of guizo/registry/corrections.toml: behind a name that a module and a type share, an operator between its arguments is refused when the same name before them means a member of the type. Correction E278 of guizo/registry/corrections.toml: an operator between its arguments is refused where a host lends a path of its name."
+reason = "Correction of a defect of the base, taken by record 0006: fault E302 of upstream's record (antt/docs/soundness-record.md), corrected by manelsen in Open Rattle (https://github.com/openrattleorg/rattle), commit c357dcf18ccc726ec07a6c9b30ca50d2d86f8eaa, patch id db4174f7072b5beea2bc30c14686e69175cda554 (git patch-id --stable). The keyword package and a block named «package» begin different operators. The base read them alike, so a statement that is false as written could pass. Correction E269 of guizo/registry/corrections.toml: behind a name that a module and a type share, an operator between its arguments is refused when the same name before them means a member of the type. Correction E278 of guizo/registry/corrections.toml: an operator between its arguments is refused where a host lends a path of its name. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
 
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/paths.rs"
@@ -171,7 +171,7 @@ reason = "The fork's test of its own part of the correction of fault E302: the f
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/decls.rs"
 kind = "modified"
-reason = "Correction R89 of guizo/registry/corrections.toml: a fixity line in a `mutual` block is refused when it names an operator that a line of the block brought and that the block does not declare. The base dropped such a line without a word. Correction E307 of guizo/registry/corrections.toml: `open … use *` lends no name that a later line of the block takes. Correction E281 of guizo/registry/corrections.toml: no field is lent under one."
+reason = "Correction R89 of guizo/registry/corrections.toml: a fixity line in a `mutual` block is refused when it names an operator that a line of the block brought and that the block does not declare. The base dropped such a line without a word. Correction E307 of guizo/registry/corrections.toml: `open … use *` lends no name that a later line of the block takes. Correction E281 of guizo/registry/corrections.toml: no field is lent under one. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
 
 [[divergence]]
 path = "antt/crates/antt-elab/tests/mutual_block_fixities.rs"
@@ -181,7 +181,7 @@ reason = "Correction R89 of guizo/registry/corrections.toml: its tests, as their
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/glob.rs"
 kind = "modified"
-reason = "Correction E172 of guizo/registry/corrections.toml: two lines that bring every name of a module, and bring one operator with two fixities, are refused. Correction R111 of guizo/registry/corrections.toml: a `use` line below the header is refused when a line that brings every name covered its first name, and a library has that name. Correction E281 of guizo/registry/corrections.toml: which names those are."
+reason = "Correction E172 of guizo/registry/corrections.toml: two lines that bring every name of a module, and bring one operator with two fixities, are refused. Correction R111 of guizo/registry/corrections.toml: a `use` line below the header is refused when a line that brings every name covered its first name, and a library has that name. Correction E281 of guizo/registry/corrections.toml: which names those are. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
 
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/imports.rs"
@@ -191,7 +191,7 @@ reason = "Correction E172 of guizo/registry/corrections.toml: whether two lines 
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/layers.rs"
 kind = "modified"
-reason = "Correction E172 of guizo/registry/corrections.toml: `Imports::clash` also finds an operator that is there already with another fixity. Correction later-name of guizo/registry/corrections.toml: whether a block declares a name further down."
+reason = "Correction E172 of guizo/registry/corrections.toml: `Imports::clash` also finds an operator that is there already with another fixity. Correction later-name of guizo/registry/corrections.toml: whether a block declares a name further down. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
 
 [[divergence]]
 path = "antt/crates/antt-elab/tests/conflicting_import_fixities.rs"
@@ -529,10 +529,14 @@ reason = "Correction derive-order of guizo/registry/corrections.toml: its tests.
 paths = [
   "rattle/compiler/syntax/expand/src/built_in/format.rt",
   "rattle/library/third_party/rust/core/src/macros.rt",
-  "rattle/library/third_party/rust/std/src/macros.rt",
 ]
 kind = "modified"
 reason = "Correction macro-names of guizo/registry/corrections.toml: the macros of the library bind the names that Rust's own bind, and borrow what only a format string names."
+
+[[divergence]]
+path = "rattle/library/third_party/rust/std/src/macros.rt"
+kind = "modified"
+reason = "Correction macro-names of guizo/registry/corrections.toml: the macros of the library bind the names that Rust's own bind, and borrow what only a format string names. By AlxcBTW, of the Rattle Foundation, commit 9432ac9cdecda6036e9ea79b493c6e07794d539f: dbg! prints its place."
 
 [[divergence]]
 paths = [
@@ -566,7 +570,7 @@ reason = "Correction borrowed-constants of guizo/registry/corrections.toml: a bo
 [[divergence]]
 path = "rattle/compiler/typeck/src/context/terms.rt"
 kind = "modified"
-reason = "Correction borrowed-constants of guizo/registry/corrections.toml: a borrowed constant has a static in a function that has a raw pointer. Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+reason = "Correction borrowed-constants of guizo/registry/corrections.toml: a borrowed constant has a static in a function that has a raw pointer. Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. Correction inferred-pointers of guizo/registry/corrections.toml: `f as fn(_) -> _` takes one choice of the lifetimes of `f`."
 
 [[divergence]]
 paths = [
@@ -813,12 +817,14 @@ kind = "modified"
 reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. Correction lent-closure-arguments of guizo/registry/corrections.toml: the arguments of a closure are lent as those of a function are."
 
 [[divergence]]
-paths = [
-  "rattle/compiler/cli/src/messages/compile.rt",
-  "rattle/compiler/elaborate/src/error.rt",
-]
+path = "rattle/compiler/elaborate/src/error.rt"
 kind = "modified"
-reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value."
+reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction guard-lets of guizo/registry/corrections.toml: a guard after alternatives holds any number of `let`s."
+
+[[divergence]]
+path = "rattle/compiler/cli/src/messages/compile.rt"
+kind = "modified"
+reason = "Correction transmuted-signatures of guizo/registry/corrections.toml: a `transmute` is refused that changes how a call passes a struct. Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction guard-lets of guizo/registry/corrections.toml: a guard after alternatives holds any number of `let`s."
 
 [[divergence]]
 path = "rattle/compiler/elaborate/src/walk/transmutes.rt"
@@ -934,7 +940,7 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps 
 [[divergence]]
 path = "rattle/compiler/resolve/src/collect/options.rt"
 kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. Correction unpinned-lookup of guizo/registry/corrections.toml: method lookup in the dialect pins no value that dereferences to another. Correction tried-never of guizo/registry/corrections.toml: the value of `?` that only bounds name is `!` in edition 2024."
 
 [[divergence]]
 paths = [
@@ -1098,22 +1104,22 @@ reason = "Tests by AlxcBTW, of two programs that the compiler refuses, and that 
 [[divergence]]
 path = "rattle/docs/THREAT_MODEL_DETAILS.md"
 kind = "modified"
-reason = "Corrections contract-patterns, long-tuple-default, deref-move, builtin-tail, array-pattern-drops, generic-future-constants, derive-order, macro-names, borrowed-constants, renamed-derive, named-impl-lifetimes, names-in-constants, hidden-alternatives, pointer-casts, empty-texts, own-nth, reference-paths, constant-patterns, transmuted-signatures, test-names, closure-results and derived-projections of guizo/registry/corrections.toml: the faults are off the list, or the page says what is left of them. Tests by AlxcBTW, of two programs that the compiler refuses, and that the list of known faults had as faults. They were taken from https://github.com/openrattleorg/rattle/commit/0a76f90d0f78e3d441ce2582e5befb1b955104df and https://github.com/rattle-foundation/rattle/commit/1936d5fac450c7b0734eacdba587b99b8d65c5c0. One of the two lines is back, and narrower: the compiler refuses the impls of the test, `AsRef<[u8]>` and `AsRef<str>`, but not `AsRef<[u8]>` and `AsRef<&[u8]>`. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction untyped-theorems of guizo/registry/corrections.toml: what the page says of it. Correction axiom-lists of guizo/registry/corrections.toml: what the page says of it. Correction older-editions of guizo/registry/corrections.toml: what the page says of it."
+reason = "Corrections contract-patterns, long-tuple-default, deref-move, builtin-tail, array-pattern-drops, generic-future-constants, derive-order, macro-names, borrowed-constants, renamed-derive, named-impl-lifetimes, names-in-constants, hidden-alternatives, pointer-casts, empty-texts, own-nth, reference-paths, constant-patterns, transmuted-signatures, test-names, closure-results and derived-projections of guizo/registry/corrections.toml: the faults are off the list, or the page says what is left of them. Tests by AlxcBTW, of two programs that the compiler refuses, and that the list of known faults had as faults. They were taken from https://github.com/openrattleorg/rattle/commit/0a76f90d0f78e3d441ce2582e5befb1b955104df and https://github.com/rattle-foundation/rattle/commit/1936d5fac450c7b0734eacdba587b99b8d65c5c0. One of the two lines is back, and narrower: the compiler refuses the impls of the test, `AsRef<[u8]>` and `AsRef<str>`, but not `AsRef<[u8]>` and `AsRef<&[u8]>`. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction untyped-theorems of guizo/registry/corrections.toml: what the page says of it. Correction axiom-lists of guizo/registry/corrections.toml: what the page says of it. Correction older-editions of guizo/registry/corrections.toml: what the page says of it. Correction unpinned-lookup of guizo/registry/corrections.toml: method lookup in the dialect pins no value that dereferences to another. Correction tried-never of guizo/registry/corrections.toml: the value of `?` that only bounds name is `!` in edition 2024."
 
 [[divergence]]
 path = "rattle/tests/dialect/README.md"
 kind = "modified"
-reason = "Corrections long-tuple-default, array-pattern-drops, derive-order and reference-paths of guizo/registry/corrections.toml: what the page says of them. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction function-any of guizo/registry/corrections.toml: what holds of such an id. Correction older-editions of guizo/registry/corrections.toml: what the page says of it. Correction passed-over-impls of guizo/registry/corrections.toml: what the page says of it. Pull request 340 of this repository, by JAOUADERRADI: a program says how rustc looks up a method on a tuple of 13 fields, where Rattle answers otherwise. An order between two forms of a path, and `RefMut::filter_map`, both by zimkk, are off its list of what does not compile. Pull request 438 of this repository, by insalata-fresca: a manual test of the lookup of a method on two uses of a constructor, which the page of the dialects names as a difference from Rust."
+reason = "Corrections long-tuple-default, array-pattern-drops, derive-order and reference-paths of guizo/registry/corrections.toml: what the page says of them. Correction constant-values of guizo/registry/corrections.toml: what the page says of it. Correction function-any of guizo/registry/corrections.toml: what holds of such an id. Correction older-editions of guizo/registry/corrections.toml: what the page says of it. Correction passed-over-impls of guizo/registry/corrections.toml: what the page says of it. Pull request 340 of this repository, by JAOUADERRADI: a program says how rustc looks up a method on a tuple of 13 fields, where Rattle answers otherwise. An order between two forms of a path, and `RefMut::filter_map`, both by zimkk, are off its list of what does not compile. Correction unpinned-lookup of guizo/registry/corrections.toml: method lookup in the dialect pins no value that dereferences to another. Pull request 438 of this repository, by insalata-fresca: a manual test of the lookup of a method on two uses of a constructor, which the page of the dialects names as a difference from Rust."
 
 [[divergence]]
 path = "rattle/compiler/elaborate/proofs/Invariants.antt"
 kind = "modified"
-reason = "Corrections array-pattern-drops, hidden-alternatives and transmuted-signatures of guizo/registry/corrections.toml: the proofs that go with them. Correction constant-values of guizo/registry/corrections.toml: the proofs that go with it."
+reason = "Corrections array-pattern-drops, hidden-alternatives and transmuted-signatures of guizo/registry/corrections.toml: the proofs that go with them. Correction constant-values of guizo/registry/corrections.toml: the proofs that go with it. Correction guard-lets of guizo/registry/corrections.toml: a guard after alternatives holds any number of `let`s."
 
 [[divergence]]
 path = "rattle/compiler/typeck/proofs/Invariants.antt"
 kind = "modified"
-reason = "Corrections generic-future-constants, own-nth and closure-results of guizo/registry/corrections.toml: the proofs that go with them. Correction function-any of guizo/registry/corrections.toml: the proofs that go with it."
+reason = "Corrections generic-future-constants, own-nth and closure-results of guizo/registry/corrections.toml: the proofs that go with them. Correction function-any of guizo/registry/corrections.toml: the proofs that go with it. Correction inferred-pointers of guizo/registry/corrections.toml: `f as fn(_) -> _` takes one choice of the lifetimes of `f`. Correction tried-never of guizo/registry/corrections.toml: the value of `?` that only bounds name is `!` in edition 2024."
 
 [[divergence]]
 path = "rattle/compiler/resolve/src/steps/derived.rt"
@@ -1128,7 +1134,7 @@ reason = "Corrections derive-order, renamed-derive and test-names of guizo/regis
 [[divergence]]
 path = "rattle/compiler/typeck/src/checker/finish.rt"
 kind = "modified"
-reason = "Corrections borrowed-constants, pointer-casts and own-nth of guizo/registry/corrections.toml: a borrowed constant has a static in a function that has a raw pointer; a pointer that is cast to `*const _` has the target of its operand; and a type with its own `nth` is refused as a `dyn Iterator`."
+reason = "Corrections borrowed-constants, pointer-casts and own-nth of guizo/registry/corrections.toml: a borrowed constant has a static in a function that has a raw pointer; a pointer that is cast to `*const _` has the target of its operand; and a type with its own `nth` is refused as a `dyn Iterator`. Correction tried-never of guizo/registry/corrections.toml: the value of `?` that only bounds name is `!` in edition 2024."
 
 [[divergence]]
 path = "rattle/compiler/traits/proofs/Invariants.antt"
@@ -1138,7 +1144,7 @@ reason = "Corrections named-impl-lifetimes and own-nth of guizo/registry/correct
 [[divergence]]
 path = "rattle/docs/REFERENCE.md"
 kind = "modified"
-reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken."
+reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract."
 
 [[divergence]]
 path = "rattle/compiler/elaborate/src/walk/patterns/constants.rt"
@@ -1280,13 +1286,21 @@ reason = "Correction constant-values of guizo/registry/corrections.toml: a const
 paths = [
   "rattle/compiler/lower/tests/statement/specs/Crate.antt",
   "rattle/compiler/lower/tests/statement/specs/Library.antt",
-  "rattle/tests/errors/patterns.stderr",
   "rattle/tests/errors/traits/fn_ptr.rt",
   "rattle/tests/errors/traits/fn_ptr.stderr",
-  "rattle/third_party/rust/tests/errors/patterns.rt",
 ]
 kind = "modified"
 reason = "Correction constant-values of guizo/registry/corrections.toml: its tests, and tests that show its message."
+
+[[divergence]]
+path = "rattle/third_party/rust/tests/errors/patterns.rt"
+kind = "modified"
+reason = "Correction constant-values of guizo/registry/corrections.toml: its tests, and tests that show its message. Correction guard-lets of guizo/registry/corrections.toml: a guard after alternatives holds any number of `let`s."
+
+[[divergence]]
+path = "rattle/tests/errors/patterns.stderr"
+kind = "modified"
+reason = "Correction constant-values of guizo/registry/corrections.toml: its tests, and tests that show its message. Correction guard-lets of guizo/registry/corrections.toml: a guard after alternatives holds any number of `let`s."
 
 [[divergence]]
 paths = [
@@ -1443,10 +1457,14 @@ paths = [
   "rattle/compiler/cli/src/lib.rt",
   "rattle/compiler/driver/files/specs/Allows.antt",
   "rattle/compiler/driver/files/src/lib.rt",
-  "rattle/library/std/specs/Allows.antt",
 ]
 kind = "modified"
 reason = "Correction edited-sources of guizo/registry/corrections.toml: a step reads its files again before it answers."
+
+[[divergence]]
+path = "rattle/library/std/specs/Allows.antt"
+kind = "modified"
+reason = "Correction edited-sources of guizo/registry/corrections.toml: a step reads its files again before it answers. By Farouk Umar, of the Rattle Foundation, commit 6c73f26b4be6ae0d2104b9afa257e2c47307c3c1: Condvar::wait_timeout and wait_timeout_while."
 
 [[divergence]]
 path = "rattle/compiler/driver/files/src/disk.rt"
@@ -1504,7 +1522,6 @@ paths = [
   "rattle/compiler/traits/src/solver/spelling.rt",
   "rattle/compiler/traits/src/solver/spelling/template.rt",
   "rattle/compiler/typeck/src/checker.rt",
-  "rattle/compiler/typeck/src/checker/calls/function_values.rt",
   "rattle/compiler/typeck/src/checker/methods/boxing.rt",
   "rattle/compiler/types/src/inference.rt",
   "rattle/library/core/src/any.rt",
@@ -1513,9 +1530,14 @@ kind = "modified"
 reason = "Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`."
 
 [[divergence]]
+path = "rattle/compiler/typeck/src/checker/calls/function_values.rt"
+kind = "modified"
+reason = "Correction function-any of guizo/registry/corrections.toml: a function's name and a closure have an id as `Any`. Correction inferred-pointers of guizo/registry/corrections.toml: `f as fn(_) -> _` takes one choice of the lifetimes of `f`."
+
+[[divergence]]
 path = "rattle/compiler/typeck/proofs/Invariants/Checker/Calls/FunctionValues.antt"
 kind = "modified"
-reason = "Correction function-any of guizo/registry/corrections.toml: the proofs that go with it."
+reason = "Correction function-any of guizo/registry/corrections.toml: the proofs that go with it. Correction inferred-pointers of guizo/registry/corrections.toml: `f as fn(_) -> _` takes one choice of the lifetimes of `f`."
 
 [[divergence]]
 paths = [
@@ -1586,13 +1608,17 @@ paths = [
   "rattle/compiler/cli/rattle/src/sources.rt",
   "rattle/compiler/cli/src/messages.rt",
   "rattle/library/std/BUILD.bazel",
-  "rattle/library/std/README.md",
   "rattle/library/std/src/os.rt",
   "rattle/library/std/src/os/unix.rt",
   "rattle/library/third_party/rust/std/src/process.rt",
 ]
 kind = "modified"
 reason = "Correction process-command of guizo/registry/corrections.toml: a program can start another one, in a build without a theorem. Correction file-as-stdio of guizo/registry/corrections.toml: a `File`, or an end of another child's pipe, is a stream of a `Command`."
+
+[[divergence]]
+path = "rattle/library/std/README.md"
+kind = "modified"
+reason = "Correction process-command of guizo/registry/corrections.toml: a program can start another one, in a build without a theorem. Correction file-as-stdio of guizo/registry/corrections.toml: a `File`, or an end of another child's pipe, is a stream of a `Command`. By Farouk Umar, of the Rattle Foundation, commit 6c73f26b4be6ae0d2104b9afa257e2c47307c3c1: Condvar::wait_timeout and wait_timeout_while. By AlxcBTW, of the Rattle Foundation, commit 9432ac9cdecda6036e9ea79b493c6e07794d539f: dbg! prints its place. By oxura and AlxcBTW, of the Rattle Foundation, commits 42103c354574dafec5a92a30d1fb042101c5ef52 and 38bd80393302c7f580a4d30dc050f4019eaa27f9: a borrowed Vec of any allocator lends its elements, and AsMutSlice has a contract."
 
 [[divergence]]
 path = "rattle/compiler/backend/abi/ffi/README.md"
@@ -1659,11 +1685,15 @@ reason = "Correction R101 of guizo/registry/corrections.toml: its tests."
 
 [[divergence]]
 paths = [
-  "antt/crates/antt-elab/src/matter/scope.rs",
   "antt/crates/antt-elab/src/scope.rs",
 ]
 kind = "modified"
-reason = "Correction R111 of guizo/registry/corrections.toml: a `use` line below the header is refused when a line that brings every name covered its first name, and a library has that name. Correction E278 of guizo/registry/corrections.toml: in `matter/scope.rs`, the message. Correction E281 of guizo/registry/corrections.toml: in `scope.rs`, the names that a glob would bring and the file declares."
+reason = "Correction R111 of guizo/registry/corrections.toml: a `use` line below the header is refused when a line that brings every name covered its first name, and a library has that name. Correction E278 of guizo/registry/corrections.toml: in `matter/scope.rs`, the message. Correction E281 of guizo/registry/corrections.toml: in `scope.rs`, the names that a glob would bring and the file declares. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
+
+[[divergence]]
+path = "antt/crates/antt-elab/src/matter/scope.rs"
+kind = "modified"
+reason = "Correction R111 of guizo/registry/corrections.toml: a `use` line below the header is refused when a line that brings every name covered its first name, and a library has that name. Correction E278 of guizo/registry/corrections.toml: in `matter/scope.rs`, the message. Correction E281 of guizo/registry/corrections.toml: in `scope.rs`, the names that a glob would bring and the file declares. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
 
 [[divergence]]
 path = "antt/crates/antt-elab/src/scope/exports.rs"
@@ -1680,7 +1710,7 @@ paths = [
   "antt/docs/elaborator/codes/Scope-d-l.md",
 ]
 kind = "modified"
-reason = "Correction R111 of guizo/registry/corrections.toml: what the page says of it. Correction E278 of guizo/registry/corrections.toml: in `Scope-d-l.md`, the code of the message."
+reason = "Correction R111 of guizo/registry/corrections.toml: what the page says of it. Correction E278 of guizo/registry/corrections.toml: in `Scope-d-l.md`, the code of the message. Correction e280-own-case of guizo/registry/corrections.toml: an operator that cannot be used stays known, and a text that it would read is refused."
 
 [[divergence]]
 path = "antt/docs/packaging.md"
@@ -1728,11 +1758,15 @@ paths = [
   "rattle/compiler/elaborate/src/walk/functions.rt",
   "rattle/compiler/resolve/src/definitions/named_traits.rt",
   "rattle/compiler/resolve/src/names.rt",
-  "rattle/compiler/typeck/src/checker/methods/search.rt",
   "rattle/third_party/rust/compiler/elaborate/src/closures/captures.rt",
 ]
 kind = "modified"
 reason = "Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+
+[[divergence]]
+path = "rattle/compiler/typeck/src/checker/methods/search.rt"
+kind = "modified"
+reason = "Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. Correction unpinned-lookup of guizo/registry/corrections.toml: method lookup in the dialect pins no value that dereferences to another."
 
 [[divergence]]
 path = "rattle/compiler/cli/src/arguments.rt"
@@ -1752,7 +1786,7 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps 
 [[divergence]]
 path = "rattle/compiler/types/src/settings.rt"
 kind = "modified"
-reason = "Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition."
+reason = "Correction constant-values of guizo/registry/corrections.toml: a constant is a pattern by its value. Correction older-editions of guizo/registry/corrections.toml: a file of an older edition gets the captures, the `into_iter()`, the prelude and the type of a jump of that edition. Correction unpinned-lookup of guizo/registry/corrections.toml: method lookup in the dialect pins no value that dereferences to another. Correction tried-never of guizo/registry/corrections.toml: the value of `?` that only bounds name is `!` in edition 2024."
 
 [[divergence]]
 paths = [
@@ -1964,7 +1998,7 @@ reason = "Correction E288 of guizo/registry/corrections.toml: a module that lies
 [[divergence]]
 path = "x86-model/x86-run/confine.c"
 kind = "modified"
-reason = "Pull request 333 of this repository, by arry043, who first proposed it upstream as pull request 180: x86-run takes an address of length zero as no address."
+reason = "Pull request 333 of this repository, by arry043, who first proposed it upstream as pull request 180: x86-run takes an address of length zero as no address. By AlxcBTW, of the Rattle Foundation, commits 89b76ca9bb684d63669807caae1110f71a5b3c25, 1e6c66bb002ce338e170ff84127e769990c15b42 and 8a1fa65cd052b08d84f570d8316b0ec3b7691678 there: a request that only a terminal understands is answered without asking Linux."
 
 [[divergence]]
 path = "antt/crates/antt-core/tests/core/honest.rs"

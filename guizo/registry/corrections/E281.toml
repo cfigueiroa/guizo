@@ -16,5 +16,8 @@ from = ["https://github.com/rattlelang/rattle/commit/14ddfdd6081ecf1ed349b802320
 patch_ids = ["ae63de5fe04c54adb7a6128b77e53b3c864ec6fc"]
 changed = "Only this part of the commit was taken. The rest is of faults E269 and E307, which are corrected here already."
 commit = "0c3c2f847f959f22b3e71c0ecc4b09cc922b6f75"
-tests = "-p antt-elab --lib tests::blocks_scope"
-fails = ["tests::blocks_scope::each_case_gets_its_verdict_with_a_cache_and_without"]
+# Correction e280-own-case refuses this too, so the run without E281 is without it as well. Its unit tests do not build
+# without it, so the test here is the one of its own file.
+under = ["e280-own-case"]
+tests = "-p antt-elab --test e281_offered_by_a_glob a_star_lends_no_field_of_a_name_that_is_offered"
+fails = ["a_star_lends_no_field_of_a_name_that_is_offered_and_declared_further_down"]

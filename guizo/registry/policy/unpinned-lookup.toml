@@ -1,0 +1,11 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/tests/dialect/unpinned_lookup/BUILD.bazel",
+  "rattle/tests/dialect/unpinned_lookup/expected.txt",
+  "rattle/tests/dialect/unpinned_lookup/src/main.rs",
+]
+kind = "added"
+reason = "Correction unpinned-lookup of guizo/registry/corrections.toml: its test."

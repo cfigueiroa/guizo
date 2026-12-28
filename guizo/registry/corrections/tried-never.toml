@@ -1,0 +1,19 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[correction]]
+id = "tried-never"
+fault = "In the base's own list of known faults: rattle/docs/THREAT_MODEL_DETAILS.md, line 297 there."
+title = "The type of a value that nothing names"
+anchor = "tried-never"
+part = "The compiler, in its check of types"
+base = "In `f()?;`, where only a bound says something of the value, the base gave it the type `()`. Rust 2024 gives it `!`, so a generic function could run for another type, with no error."
+here = "It is `!` in a crate of 2024, if `!` has every trait that is asked for. Else it is `()`, as before."
+credit = "The correction and its tests are by AlxcBTW, of the Rattle Foundation."
+author = "AlxcBTW"
+from = ["https://github.com/rattle-foundation/rattle/commit/a6b16cefeb5ea852166ec45122147283aaafcdb8"]
+patch_ids = ["214e576c19593ba80eea6e4d098a93268b160340"]
+commit = "f1d5b94d998781da5272083dd1d03ae00f3ead8f"
+asks = "bazel"
+tests = "//tests/dialect/tried_never:tried_never_test //tests/dialect/tried_bounds:tried_bounds_test //tests/dialect/tried_unit_2021:tried_unit_2021_test"
+fails = ["//tests/dialect/tried_never:tried_never_test differ"]

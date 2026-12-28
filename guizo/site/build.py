@@ -122,6 +122,8 @@ def faults(root: Path = ROOT) -> list[dict]:
     if untold := set(declared) ^ (set(named) | of_the_registry):
         raise Unfit(f"faults.toml and policy.toml do not name the same files: {sorted(untold)}")
     for fault in listed:
+        if "script" not in fault and "run" not in fault:
+            raise Unfit(f"{fault['id']}: it names neither the run nor the script that shows it")
         if "script" in fault and not (root / fault["script"]).is_file():
             raise Unfit(f"{fault['id']}: there is no {fault['script']}")
         if "run" in fault and not list((root / "guizo/measurements").glob(f"*{fault['run']}*.json")):

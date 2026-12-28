@@ -1,7 +1,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
--- Modified by the Guizo project: corrections generic-future-constants, own-nth, closure-results and
--- function-any of guizo/registry/corrections.toml.
+-- Modified by the Guizo project: corrections generic-future-constants, own-nth, closure-results, function-any,
+-- inferred-pointers and tried-never of guizo/registry/corrections.toml.
 
 mod invariants {𝓁} where
 pub mod Tree
@@ -20,6 +20,7 @@ pub from Rattle.typeck.crate.invariants.Checker.Calls.FunctionNames {𝓁} use
     checker-calls-function_names-impl-Checker-name_of_type,
     checker-calls-function_names-impl-Checker-name_with_own_type
 pub from Rattle.typeck.crate.invariants.Checker.Calls.FunctionValues {𝓁} use
+    checker-calls-function_values-impl-Checker-at_some_lifetimes,
     checker-calls-function_values-impl-Checker-as_earlier_forwarder,
     checker-calls-function_values-impl-Checker-by_value,
     checker-calls-function_values-impl-Checker-constructor_as_closure,
@@ -113,6 +114,7 @@ pub from Rattle.typeck.crate.invariants.Checker.Destructuring {𝓁} use
     checker-destructuring-impl-Checker-src-tuple_length, checker-destructuring-rest_in
 pub from Rattle.typeck.crate.invariants.Checker.Finish {𝓁} use
     checker-finish-impl-Checker-check_operators, checker-finish-impl-Checker-check_patterns,
+    checker-finish-impl-Checker-default_to_never, checker-finish-impl-Checker-is_fit_for_never,
     checker-finish-impl-Checker-explain_errors, checker-finish-impl-Checker-first_private,
     checker-finish-impl-Checker-first_undecided, checker-finish-impl-Checker-first_unknown,
     checker-finish-impl-Checker-has_unknown, checker-finish-impl-Checker-settle_constants

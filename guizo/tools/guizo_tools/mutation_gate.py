@@ -5,8 +5,9 @@
 
 Each row of a table names one replacement in one file and the one check that must fail because of it. The
 gate refuses a path that leaves the repository or goes through a link, and a fragment that does not occur
-exactly once. It copies the folders that the rows use, runs the check on the copy as it is, which must
-pass, makes the replacement, runs the check again, which must fail as the row says, and puts the file back.
+exactly once. It copies the folders that the rows use, and the scripts elsewhere that the faults of the
+site name, runs the check on the copy as it is, which must pass, makes the replacement, runs the check
+again, which must fail as the row says, and puts the file back.
 
 The table-driven pattern follows an unlicensed script by the same contributor; this implementation is
 written from scratch under Apache-2.0 and shares conventions with guizo/ci/antt-broken.sh.
@@ -238,6 +239,13 @@ def needed(rows: list[Row]) -> list[str]:
     return sorted({PurePosixPath(name).parts[0] for name in used})
 
 
+def of_the_faults(src: Path) -> list[str]:
+    """The files that show a fault of the site, by their names there. The site refuses a fault whose file is gone."""
+    named = (re.findall(r'^script = "([^"]+)"', file.read_text(encoding="utf-8"), re.MULTILINE)
+             for pattern in ("faults.toml", "faults/*.toml") for file in (src / "guizo/site").glob(pattern))
+    return sorted({name for names in named for name in names})
+
+
 def copy_needed(src: Path, dst: Path, rows: list[Row]) -> None:
     def ignore(_directory: str, names: list[str]) -> set[str]:
         return {name for name in names if name in SKIP_DIRS}
@@ -248,6 +256,12 @@ def copy_needed(src: Path, dst: Path, rows: list[Row]) -> None:
             shutil.copytree(src / name, dst / name, ignore=ignore, symlinks=True)
         else:
             shutil.copy2(src / name, dst / name)
+    if "guizo" in needed(rows):
+        for name in of_the_faults(src):
+            path, wrong = resolve_contained_path(src, name, "script")
+            if wrong is None and path is not None and path.is_file() and not (dst / name).exists():
+                (dst / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, dst / name)
 
 
 def decode_partial(data: str | bytes | None) -> str:

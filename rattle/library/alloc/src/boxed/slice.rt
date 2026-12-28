@@ -1,5 +1,7 @@
 // Copyright 2026 Anthropic PBC
+// Modified by the Rattle Foundation contributors, 2026.
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: see guizo/registry/policy/borrowed-vec.toml.
 
 //! A slice on the heap.
 
@@ -107,6 +109,9 @@ impl<T> AsSlice<T> for BoxSlice<T> {
 }
 
 impl<T> AsMutSlice<T> for BoxSlice<T> {
+    ghost as_mut_gives = { λ it items. items ≡ it };
+    ghost writes_back = { λ _ items after. after ≡ items };
+
     fn as_mut(&mut self) -> &mut [T] {
         BoxSlice::as_mut(self)
     }

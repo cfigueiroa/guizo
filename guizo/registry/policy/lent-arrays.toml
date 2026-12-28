@@ -1,0 +1,11 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/library/core/src/array/traits.rt",
+  "rattle/library/core/src/slice/arrays.rt",
+  "rattle/library/core/tests/sequences/slice_rows/src/lib.rt",
+]
+kind = "modified"
+reason = "By oxura, of the Rattle Foundation, commits 41f6f7a20ec7805e91c69c57b0fbae1b1e7b751d and 4f211d99cb07d70e5a4017a36a7ded2be96e34ab: a contract says what a slice gets back from a mutable array view."

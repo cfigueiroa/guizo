@@ -1,0 +1,26 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/compiler/typeck/proofs/Invariants/Checker/Finish.antt",
+  "rattle/compiler/typeck/src/checker/goals/solving.rt",
+  "rattle/compiler/typeck/src/context/goals.rt",
+]
+kind = "modified"
+reason = "Correction tried-never of guizo/registry/corrections.toml: the value of `?` that only bounds name is `!` in edition 2024."
+
+[[divergence]]
+paths = [
+  "rattle/tests/dialect/tried_bounds/BUILD.bazel",
+  "rattle/tests/dialect/tried_bounds/expected.txt",
+  "rattle/tests/dialect/tried_bounds/src/main.rs",
+  "rattle/tests/dialect/tried_never/BUILD.bazel",
+  "rattle/tests/dialect/tried_never/expected.txt",
+  "rattle/tests/dialect/tried_never/src/main.rs",
+  "rattle/tests/dialect/tried_unit_2021/BUILD.bazel",
+  "rattle/tests/dialect/tried_unit_2021/expected.txt",
+  "rattle/tests/dialect/tried_unit_2021/src/main.rs",
+]
+kind = "added"
+reason = "Correction tried-never of guizo/registry/corrections.toml: its tests."

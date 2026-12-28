@@ -1,6 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: correction function-any of guizo/registry/corrections.toml.
+// Modified by the Guizo project: corrections function-any and inferred-pointers of
+// guizo/registry/corrections.toml.
 
 //! Functions and constructors as values. One that is used as a closure becomes `|a, b| path(a, b)`.
 
@@ -550,7 +551,15 @@ impl Checker<'_> {
         if (is_closure || is_name) && !is_unsafe(self.cx.head(found)) {
             wanted = plain;
         }
-        let made = self.pointer_type(found);
+        let mut made = self.pointer_type(found);
+        // A written `_` can't stand for a type under a binder, so rustc gives a pointer with one the
+        // function at one choice of its lifetimes.
+        if self.cx.has_unknown(wanted)
+            && !self.has_bound_lifetime(&[wanted])
+            && self.has_bound_lifetime(&[made])
+        {
+            made = self.at_some_lifetimes(made);
+        }
         if !self.cx.unify(made, wanted) {
             return self.reject(
                 span,
@@ -576,6 +585,20 @@ impl Checker<'_> {
         let written = self.cx.written_instance(value);
         self.cx.set_written_instance(pointer, written);
         pointer
+    }
+
+    /// A function's type, with the lifetimes that it binds left to be inferred.
+    fn at_some_lifetimes(&mut self, ty: Ty) -> Ty
+        requires { HasTy self.old.cx ty }
+        ensures { Makes self.old.cx self.new.cx result }
+    {
+        let (head, parts) = self.cx.node(ty);
+        let children = SmallVec::from_slice(parts);
+        let mut opened = SmallVec::new();
+        for &child in children.as_slice() {
+            opened.push(self.cx.unbound(child));
+        }
+        self.cx.make(head, &[], opened.as_slice())
     }
 
     fn has_bound_lifetime(&self, types: &[Ty]) -> bool

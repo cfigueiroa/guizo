@@ -1,0 +1,20 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/compiler/elaborate/proofs/Answers/Walk/Guards.antt",
+  "rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLet.antt",
+  "rattle/compiler/elaborate/proofs/Invariants/Walk/Guards.antt",
+  "rattle/compiler/elaborate/src/walk/guards.rt",
+  "rattle/compiler/elaborate/tests/cases/lib.rt",
+  "rattle/tests/dialect/moves/expected.txt",
+  "rattle/tests/dialect/moves/src/main.rt",
+]
+kind = "modified"
+reason = "Correction guard-lets of guizo/registry/corrections.toml: a guard after alternatives holds any number of `let`s."
+
+[[divergence]]
+path = "rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLets.antt"
+kind = "added"
+reason = "Correction guard-lets of guizo/registry/corrections.toml: its tests."

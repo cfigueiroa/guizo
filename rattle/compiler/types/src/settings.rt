@@ -1,6 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
-// Modified by the Guizo project: corrections constant-values and older-editions of guizo/registry/corrections.toml.
+// Modified by the Guizo project: corrections constant-values, older-editions, unpinned-lookup and tried-never of
+// guizo/registry/corrections.toml.
 
 //! The rules of the language that can differ between modules.
 
@@ -33,6 +34,8 @@ pub struct Settings {
     pub private_in_interfaces: bool,
     /// `&`, `ref` and `mut` may stand in a pattern that already borrows, and end that borrowing.
     pub resetting_patterns: bool,
+    /// A value of `?` that nothing decides may be `!`, as in edition 2024.
+    pub never_fallback: bool,
     /// A pattern may run an `==` without laws that was written by hand, if a part of its constant has one.
     pub comparing_patterns: bool,
     /// The temporaries of a block's last expression outlast its variables, and an `if let`'s its `else`.
@@ -47,6 +50,8 @@ pub struct Settings {
     pub diverging_is_unit: bool,
     /// In a crate's root, this lets all its functions do any IO, unless `main` has a clause.
     pub unconfined_by_default: bool,
+    /// Method lookup pins no value that dereferences to another, so a `Box<F>` runs `F`'s own `poll`.
+    pub unpinned_pointers: bool,
 }
 
 impl Settings {
@@ -63,6 +68,7 @@ impl Settings {
             loose_comparisons: false,
             private_in_interfaces: false,
             resetting_patterns: false,
+            never_fallback: false,
             comparing_patterns: false,
             late_temporaries: false,
             whole_captures: false,
@@ -70,6 +76,7 @@ impl Settings {
             boxed_slices_lend_items: false,
             diverging_is_unit: false,
             unconfined_by_default: false,
+            unpinned_pointers: false,
         }
     }
 }

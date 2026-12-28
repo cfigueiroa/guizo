@@ -1,0 +1,20 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[correction]]
+id = "guard-lets"
+fault = "The commit that corrected it in Open Rattle (openrattleorg/rattle 7ab93f2cacfa022346ed71626511c29125c52536)."
+title = "A second let in a guard"
+anchor = "guard-lets"
+part = "The compiler, where it reads a pattern with a guard"
+base = "After a pattern with alternatives, such as `(n, _) | (_, n)`, a guard could hold only one `let`. Rust takes more, and the base refused the program."
+here = "Any number of `let`s is taken there."
+credit = "The correction, its proofs and its tests are by noler-projects, of Open Rattle."
+author = "noler-projects"
+from = ["https://github.com/openrattleorg/rattle/commit/7ab93f2cacfa022346ed71626511c29125c52536", "https://github.com/openrattleorg/rattle/commit/847751634bf25f8f9737be277b321fe1e98ead79", "https://github.com/openrattleorg/rattle/commit/ce821e00ed31f161672d6b7c78a8a322dbc49425"]
+patch_ids = ["683ad9d41ee56fb34b5a4beeed264a8ee286a1fa", "65fd30982b1f49924608a1b8bdfeba2158e8264a", "3b78d9003d1cd7b606e7b5d47c08663b754ceb7e"]
+changed = "The three commits are one here. What the first of them adds to `BTreeSet` is here already, so it stays outside."
+commit = "2538e24c16a57c9cda2e5169c970f6c0874d0864"
+asks = "bazel"
+tests = "//tests/dialect/moves:moves_test"
+fails = ["//tests/dialect/moves:moves_test a second `let` in the guard of this pattern"]

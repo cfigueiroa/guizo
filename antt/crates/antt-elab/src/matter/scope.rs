@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by the Guizo project: corrections R111 and E278 of guizo/registry/corrections.toml.
 
+// Modified by the Guizo project: correction e280-own-case of guizo/registry/corrections.toml.
+
 //! `Scope`: what the scope checker finds. So far: most of what it finds at one leaf of a `use` line
 //! (`Scoper::import_item`); a dotted name of a term that leads into a module which has no such name; a dotted name that is all a module's path, that a module bars, before whose last dot nothing is in scope, or whose first name a declaration hides; a field that the file may not name; a name that is a row of the module's table already, whoever wants it again; and much of what it refuses of a declaration, a
 //! block, a fixity line, a pattern, a binder, a level, a dimension, a `do` block, a tactic's option, an `open` line or a name after `unfolding`, where the refusal leans on no path; a dotted name after `unfolding` or `unfold` that leads to what the file may not see, to what is no definition, or that is written like a member; and a name that nothing binds ([`NotInScope`]). And what the session finds, of this kind:
@@ -849,6 +851,14 @@ pub enum Finding in Scope {
         first_level: u32,
         other: Box<NamedItem>,
         other_level: u32,
+    },
+    /// An operator is written that begins with the same part as one that cannot be used here: a block hides that one, the file declares its name further down, or a host refuses it. The two do not
+    /// have one fixity (two prefix operators: one level), so the text may be meant for the other. The error's place is the part.
+    FirstPartSharedWithAHiddenOperator = "first-name-part-shared-with-a-hidden-operator" {
+        /// the operator that is written
+        used: Box<OperatorInScope>,
+        /// the other one, which cannot be used here. It has no fixity too where the file's globs offer it with several
+        hidden: Box<OperatorInScope>,
     },
     /// NO ERROR, BUT A NOTE ON A DECLARATION THAT WAS NOT CHECKED (`ScopeErrorKind::NotChecked`). An expression cannot be read, and in it a name is written as an operator
     /// that an `open` line which was refused would have brought, with its fixity. The place is that name's first part, or the whole section of it. (The session keeps such a note's words alone: a caller of the scope checker
@@ -4670,6 +4680,17 @@ impl Worded for Finding {
                 to.words(" and ");
                 ticked(to, other);
                 to.words(" share their first name part but not a level; give them one, or apply one prefix");
+            }
+            Finding::FirstPartSharedWithAHiddenOperator { used, hidden } => {
+                ticked(to, &used.operator);
+                to.words(" and ");
+                ticked(to, &hidden.operator);
+                to.words(" share their first name part but not a fixity, and ");
+                ticked(to, &hidden.operator);
+                to.words(" is hidden here; give them the same fixity, or apply ");
+                ticked(to, &used.operator);
+                to.words(" prefix (`");
+                applied_prefix(to, &used.operator);
             }
             Finding::OperatorOfARefusedOpen { operator } => {
                 to.words("not checked: ");

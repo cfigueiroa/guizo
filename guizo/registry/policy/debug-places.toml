@@ -1,0 +1,13 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+paths = [
+  "rattle/tests/dialect/debug_places/BUILD.bazel",
+  "rattle/tests/dialect/debug_places/check.sh",
+  "rattle/tests/dialect/debug_places/expected.txt",
+  "rattle/tests/dialect/debug_places/src/main.rs",
+  "rattle/tests/dialect/debug_places/src/marks.rs",
+]
+kind = "added"
+reason = "By AlxcBTW, of the Rattle Foundation, commit 9432ac9cdecda6036e9ea79b493c6e07794d539f: dbg! prints its place."

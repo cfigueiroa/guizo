@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: correction tried-never of guizo/registry/corrections.toml.
 
 //! What waits for more to be known.
 
@@ -28,7 +29,7 @@ pub(super) struct Goals {
     /// The `Self` of each path that doesn't say which form it means, and the origin's type or bound.
     open_paths: Vec<(Span, Ty, Ty)>,
     pub(super) diverging: Vec<Ty>,
-    /// The values of `?`. Each is `()` if nothing else decides, as in `Err(error)?;`.
+    /// The values of `?`. Each is `()` or `!` if nothing else decides, as in `Err(error)?;`.
     pub(super) tried: Vec<Ty>,
 }
 
@@ -181,6 +182,12 @@ impl Context<'_> {
         ensures { self.new ≡ self.old }
     {
         self.goals.diverging.push(ty);
+    }
+
+    pub(crate) fn tried(&self) -> &[Ty]
+        ensures { HasTys self.now result.now }
+    {
+        &self.goals.tried
     }
 
     pub(crate) fn has_tried(&self) -> bool {

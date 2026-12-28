@@ -1,0 +1,12 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "`dbg!` prints the file, line and column of its call, as Rust's does. By AlxcBTW, of the Rattle Foundation."
+files = [
+  "rattle/tests/dialect/debug_places/BUILD.bazel",
+  "rattle/tests/dialect/debug_places/check.sh",
+  "rattle/tests/dialect/debug_places/expected.txt",
+  "rattle/tests/dialect/debug_places/src/main.rs",
+  "rattle/tests/dialect/debug_places/src/marks.rs",
+]

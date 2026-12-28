@@ -179,11 +179,14 @@ END
   elab)
     scope=antt/crates/antt-elab/src/scope
     operators=antt/crates/antt-elab/src/session/operators.rs
-    # The tests stand in files of their own, so what the fork changed in these four files is the
-    # correction and its notices, and in operators.rs the correction 1517 too, which none of
-    # the tests here asks for.
+    # The tests stand in files of their own. What the fork changed in these four files is the
+    # correction and its notices, with two things that none of the tests here asks for: the correction
+    # 1517 in operators.rs, and in ops.rs, from its sixth hunk on, the correction e280-own-case. That
+    # one spans other files too, so it stays in, or the copy would not compile.
     git -C "$root" diff --no-color --no-ext-diff "$base" HEAD -- \
-      "$scope/expr.rs" "$scope/ops.rs" "$scope/paths.rs" "$operators" > "$out/correction.diff"
+      "$scope/expr.rs" "$scope/ops.rs" "$scope/paths.rs" "$operators" > "$out/fork.diff"
+    tool upstream-hunks --diff "$out/fork.diff" --out "$out/correction.diff" \
+      "$scope/expr.rs:1,2" "$scope/ops.rs:1,2,3,4,5" "$scope/paths.rs:1,2" "$operators:1,2,3,4,5"
     # The first hunk of operators.rs is the notice, and the second is the fork's own part.
     tool upstream-hunks --diff "$out/correction.diff" --out "$out/own.diff" "$operators:2"
     # The last of the files is upstream's own test of the formatter between operators, which asks

@@ -1,0 +1,18 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[fault]]
+id = "terminal-requests"
+name = "A terminal that could be reached between a check and a call"
+where = "x86-run, in what it lets a program do"
+source = "The commit that corrected it in the Rattle Foundation"
+address = "https://github.com/rattle-foundation/rattle/commit/89b76ca9bb684d63669807caae1110f71a5b3c25"
+date = "2026-12-28"
+base = "A program on the model may not resize a terminal or stop its output. `x86-run` looked at the descriptor and then made the call, and another thread could swap the descriptor in between."
+guizo = "Such a request is answered without asking Linux."
+credit = "The three corrections and their test are by AlxcBTW, of the Rattle Foundation."
+test = "A thread swaps a descriptor between `/dev/null` and a terminal while the requests are made, and none may reach the terminal. The workflow `x86-run-terminal` compiles and runs it."
+script = "x86-model/x86-run/tests/confine_terminal.c"
+files = [
+  "x86-model/x86-run/tests/confine_terminal.c",
+]

@@ -1,0 +1,12 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+path = "rattle/examples/zlib/benchmark/unpack.sh"
+kind = "modified"
+reason = "By AlxcBTW, of the Rattle Foundation, commit 9cc9575b97db8fa49b761318c716a7f28abda610: the pinned hash of a download covers everything that it unpacks."
+
+[[divergence]]
+path = "rattle/examples/zlib/benchmark/unpack.test.sh"
+kind = "added"
+reason = "By AlxcBTW, of the Rattle Foundation, commit 9cc9575b97db8fa49b761318c716a7f28abda610: the pinned hash of a download covers everything that it unpacks."
