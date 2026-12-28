@@ -19,15 +19,6 @@ use base::Span;
 use base::checked::to_u32;
 use types::{Head, Implementation, IntTy, ItemKind, LangItem, Scalar, Ty};
 
-/// A new thread calls these, and there is nobody to return to.
-const STARTS_OF_THREADS: [&str; 5] = [
-    "std::thread::run",
-    "std::thread::run_detached",
-    "std::thread::run_owing",
-    "std::thread::scoped::run",
-    "std::thread::scoped::deferred::run",
-];
-
 /// The exit status of a program whose `main` panics.
 const STATUS_OF_PANIC: u64 = 101;
 
@@ -62,6 +53,23 @@ impl Leaving {
     }
 }
 
+/// Whether a panic may not leave this function of the library, by its path. The library's files are the ones that proofs
+/// are about, so what they can't survive is said here and not there.
+fn has_to_finish(path: &str) -> bool {
+    // Their values are in pieces while they call what they were given.
+    let is_in_pieces = path == "alloc::vec::gap::replace_with"
+        || path == "core::slice::slots::with_slots"
+        || path.starts_with("std::collections::btree_map::row::")
+            && (path.ends_with("::retain") || path.ends_with("::merge"))
+        || path.starts_with("std::collections::hash_map::growing::")
+        || path.starts_with("std::sync::keyed_mutex::");
+    // Others would wait for ever for a call that a panic has left.
+    let is_awaited = path.starts_with("std::sync::once::") || path.starts_with("std::sync::once_lock::");
+    // A new thread has nobody to return to, and one that it borrows from may not go on without it.
+    let is_of_threads = path.starts_with("std::thread::") || path.starts_with("std::lang::rust::thread::");
+    is_in_pieces || is_awaited || is_of_threads
+}
+
 impl Walk<'_> {
     /// How a panic leaves the function itself, and not a closure in it.
     pub(crate) fn exit_of_function(&self) -> Exit
@@ -71,7 +79,7 @@ impl Walk<'_> {
         let is_foreign = matches!(header.kind(), ItemKind::Function(it) if it.is_extern_c());
         if self.cx.is_drop_method() {
             Exit::Destructor
-        } else if is_foreign || STARTS_OF_THREADS.contains(&header.path().as_str()) {
+        } else if is_foreign || has_to_finish(header.path().as_str()) {
             Exit::Abort
         } else if header.is_entry_point() {
             Exit::Status

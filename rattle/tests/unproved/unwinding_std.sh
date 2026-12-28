@@ -230,6 +230,9 @@ fn main() -> std::process::ExitCode {
         Some("destructor") => {
             let _ = caught(|| drop(Fails));
         }
+        Some("thread") => {
+            let _ = caught(|| std::thread::spawn(|| fails("thread")).join());
+        }
         Some("extern") => {
             let _ = caught(|| for_c());
         }
@@ -269,8 +272,8 @@ for level in --baseline ""; do
         || { echo "$app: an overflow that leaves main gives $status and"; cat output errors; exit 1; }
     grep -q "add with overflow" errors || { echo "$app: the overflow has no message"; exit 1; }
 
-    # A panic may leave neither of these, so the program is aborted.
-    for case in destructor extern; do
+    # A panic may leave none of these, so the program is aborted.
+    for case in destructor extern thread; do
         status=0
         "./$app" $case > output 2> errors || status=$?
         ((status > 128)) || { echo "$app: a panic that leaves $case gives $status"; exit 1; }
