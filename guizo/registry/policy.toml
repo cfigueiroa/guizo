@@ -91,7 +91,7 @@ reason = "Upstream pull request 1440 by Yassir-aykhlf (commit 353ea9abf4700b66ea
 [[divergence]]
 path = "rattle/tests/dialect/scopes/src/literals.rs"
 kind = "modified"
-reason = "Upstream pull request 21 by Vincent Koc, commit e1228fad8c3689700d1053976915e9854cc70b55, patch id 9b0f8d21d7d174c09cc187ffe9fcb2ce032221b7 (git patch-id --stable), taken by record 0006 for issue 54: the assertion of that pull request, that concat! keeps the digits of a number such as 0007f64 as written. Its change of eager.rt is not needed any more. Correction float-suffix of guizo/registry/corrections.toml: the function `wide_floats`, which is its test."
+reason = "Upstream pull request 21 by Vincent Koc, commit e1228fad8c3689700d1053976915e9854cc70b55, patch id 9b0f8d21d7d174c09cc187ffe9fcb2ce032221b7 (git patch-id --stable), taken by record 0006 for issue 54: the assertion of that pull request, that concat! keeps the digits of a number such as 0007f64 as written. Its change of eager.rt is not needed any more. Correction float-suffix of guizo/registry/corrections.toml: the function `wide_floats`, which is its test. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
 
 [[divergence]]
 path = "rattle/compiler/antt-facade/src/positions.rs"
@@ -528,10 +528,14 @@ reason = "Correction derive-order of guizo/registry/corrections.toml: its tests.
 [[divergence]]
 paths = [
   "rattle/compiler/syntax/expand/src/built_in/format.rt",
-  "rattle/library/third_party/rust/core/src/macros.rt",
 ]
 kind = "modified"
 reason = "Correction macro-names of guizo/registry/corrections.toml: the macros of the library bind the names that Rust's own bind, and borrow what only a format string names."
+
+[[divergence]]
+path = "rattle/library/third_party/rust/core/src/macros.rt"
+kind = "modified"
+reason = "Correction macro-names of guizo/registry/corrections.toml: the macros of the library bind the names that Rust's own bind, and borrow what only a format string names. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
 
 [[divergence]]
 path = "rattle/library/third_party/rust/std/src/macros.rt"
@@ -927,10 +931,14 @@ reason = "Correction derived-projections of guizo/registry/corrections.toml: its
 paths = [
   "rattle/compiler/cli/rattle/src/build/jobs.rt",
   "rattle/compiler/cli/src/steps.rt",
-  "rattle/compiler/driver/src/modules.rt",
 ]
 kind = "modified"
 reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof."
+
+[[divergence]]
+path = "rattle/compiler/driver/src/modules.rt"
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
 
 [[divergence]]
 path = "rattle/bazel/proofs.bzl"
@@ -969,7 +977,7 @@ reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the pa
 [[divergence]]
 path = "rattle/docs/GUIDE.md"
 kind = "modified"
-reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the page says of it. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken."
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: what the page says of it. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
 
 [[divergence]]
 path = "rattle/compiler/syntax/src/literal.rt"
@@ -1144,7 +1152,7 @@ reason = "Corrections named-impl-lifetimes and own-nth of guizo/registry/correct
 [[divergence]]
 path = "rattle/docs/REFERENCE.md"
 kind = "modified"
-reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract."
+reason = "Corrections own-nth and lossy-casts of guizo/registry/corrections.toml: what the page says of them. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. By noler-projects, of the Rattle Foundation, commit 09e30c82670b40f93bd0338fa0ab0716c75eb373: read_volatile and write_volatile, with no contract. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
 
 [[divergence]]
 path = "rattle/compiler/elaborate/src/walk/patterns/constants.rt"
@@ -1907,7 +1915,7 @@ reason = "Correction 261 of guizo/registry/corrections.toml: a raw tab, line fee
 [[divergence]]
 path = "rattle/compiler/syntax/expand/src/splice/eager.rt"
 kind = "modified"
-reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does."
+reason = "Corrections float-suffix and 261 of guizo/registry/corrections.toml: the first gave this file back as the base has it, without the change of upstream pull request 21, and with the second `concat!` reads a character as the rest of the compiler does. By noler-projects, of Open Rattle, commit 9f1004de83bbafb934c37b54df015abbfa5eae47: include_bytes! reads a file's bytes."
 
 [[divergence]]
 paths = [

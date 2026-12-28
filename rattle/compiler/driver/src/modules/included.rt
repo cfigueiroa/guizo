@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: see guizo/registry/policy/included-bytes.toml.
 
 //! The files that a source includes, by `include_str!` or `include_bytes!`. They are read with it,
 //! before any macro is expanded.

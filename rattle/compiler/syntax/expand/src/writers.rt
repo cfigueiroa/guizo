@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: see guizo/registry/policy/included-bytes.toml.
 
 //! Guessing, from tokens alone, which calls write an item, and which ask where they are.
 //!

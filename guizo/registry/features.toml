@@ -254,22 +254,24 @@ area = "language"
 name = "`union`, `static mut` and `repr(packed)`"
 state = "not yet"
 file = "rattle/docs/REFERENCE.md"
-shows = "There is no `static mut`, `union`, `repr(packed)`, 128-bit `repr` on an enum or `repr(C)` on one with fields, `asm!`, `core::arch` or `include_bytes!`"
+shows = "There is no `static mut`, `union`, `repr(packed)`, 128-bit `repr` on an enum or `repr(C)` on one with fields, `asm!` or `core::arch`"
 
 [[feature]]
 area = "language"
 name = "`asm!`"
 state = "not yet"
 file = "rattle/docs/REFERENCE.md"
-shows = "`asm!`, `core::arch` or `include_bytes!`"
+shows = "`asm!` or `core::arch`"
 note = "There are whole functions in assembly instead, in [C and Rust](#c-and-rust)."
 
 [[feature]]
 area = "language"
 name = "`include_bytes!`"
-state = "not yet"
-file = "rattle/docs/REFERENCE.md"
-shows = "`asm!`, `core::arch` or `include_bytes!`"
+state = "partly"
+origin = "rattle"
+file = "rattle/tests/dialect/scopes/src/literals.rs"
+shows = 'include_bytes!("greeting.txt")'
+note = "It came in after the last release, by noler-projects, and no public run has tested it yet."
 
 # Types and traits
 

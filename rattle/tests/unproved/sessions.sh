@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: see guizo/registry/policy/included-bytes.toml.
 
 # More edits than incremental.sh has: those that patch the executable, that touch the disk in odd ways,
 # and that change a built crate's files. It runs the programs, so it needs a sandbox. Its last argument

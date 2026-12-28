@@ -1,0 +1,17 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "`include_bytes!` gives the bytes of a file, and a build reads them again when the file changes. By noler-projects, of Open Rattle."
+files = [
+  "rattle/compiler/cli/rattle/src/inputs.rt",
+  "rattle/compiler/driver/src/modules/again.rt",
+  "rattle/compiler/driver/src/modules/included.rt",
+  "rattle/compiler/resolve/src/macros/whereabouts.rt",
+  "rattle/compiler/syntax/expand/src/lib.rt",
+  "rattle/compiler/syntax/expand/src/splice.rt",
+  "rattle/compiler/syntax/expand/src/writers.rt",
+  "rattle/library/core/src/prelude.rt",
+  "rattle/library/std/src/lib.rt",
+  "rattle/tests/unproved/sessions.sh",
+]
