@@ -80,6 +80,8 @@ jobs:
           # A correction is taken out with the help of the commit that brought it.
           fetch-depth: 0
           persist-credentials: false
+      - name: Check the registries before compiling
+        run: python3 guizo/tools/run.py registry-check
       - name: Machine
         shell: bash # With pipefail, so that a failure on the left of the pipe is seen.
         run: guizo/ci/machine-facts.sh | tee -a "$GITHUB_STEP_SUMMARY"
@@ -101,4 +103,35 @@ jobs:
         with:
           name: corrections-${{ matrix.part }}
           path: out/
+          retention-days: 90
+
+  summary:
+    needs: part
+    if: ${{ !cancelled() && needs.part.result != 'skipped' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: corrections-[1-4]
+          path: parts
+      - name: Check all four parts and draft the record
+        shell: bash
+        env:
+          PART_RESULT: ${{ needs.part.result }}
+        run: |
+          if [ "$PART_RESULT" != success ]; then
+            echo "::error::The correction shards did not all succeed ($PART_RESULT)"
+            exit 1
+          fi
+          python3 guizo/tools/run.py corrections-record parts/corrections-{1,2,3,4}/part.json --out corrections-record.json
+          echo 'All four parts succeeded and each Cargo correction appears once.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: corrections-record
+          path: corrections-record.json
+          if-no-files-found: error
           retention-days: 90
